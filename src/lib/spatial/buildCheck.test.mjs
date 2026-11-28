@@ -37,3 +37,8 @@ test('a route that is no longer built is reported', () => {
   assert.deepEqual(missingRoutes(REQUIRED_ROUTES), []);
   assert.deepEqual(missingRoutes(REQUIRED_ROUTES.filter((route) => route !== '/about')), ['/about']);
 });
+
+test('every tag page the site has today is a required route', () => {
+  assert.equal(REQUIRED_ROUTES.filter((route) => route.startsWith('/tags/')).length, 22);
+  assert.deepEqual(missingRoutes(REQUIRED_ROUTES.filter((route) => route !== '/tags/system-design')), ['/tags/system-design']);
+});

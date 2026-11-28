@@ -10,8 +10,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 /**
  * Routes the site serves today. Losing one breaks inbound links, so it fails
- * the build. Tag pages are left out: they follow each post's tags, and a build
- * that fails on a copy edit is the worse trade.
+ * the build. The tag pages are on the list too (KB decision D22: every URL).
+ * Renaming or dropping a tag in a post moves or removes a public URL, and the
+ * build says so. When that is meant, change this list in the same commit.
  */
 export const REQUIRED_ROUTES = [
   '/',
@@ -26,7 +27,29 @@ export const REQUIRED_ROUTES = [
   '/rest-api-interview-prep-cheatsheet',
   '/software-engineering-pro-assistant',
   '/why-managers-say-no-to-refactoring',
-  '/system-prompt-frontend-test-architect'
+  '/system-prompt-frontend-test-architect',
+  '/tags/ai',
+  '/tags/backend-development',
+  '/tags/c',
+  '/tags/career-growth',
+  '/tags/cheatsheet',
+  '/tags/distributed-system',
+  '/tags/engineering-management',
+  '/tags/http',
+  '/tags/interview-prep',
+  '/tags/microservice',
+  '/tags/net',
+  '/tags/productivity',
+  '/tags/refactoring',
+  '/tags/reliability',
+  '/tags/rest-api',
+  '/tags/scalability',
+  '/tags/soft-skills',
+  '/tags/software-engineering',
+  '/tags/system-design',
+  '/tags/system-prompts',
+  '/tags/testing',
+  '/tags/web-frontend'
 ];
 
 /** Board review notes and data placeholders from the design package. None may reach a visitor. */
