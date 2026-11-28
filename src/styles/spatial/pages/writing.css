@@ -18,10 +18,17 @@
 .wr-row:hover .wr-title{color:var(--sp-acc)}
 .wr-tags{display:flex;flex-wrap:wrap;gap:.35rem}
 .wr-tag{display:inline-flex;align-items:center;min-height:26px;padding:0 .6rem;border-radius:999px;font-family:var(--font-mono);font-size:.72rem;color:var(--sp-ink-2);background:rgba(var(--sp-rgb),.07);border:1px solid rgba(var(--sp-rgb),.12)}
-.wr-series{display:inline-flex;align-items:center;padding:.15rem .65rem;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.04em;background:rgba(198,138,69,.16);color:#E2B07A}
-.sp-day .wr-series{color:#6E4718}
+/* no series badge, and so no rules for one: the owner ruled it out (D11) */
 .wr-go{font-size:1.25rem;color:var(--sp-ink-2);transition:transform var(--dur-snap) var(--spring-snap),color .2s ease}
 .wr-row:hover .wr-go{transform:translateX(4px);color:var(--sp-acc)}
 @media (prefers-reduced-motion:reduce){.wr-go{transition:none}}
 @media (max-width:720px){.wr-posts{margin-top:-2.5rem}}
 @media (max-width:620px){.wr-row{grid-template-columns:minmax(0,1fr)}.wr-go{display:none}}
+/* added for the build. Everything above is the package's file, less the series badge */
+/* the boards' inline styles on the intro and on the posts section, as classes */
+.wr-intro{flex-direction:column;gap:.9rem;max-width:52rem}
+.wr-lede{margin:0;font-size:1.125rem;line-height:1.6;color:var(--sp-ink-2)}
+.wr-posts{display:flex;flex-direction:column;gap:1.5rem}
+/* a row has a hairline only when a row above it in the same window is showing, so the first row a topic leaves has none */
+.wr-row{border-top:0}
+.wr-row:not([hidden])~.wr-row{border-top:1px solid rgba(var(--sp-rgb),.12)}
