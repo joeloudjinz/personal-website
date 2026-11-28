@@ -1,0 +1,66 @@
+---
+// Segmented.astro — the segmented control in its filter role (docs/02, "Ornament: segmented control"):
+// a group of toggle buttons in a clear-glass capsule, with a pill that slides to the pressed one.
+// The tabs role, for the four hats, is added by the step that builds the hats.
+//
+//   <Segmented name="topic" label="Filter posts by topic" step={11.75} class="wr-filter"
+//              options={[{ id: 'all', label: 'All · 7', summary: 'Newest first' }, …]} />
+//
+// The control looks after itself: a click presses the option and moves the pill. What the choice
+// does to the page is the page's business. The page's own script hears the same click and reads
+// the option's data-value and data-summary, so no extra event is needed.
+interface Option {
+  id: string;
+  /** The text on the button. A count is part of it: "All · 7". */
+  label: string;
+  /** What the page's live summary says while this option is pressed. */
+  summary?: string;
+}
+interface Props {
+  /** Names the control for the page's script. It becomes data-seg. */
+  name: string;
+  /** The group's accessible name. */
+  label: string;
+  options: Option[];
+  /** The id of the option that starts pressed. The first one, when left out. */
+  selected?: string;
+  /** How far the pill moves per option, in rem: the option's width plus the .25rem gap. */
+  step: number;
+  class?: string;
+}
+const { name, label, options, step, class: className } = Astro.props;
+const selected = Astro.props.selected ?? options[0]?.id;
+const index = Math.max(0, options.findIndex((option) => option.id === selected));
+---
+<div class:list={['sp-orn', 'sp-seg', className]} data-seg={name}>
+  <div role="group" aria-label={label} class="sp-segs" data-step={step}>
+    <span aria-hidden="true" class="sp-pill" style={`transform:translateX(${index * step}rem)`}></span>
+    {options.map((option) => (
+      <button type="button" aria-pressed={option.id === selected ? 'true' : 'false'}
+              class:list={['sp-tab', { on: option.id === selected }]}
+              data-value={option.id} data-summary={option.summary}>{option.label}</button>
+    ))}
+  </div>
+</div>
+
+<script>
+  // One listener on document, bound when this script first runs (D31): the control answers before
+  // the page has finished loading, and on every page reached by navigation, from either layout.
+  const state = window as Window & { __spSegWired?: boolean };
+  if (!state.__spSegWired) {
+    state.__spSegWired = true;
+
+    document.addEventListener('click', (event) => {
+      const option = event.target instanceof Element ? event.target.closest<HTMLElement>('.sp-seg[data-seg] .sp-tab') : null;
+      const group = option?.parentElement;
+      if (!option || !group) return;
+      const options = Array.from(group.querySelectorAll('.sp-tab'));
+      options.forEach((other) => {
+        other.classList.toggle('on', other === option);
+        other.setAttribute('aria-pressed', String(other === option));
+      });
+      const pill = group.querySelector<HTMLElement>('.sp-pill');
+      if (pill) pill.style.transform = `translateX(${options.indexOf(option) * Number(group.dataset.step)}rem)`;
+    });
+  }
+</script>

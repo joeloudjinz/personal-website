@@ -153,6 +153,10 @@ a{color:var(--sp-ink)}a:hover{color:var(--sp-acc)}
 @container (max-width:49.4rem){.sp-kindcol2{margin-top:0!important}}
 /* ornaments that scroll when they don't fit; a scroll-driven mask fades only the side with more */
 .sp-seg{max-width:calc(100% - 1rem);box-sizing:border-box}
+/* spec rule 3.9: without scripts a segmented control can change nothing, so it is not drawn and the page shows everything. ThemeScript puts .js on the root before first paint */
+html:not(.js) .sp-seg{display:none}
+/* the options fill the capsule's height and the capsule clips, so a focus ring drawn outside an option is cut at the top and bottom: it is drawn inside */
+.sp-segs .sp-tab:focus-visible{outline-offset:-2px}
 .sp-segs{position:relative;display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;border-radius:999px}
 .sp-segs::-webkit-scrollbar{display:none}
 .sp-segs .sp-pill{top:0;left:0;box-shadow:inset 0 1px 0 rgba(255,253,246,.28)}
