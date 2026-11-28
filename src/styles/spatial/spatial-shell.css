@@ -71,3 +71,5 @@
 
 /* fix 4: a background alone disappears with forced colours, so the current nav item also gets a border */
 @media (forced-colors:active){.sp-win,.sp-orn,.sp-nav,.sp-status{border:1px solid CanvasText}.sp-tab[aria-pressed="true"],.sp-tab[aria-selected="true"]{font-weight:800;text-decoration:underline}.sp-navlink[aria-current="page"]{box-sizing:border-box;border:2px solid CanvasText}}
+/* the primary button has no border of its own, and forced colours take its fill away (D39) */
+@media (forced-colors:active){.sp-pri{border:1px solid CanvasText}}
