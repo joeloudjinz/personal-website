@@ -2,6 +2,7 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders'; // Not available with legacy API
 import { PROJECT_PAGES_BASE, PROJECT_PAGES_PATTERN } from './utils/projectPagesSource';
 import { WASH_BUDGET_PX, washFits, washWidthAtFloor } from './utils/washFit';
+import { TOPIC_IDS } from './lib/spatial/writing';
 
 // A date-only value is a calendar day, not an instant: pin it to UTC midnight
 // whatever timezone the build machine is in. Without this, 'Oct 08 2025' is read
@@ -18,6 +19,9 @@ const blog = defineCollection({
   schema: ({ image }) => z.object({
 		title: z.string(),
     seoTitle: z.string().optional(),
+    // One of the four topics the Writing page offers. The ids and their labels are in
+    // src/lib/spatial/writing.ts. A post may go without one: it is then listed under All only.
+    topic: z.enum(TOPIC_IDS).optional(),
 		description: z.string(),
 		pubDate: calendarDate,
 		updatedDate: calendarDate.optional(),

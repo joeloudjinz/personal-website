@@ -4,6 +4,7 @@ slug: 'system-prompt-frontend-test-architect'
 description: 'Here is the exact system prompt I use to turn an LLM into a ruthless, research-driven Frontend Test Architect.'
 tags: [ 'System Prompts', 'Testing', 'Web Frontend', 'Productivity' ]
 pubDate: 'Jan 04 2026'
+topic: 'prompts'
 ---
 
 ## Introduction
