@@ -134,8 +134,8 @@ a{color:var(--sp-ink)}a:hover{color:var(--sp-acc)}
 ::view-transition-group(*){animation-duration:var(--dur-glide);animation-timing-function:var(--spring-glide)}
 .still .sp-float,.still .sp-drift,.still .sp-glow,.still .cmap-dash{animation-play-state:paused!important}
 .still .sp-reveal{animation:none}
-/* pause stops the rows' entrance too: on a paused page the rows appear, they do not slide in */
-.still .sp-li{animation:none}
+/* pause finishes every one-shot entrance at once: on a paused page a block appears, it does not slide in. A negative delay ends the animation without removing it, so un-pausing does not play it again. !important because rows carry their own delay inline */
+.still .sp-mat,.still .sp-swap,.still .sp-proof,.still .sp-li{animation-delay:-3s!important}
 @media (prefers-reduced-motion:reduce){.sp-mat,.sp-swap,.sp-proof,.sp-li,.sp-float,.sp-drift,.sp-glow{animation:none!important}.sp-par,.sp-card3d,.sp-pill,.sp-tab,.sp-dot::before,.sp-iconbtn{transition:none!important}}
 @media (max-width:720px){.sp-stage{height:auto;display:flex;flex-direction:column;gap:1rem;perspective:none}.sp-card3d{position:relative;left:auto;width:auto;transform:none!important;opacity:1!important;filter:none!important}}
 /* v2 · glass materials: clear (chrome) · regular (windows) · tinted (text-dense) */
