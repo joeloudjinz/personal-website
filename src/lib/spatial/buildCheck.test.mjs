@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { distPath, isSpatialPage, missingRoutes, pageProblems, REQUIRED_ROUTES } from './buildCheck.ts';
+import { countProblems, distPath, isSpatialPage, missingRoutes, pageProblems, REQUIRED_ROUTES } from './buildCheck.ts';
 
 const spatial = (body) => `<!doctype html><html lang="en" data-sp-root class="sp-day"><body>${body}</body></html>`;
 const plain = (body) => `<!doctype html><html lang="en"><body>${body}</body></html>`;
@@ -41,4 +41,30 @@ test('a route that is no longer built is reported', () => {
 test('every tag page the site has today is a required route', () => {
   assert.equal(REQUIRED_ROUTES.filter((route) => route.startsWith('/tags/')).length, 22);
   assert.deepEqual(missingRoutes(REQUIRED_ROUTES.filter((route) => route !== '/tags/system-design')), ['/tags/system-design']);
+});
+
+// The markup the Writing page and the tag index are built with, cut down to what the check reads.
+const row = (topic) => `<a href="/p/" class="wr-row sp-li"${topic ? ` data-topic="${topic}"` : ''}>row</a>`;
+const control = (...options) => `<div class="sp-orn sp-seg" data-seg="topic"><div role="group" class="sp-segs">${
+  options.map(([id, label]) => `<button type="button" class="sp-tab" data-value="${id}">${label}</button>`).join('')}</div></div>`;
+
+test('the counts on the Writing page match its rows', () => {
+  const good = spatial(`<h1>t</h1><p class="sp-kick">Field notes · 3 posts and counting</p>${
+    control(['all', 'All · 3'], ['design', 'System design · 2'])}${row('design')}${row('design')}${row()}`);
+  assert.deepEqual(countProblems(new Map([['/posts', good]])), []);
+  assert.equal(countProblems(new Map([['/posts', good.replace('3 posts and counting', '4 posts and counting')]])).length, 1);
+  assert.equal(countProblems(new Map([['/posts', good.replace('System design · 2', 'System design · 5')]])).length, 1);
+  assert.equal(countProblems(new Map([['/posts', good.replace('All · 3', 'All · 2')]])).length, 1);
+});
+
+test('a tag pill shows the number of posts on that tag page', () => {
+  const index = (count) => spatial(`<h1>t</h1><a class="tg-pill" href="/tags/ai/">AI<span class="tg-n">${count}<span class="sp-vh"> posts</span></span></a>`);
+  const page = spatial(`<h1>t</h1>${row()}${row()}`);
+  assert.deepEqual(countProblems(new Map([['/tags', index(2)], ['/tags/ai', page]])), []);
+  assert.equal(countProblems(new Map([['/tags', index(3)], ['/tags/ai', page]])).length, 1);
+  assert.equal(countProblems(new Map([['/tags', index(2)]])).length, 1);
+});
+
+test('a page on the old layout, or one that shows no count, raises nothing', () => {
+  assert.deepEqual(countProblems(new Map([['/old', plain('<p>9 posts and counting</p>')], ['/404', spatial('<h1>t</h1>')]])), []);
 });
