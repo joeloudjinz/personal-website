@@ -159,6 +159,8 @@ a{color:var(--sp-ink)}a:hover{color:var(--sp-acc)}
 html:not(.js) .sp-seg{display:none}
 /* the options fill the capsule's height and the capsule clips, so a focus ring drawn outside an option is cut at the top and bottom: it is drawn inside */
 .sp-segs .sp-tab:focus-visible{outline-offset:-2px}
+/* over the pill the focus colour is too close to the pill itself in the dark theme (2.6:1), so the pressed option's ring takes the ink */
+.sp-segs .sp-tab[aria-pressed="true"]:focus-visible,.sp-segs .sp-tab[aria-selected="true"]:focus-visible{outline-color:var(--sp-ink)}
 .sp-segs{position:relative;display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;border-radius:999px}
 .sp-segs::-webkit-scrollbar{display:none}
 .sp-segs .sp-pill{top:0;left:0;box-shadow:inset 0 1px 0 rgba(255,253,246,.28)}
@@ -217,6 +219,8 @@ html:not(.js) .sp-seg{display:none}
 .sp-day.glass-contrast{--sp-ink-2:var(--choc)}
 /* fix 3: the visitor's own setting brightens the muted ink too, as .glass-contrast does */
 @media (prefers-contrast:more){.sp-night{--cream-muted:#E4DCC8}.sp-day{--sp-ink-2:var(--choc)}}
+/* with more contrast the muted ink comes close to the ink, and in the light theme the pill barely differs from the capsule: the pressed option is underlined as well */
+@media (prefers-contrast:more){.sp-tab[aria-pressed="true"],.sp-tab[aria-selected="true"]{text-decoration:underline;text-underline-offset:.25em}}
 .sp-status{background:rgba(var(--sp-rgb),.08);border:1px solid rgba(var(--sp-rgb),.16)}
 /* D34: with more contrast the status pill gets the same rim as the windows, the ornaments and the nav, in both of its states.
    The pill sets its own border (.sp-status just above, .sp-avail under "status"), so its rim has to come after them. */
