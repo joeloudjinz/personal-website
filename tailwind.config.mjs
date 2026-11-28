@@ -95,7 +95,8 @@ export default {
         './src/content/**/*.md',
         '!./src/components/spatial/**',
         '!./src/layouts/SpatialLayout.astro',
-        '!./src/pages/404.astro'
+        '!./src/pages/404.astro',
+        '!./src/pages/posts/index.astro'
     ],
     theme: {
         container: {
