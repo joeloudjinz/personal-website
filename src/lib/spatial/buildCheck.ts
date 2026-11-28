@@ -95,6 +95,11 @@ export function missingRoutes(builtRoutes: readonly string[]): string[] {
   return REQUIRED_ROUTES.filter((route) => !built.has(route));
 }
 
+/** A `class` attribute that holds `name` as one of its classes, in any position. */
+const withClass = (name: string): string => `\\sclass="(?:[^"]*\\s)?${name}(?:\\s[^"]*)?"`;
+const ROW = new RegExp(`<a\\b[^>]*${withClass('wr-row')}[^>]*>`, 'g');
+const PILL = new RegExp(`<a\\b[^>]*${withClass('tg-pill')}[^>]*>`, 'g');
+
 /**
  * Counts shown in labels, against what the built pages hold (spec 2.8).
  * `pages` maps a route to its HTML.
@@ -102,10 +107,12 @@ export function missingRoutes(builtRoutes: readonly string[]): string[] {
  *   of rows it lists, and each topic's number is the number of rows that carry
  *   that topic.
  * - The tag index: the number on a pill is the number of rows on that tag's page.
+ * A topic control or a tag pill the check cannot read is a problem too, so a
+ * change to their markup fails the build instead of passing unchecked.
  * Only Spatial pages are read, and a page that shows none of these raises nothing.
  */
 export function countProblems(pages: ReadonlyMap<string, string>): string[] {
-  const rowsOf = (html: string): string[] => html.match(/<a\b[^>]*\sclass="wr-row[^>]*>/g) ?? [];
+  const rowsOf = (html: string): string[] => html.match(ROW) ?? [];
   const problems: string[] = [];
 
   for (const [path, html] of pages) {
@@ -117,14 +124,27 @@ export function countProblems(pages: ReadonlyMap<string, string>): string[] {
       problems.push(`${path}: the kicker says ${kicker[1]} posts, and the page lists ${rows.length}`);
     }
 
-    const control = /\sdata-seg="topic"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1] ?? '';
-    for (const [, id, text] of control.matchAll(/<button\b[^>]*\sdata-value="([^"]*)"[^>]*>([^<]*)<\/button>/g)) {
-      const shown = Number(/· (\d+)\s*$/.exec(text)?.[1]);
-      const listed = id === 'all' ? rows.length : rows.filter((tag) => tag.includes(` data-topic="${id}"`)).length;
-      if (shown !== listed) problems.push(`${path}: the option "${text.trim()}" does not match the ${listed} row(s) it would show`);
+    const control = /\sdata-seg="topic"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1];
+    if (control !== undefined) {
+      const options = [...control.matchAll(/<button\b[^>]*\sdata-value="([^"]*)"[^>]*>([^<]*)<\/button>/g)];
+      const buttons = control.match(/<button\b/g)?.length ?? 0;
+      if (options.length === 0 || options.length !== buttons) {
+        problems.push(`${path}: the topic control holds ${buttons} option(s), and the check can read ${options.length}`);
+      }
+      for (const [, id, text] of options) {
+        const shown = Number(/· (\d+)\s*$/.exec(text)?.[1]);
+        const listed = id === 'all' ? rows.length : rows.filter((row) => row.includes(` data-topic="${id}"`)).length;
+        if (shown !== listed) problems.push(`${path}: the option "${text.trim()}" does not match the ${listed} row(s) it would show`);
+      }
     }
 
-    for (const [, slug, shown] of html.matchAll(/<a\b[^>]*\sclass="tg-pill"[^>]*\shref="\/tags\/([^"\/]+)\/"[^>]*>[^<]*<span class="tg-n">(\d+)/g)) {
+    for (const { 0: pill, index } of html.matchAll(PILL)) {
+      const slug = /\shref="\/tags\/([^"\/]+)\/"/.exec(pill)?.[1];
+      const shown = /^[^<]*<span class="tg-n">(\d+)/.exec(html.slice(index + pill.length))?.[1];
+      if (!slug || !shown) {
+        problems.push(`${path}: a tag pill the check cannot read: ${pill}`);
+        continue;
+      }
       const listed = rowsOf(pages.get(`/tags/${slug}`) ?? '').length;
       if (Number(shown) !== listed) problems.push(`${path}: the "${slug}" pill says ${shown}, and its page lists ${listed}`);
     }

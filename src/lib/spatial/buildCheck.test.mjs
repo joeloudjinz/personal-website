@@ -55,6 +55,11 @@ test('the counts on the Writing page match its rows', () => {
   assert.equal(countProblems(new Map([['/posts', good.replace('3 posts and counting', '4 posts and counting')]])).length, 1);
   assert.equal(countProblems(new Map([['/posts', good.replace('System design · 2', 'System design · 5')]])).length, 1);
   assert.equal(countProblems(new Map([['/posts', good.replace('All · 3', 'All · 2')]])).length, 1);
+  // markup drift: a control the check cannot fully read is a problem, and a row is matched by its class token
+  assert.deepEqual(countProblems(new Map([['/posts', good.replaceAll('class="wr-row sp-li"', 'class="sp-li wr-row"')]])), []);
+  assert.deepEqual(countProblems(new Map([['/posts', good.replace('</h1>', '</h1><a href="/m/" class="wr-row-more">more</a>')]])), []);
+  assert.equal(countProblems(new Map([['/posts', good.replace('>All · 3<', '>All · <span>3</span><')]])).length, 1);
+  assert.equal(countProblems(new Map([['/posts', good.replace('class="sp-segs">', 'class="sp-segs"><div></div>')]])).length, 1);
 });
 
 test('a tag pill shows the number of posts on that tag page', () => {
@@ -63,6 +68,13 @@ test('a tag pill shows the number of posts on that tag page', () => {
   assert.deepEqual(countProblems(new Map([['/tags', index(2)], ['/tags/ai', page]])), []);
   assert.equal(countProblems(new Map([['/tags', index(3)], ['/tags/ai', page]])).length, 1);
   assert.equal(countProblems(new Map([['/tags', index(2)]])).length, 1);
+  // markup drift: a pill is found by its class token, and one the check cannot read is a problem
+  const drifted = (html) => countProblems(new Map([['/tags', html], ['/tags/ai', page]])).length;
+  assert.equal(drifted(index(3).replace('class="tg-pill"', 'class="tg-pill sp-li"')), 1);
+  assert.equal(drifted(index(3).replace('class="tg-pill" href="/tags/ai/"', 'href="/tags/ai/" class="tg-pill"')), 1);
+  assert.equal(drifted(index(2).replace('>AI<', '><span>AI</span><')), 1);
+  assert.equal(drifted(index(2).replace('href="/tags/ai/"', 'href="/tags/ai"')), 1);
+  assert.equal(drifted(index(2).replace('class="tg-n"', 'class="tg-n x"')), 1);
 });
 
 test('a page on the old layout, or one that shows no count, raises nothing', () => {
