@@ -1,6 +1,14 @@
 ---
 // ThemeScript.astro — put it in <head>. Applies the stored (or system) theme and the paused state
-// to <html data-sp-root> before first paint, and again after each client-side navigation.
+// to <html data-sp-root> before first paint, and again inside each client-side swap.
+//
+// Inside the swap, not on astro:after-swap: the router swaps the page, then restores the scroll
+// position, and only then fires astro:after-swap. Restoring the scroll can lay the new page out.
+// By then the theme, .still and .js must be on <html>: a rule that hangs off .js changes a page's
+// height, and a late theme starts transitions from the other theme's colours (KB decision D37).
+// QuietField.astro wraps the same swap for the two lights. Each wrapper calls the swap it found,
+// so the two chain in either order and neither needs to know about the other. This script stays
+// inline so it runs before first paint, which is also why it cannot share a module with that one.
 //
 // The root check matters while both layouts exist: this listener outlives a navigation to a
 // BaseLayout page, and that page's own script owns the theme there.
@@ -22,6 +30,9 @@
       h.style.colorScheme = t;
     }
     apply();
-    document.addEventListener('astro:after-swap', apply);
+    document.addEventListener('astro:before-swap', function (e) {
+      var swap = e.swap;
+      e.swap = function () { swap(); apply(); };
+    });
   })();
 </script>

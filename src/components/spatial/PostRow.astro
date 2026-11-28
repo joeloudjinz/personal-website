@@ -1,0 +1,27 @@
+---
+// PostRow.astro — one post as a full-width link row inside a window (docs/02 "Post row", docs/06).
+// The whole row is one link, so its tags are plain text (D25). Its name reads: date, title, tags.
+// The {' '} between the parts draw nothing, since the row is a grid. They keep the words apart
+// when a screen reader reads the link's name.
+import { rowDate } from '../../lib/spatial/writing';
+
+interface Props {
+  href: string;
+  title: string;
+  date: Date;
+  tags?: string[];
+  /** The post's topic id. The Writing page's topic control reads it from data-topic. */
+  topic?: string;
+  /** The row's place in the entrance, counted across the whole list: 45ms a row. */
+  index?: number;
+}
+const { href, title, date, tags = [], topic, index = 0 } = Astro.props;
+---
+<a href={href} class="wr-row sp-li" data-topic={topic} style={`animation-delay:${index * 45}ms`}>
+  <time class="wr-date" datetime={date.toISOString().slice(0, 10)}>{rowDate(date)}</time>{' '}
+  <span class="wr-main">
+    <span class="wr-title">{title}</span>{' '}
+    {tags.length > 0 && <span class="wr-tags">{tags.map((tag) => <><span class="wr-tag">{tag}</span>{' '}</>)}</span>}
+  </span>
+  <span class="wr-go" aria-hidden="true">›</span>
+</a>

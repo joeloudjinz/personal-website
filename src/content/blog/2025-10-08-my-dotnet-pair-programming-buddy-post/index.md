@@ -4,6 +4,7 @@ slug: 'my-dotnet-pair-programming-buddy-post'
 description: 'Found out how i boosted my productivity when working on .NET and C# using a detailed system prompt.'
 tags: [ "System Prompts", "AI", ".NET", "C#" ]
 pubDate: 'Oct 08 2025'
+topic: 'prompts'
 ---
 
 ## Introduction

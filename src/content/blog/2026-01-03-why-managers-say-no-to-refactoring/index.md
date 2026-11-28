@@ -4,6 +4,7 @@ slug: 'why-managers-say-no-to-refactoring'
 description: 'Stop talking about clean code and start talking about revenue. Learn how to translate technical debt into business value so your manager finally says Yes to refactoring.'
 tags: [ 'Soft Skills', 'Engineering Management', 'Career Growth', 'Refactoring' ]
 pubDate: 'Jan 03 2026'
+topic: 'soft'
 ---
 
 # Introduction

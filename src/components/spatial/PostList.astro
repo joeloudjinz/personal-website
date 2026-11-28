@@ -1,0 +1,30 @@
+---
+// PostList.astro — posts grouped by year: a heading, then a tinted window of rows (docs/06).
+// The Writing page and the tag pages both use it. The page gives the list its heading above;
+// the years here are h3s, so that heading is an h2.
+import type { CollectionEntry } from 'astro:content';
+import PostRow from './PostRow.astro';
+import { postsByYear } from '../../lib/spatial/writing';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+
+// The entrance counts rows across the whole list, not per year.
+let row = 0;
+const years = postsByYear(Astro.props.posts.map((post) => ({ post, date: post.data.pubDate })))
+  .map(({ year, posts }) => ({ year, rows: posts.map(({ post }) => ({ post, index: row++ })) }));
+---
+<div class="wr-years sw-a" data-wr-years>
+  {years.map(({ year, rows }) => (
+    <div class="wr-year">
+      <h3 class="wr-yh">{year}</h3>
+      <div class="sp-win sp-tint wr-list">
+        {rows.map(({ post, index }) => (
+          <PostRow href={`/${post.id}/`} title={post.data.title} date={post.data.pubDate}
+                   tags={post.data.tags} topic={post.data.topic} index={index} />
+        ))}
+      </div>
+    </div>
+  ))}
+</div>

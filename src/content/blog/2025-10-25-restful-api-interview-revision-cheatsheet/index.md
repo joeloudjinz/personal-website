@@ -4,6 +4,7 @@ slug: 'rest-api-interview-prep-cheatsheet'
 description: 'Master your backend interview with this RESTful API cheatsheet. It covers the 6 constraints, Idempotency, HTTP status codes, and critical differences like PUT vs PATCH.'
 tags: [ "REST API", "Backend Development", "Interview Prep", "HTTP", "Cheatsheet" ]
 pubDate: 'Oct 20 2025'
+topic: 'backend'
 ---
 
 # RESTful API Interview Revision Cheatsheet
