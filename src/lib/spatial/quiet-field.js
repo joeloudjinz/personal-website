@@ -205,14 +205,20 @@ export class QuietField {
     }
     const rr = root.getBoundingClientRect();
     let y0 = Infinity, y1 = -Infinity, best = null, bestH = 0;
-    this.vis.forEach((v, el) => {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    this.vis.forEach((_v, el) => {
+      // Each section is measured now. What the observer stored (_v) goes stale inside a section taller
+      // than the viewport: no threshold is crossed while it scrolls, so signals started off screen.
       const b = el.getBoundingClientRect();
-      const top = b.top - rr.top + v.dt;
-      if (v.h <= 0) return;
-      y0 = Math.min(y0, top); y1 = Math.max(y1, top + v.h);
-      if (v.h > bestH) { bestH = v.h; best = { cx: b.left - rr.left + v.dl + v.w / 2, cy: top + v.h / 2 }; }
+      const t = Math.max(b.top, 0), l = Math.max(b.left, 0);
+      const h = Math.min(b.bottom, vh) - t, w = Math.min(b.right, vw) - l;
+      if (h <= 0 || w <= 0) return;
+      const top = t - rr.top;
+      y0 = Math.min(y0, top); y1 = Math.max(y1, top + h);
+      if (h > bestH) { bestH = h; best = { cx: l - rr.left + w / 2, cy: top + h / 2 }; }
     });
-    if (!best) { const h = Math.min(H, 900); return { x0: 0, x1: W, y0: 0, y1: h, cx: W / 2, cy: h / 2 }; }
+    // With no section in view the region is what the visitor sees, not the top 900px of the page.
+    if (!best) { const top = Math.max(0, -rr.top), end = Math.min(H, vh - rr.top); return { x0: 0, x1: W, y0: top, y1: end, cx: W / 2, cy: (top + end) / 2 }; }
     return { x0: 0, x1: W, y0: Math.max(0, y0 - 96), y1: Math.min(H, y1 + 96), cx: best.cx, cy: best.cy };
   }
 
