@@ -32,3 +32,13 @@
 /* a row has a hairline only when a row above it in the same window is showing, so the first row a topic leaves has none */
 .wr-row{border-top:0}
 .wr-row:not([hidden])~.wr-row{border-top:1px solid rgba(var(--sp-rgb),.12)}
+/* the tag pages: no package document, built from the Writing parts (D3, D25) */
+.tg-win{padding:1.6rem 1.8rem;border-radius:30px}
+/* a list without the browser's bullets, margin and indent: Spatial pages load no reset */
+.tg-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.6rem}
+.tg-pill{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:0 1rem;border-radius:999px;font-family:var(--font-mono);font-size:.8125rem;color:var(--sp-ink);text-decoration:none;background:rgba(var(--sp-rgb),.07);border:1px solid rgba(var(--sp-rgb),.12);transition:background-color .25s ease}
+.tg-pill:hover{color:var(--sp-ink);background:rgba(198,138,69,.22)}
+.tg-pill:focus-visible{outline:2px solid var(--sp-focus);outline-offset:3px}
+.tg-n{font-weight:600;color:var(--sp-ink-2)}
+@media (prefers-contrast:more){.tg-pill{border:2px solid rgba(var(--sp-rgb),.6)}}
+@media (prefers-reduced-motion:reduce){.tg-pill{transition:none}}
