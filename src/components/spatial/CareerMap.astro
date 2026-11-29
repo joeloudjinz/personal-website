@@ -44,15 +44,15 @@ const options = placeOptions(roles, places);
 <div data-career style="position: relative; padding-bottom: 27px;">
   <div class="sp-win cmap-win" style="padding: 2rem 2.2rem 3.4rem;">
     <svg viewBox="0 0 1000 420" width="100%" role="img" aria-label={mapLabel(shown.map(([, place]) => place))} class="cmap" style="display: block; overflow: visible;">
-      <path d={LAND_DOTS} class="cmap-dots"></path>
-      <path d={gridPath()} style="fill: none; stroke: var(--hairline); stroke-width: 1; opacity: 0.45;"></path>
-      {arcs.map((arc) => <path d={arc.d} pathLength="1" class="cmap-arc" style={`animation-delay: ${arc.delay}s;`}></path>)}
-      <path d={arcs.map((arc) => arc.d).join(' ')} class="cmap-dash"></path>
+      <path aria-hidden="true" d={LAND_DOTS} class="cmap-dots"></path>
+      <path aria-hidden="true" d={gridPath()} style="fill: none; stroke: var(--hairline); stroke-width: 1; opacity: 0.45;"></path>
+      {arcs.map((arc) => <path aria-hidden="true" d={arc.d} pathLength="1" class="cmap-arc" style={`animation-delay: ${arc.delay}s;`}></path>)}
+      <path aria-hidden="true" d={arcs.map((arc) => arc.d).join(' ')} class="cmap-dash"></path>
       {arcs.map((arc) => (
-        <circle r="5" class="cmap-pk"><animateMotion dur={`${arc.trip}s`} repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear" path={arc.d}></animateMotion></circle>
+        <circle aria-hidden="true" r="5" class="cmap-pk"><animateMotion dur={`${arc.trip}s`} repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear" path={arc.d}></animateMotion></circle>
       ))}
       {pins.map(({ id, place, x, y, labels, sub }) => (
-        <g class="cm-pin" data-place={id} data-home={place.home ? '' : undefined}>
+        <g aria-hidden="true" class="cm-pin" data-place={id} data-home={place.home ? '' : undefined}>
           <circle cx={x} cy={y} r="10" class="pulse"></circle>
           {place.home && <circle cx={x} cy={y} r="18" style="fill: none; stroke: var(--accent); stroke-width: 2;"></circle>}
           <circle class="cm-dot" cx={x} cy={y} r="7" style={`fill: ${place.home ? 'var(--accent)' : 'var(--text-strong)'}; stroke: var(--surface); stroke-width: 3;`}></circle>
