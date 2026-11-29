@@ -14,7 +14,9 @@
 // would be awaited by the router, so the added one is marked data-astro-exec, which makes runScripts
 // skip it. The starting theme is read from <html> and not from storage (spec rule 3.8). An observer
 // bound once per visit, on <html>, which survives every navigation, posts each change of the applied
-// theme to the comments frame, so it follows the button.
+// theme to the comments frame, so it follows the button. The observer also writes the theme onto
+// client.js's script, which reads it when it runs, and each frame is sent the applied theme once more
+// when it first posts to the page, since a message sent while it loads is lost (KB D51).
 import { render, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { loadEnv } from 'vite';
@@ -117,10 +119,19 @@ const linkedin = linkAttrs(LINKEDIN_ACCOUNT);
               }, { once: true });
               if (window.__spGiscusThemeWired) return;
               window.__spGiscusThemeWired = true;
+              var send = function (target) { target.postMessage({ giscus: { setConfig: { theme: giscusTheme() } } }, 'https://giscus.app'); };
               new MutationObserver(function () {
+                var client = document.querySelector('script[data-ps-giscus-client]');
+                if (client) client.setAttribute('data-theme', giscusTheme());
                 var frame = document.querySelector('iframe.giscus-frame');
-                if (frame && frame.contentWindow) frame.contentWindow.postMessage({ giscus: { setConfig: { theme: giscusTheme() } } }, 'https://giscus.app');
+                if (frame && frame.contentWindow) send(frame.contentWindow);
               }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+              var synced = new WeakSet();
+              window.addEventListener('message', function (event) {
+                if (event.origin !== 'https://giscus.app' || !event.source || synced.has(event.source)) return;
+                synced.add(event.source);
+                send(event.source);
+              });
             })();
           </script>
         </section>
