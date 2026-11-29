@@ -89,6 +89,9 @@ a{color:var(--sp-ink)}a:hover{color:var(--sp-acc)}
 @keyframes cmapPulse{0%{opacity:.75;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
 .still .cmap *{animation-play-state:paused!important}.still .cmap-pk{display:none}
 @media (prefers-reduced-motion:reduce){.cmap *{animation:none!important}.cmap-arc{stroke-dashoffset:0}.cmap-pk{display:none}.cmap .pulse.on{opacity:.5}}
+/* added for the build: the place control overlaps the map window's bottom edge (the board's inline style, as a class), and a marker takes the pointer only once the script can answer it (spec 3.6, 3.9) */
+.cm-places{position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:2}
+html.js .cmap .cm-pin{cursor:pointer}
 .sp-tab{transition:transform var(--dur-snap) var(--spring-snap),background-color .25s ease,color .25s ease}
 .sp-tab:active{transform:scale(.95)}
 .sp-seg{align-items:center}
