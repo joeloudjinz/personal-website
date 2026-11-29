@@ -4,9 +4,10 @@
 // (animation-timeline in post.css; without support the track stays empty).
 //
 // The section being read: of the h2s in the upper 45% of the viewport, the one nearest the top. With
-// none in that band the last one lit stays lit. The headings in the band are measured at each
-// delivery, not taken from what the observer reported when each one crossed. The first item is lit
-// in the markup, as on the board, so the panel reads the same before the script runs.
+// none in that band, the last heading above the viewport is lit; before the first heading the lit
+// item stays. The headings in the band are measured at each delivery, not taken from what the
+// observer reported when each one crossed. The first item is lit in the markup, as on the board, so
+// the panel reads the same before the script runs.
 //
 // A click on an item scrolls to its heading (smoothly unless the visitor asked for less motion) and
 // moves focus there (docs/11). That listener is bound once on document when the script first runs
@@ -52,7 +53,12 @@ const { items } = Astro.props;
         const at = head.getBoundingClientRect().top;
         if (at < top) { top = at; lit = head; }
       }
-      if (!lit) return; // none in the band: the last one lit stays lit
+      if (!lit) {
+        // None in the band: the section being read is the one whose heading is the last above the
+        // viewport. Before the first heading, the lit item stays as it is (KB D49).
+        for (const pair of pairs) if (pair.head.getBoundingClientRect().top < 0) lit = pair.head;
+        if (!lit) return;
+      }
       for (const pair of pairs) {
         const on = pair.head === lit;
         pair.link.classList.toggle('on', on);
