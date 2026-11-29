@@ -87,7 +87,7 @@ a{color:var(--sp-ink)}a:hover{color:var(--sp-acc)}
 @keyframes cmapMarch{to{stroke-dashoffset:-14}}
 @keyframes cmapFade{from{opacity:0}}
 @keyframes cmapPulse{0%{opacity:.75;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
-.still .cmap *{animation-play-state:paused!important}.still .cmap-pk{display:none}
+.still .cmap *:not(.cmap-arc):not(.cmap-dash){animation-play-state:paused!important}.still .cmap-pk{display:none}
 @media (prefers-reduced-motion:reduce){.cmap *{animation:none!important}.cmap-arc{stroke-dashoffset:0}.cmap-pk{display:none}.cmap .pulse.on{opacity:.5}}
 /* added for the build: the place control overlaps the map window's bottom edge (the board's inline style, as a class), and a marker takes the pointer only once the script can answer it (spec 3.6, 3.9) */
 .cm-places{position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:2}
@@ -135,10 +135,12 @@ html.js .cmap .cm-pin{cursor:pointer}
 @keyframes spRise{from{opacity:0;filter:blur(8px);transform:translateY(64px) scale(.94)}to{opacity:1;filter:blur(0);transform:none}}
 @supports (animation-timeline: view()){@media (prefers-reduced-motion:no-preference){.sp-reveal{animation:spRise linear both;animation-timeline:view();animation-range:entry 0% entry 50%}}}
 ::view-transition-group(*){animation-duration:var(--dur-glide);animation-timing-function:var(--spring-glide)}
-.still .sp-float,.still .sp-drift,.still .sp-glow,.still .cmap-dash{animation-play-state:paused!important}
+.still .sp-float,.still .sp-drift,.still .sp-glow{animation-play-state:paused!important}
 .still .sp-reveal{animation:none}
-/* pause finishes every one-shot entrance at once: on a paused page a block appears, it does not slide in. A negative delay ends the animation without removing it, so un-pausing does not play it again. !important because rows carry their own delay inline */
-.still .sp-mat,.still .sp-swap,.still .sp-proof,.still .sp-li{animation-delay:-3s!important}
+/* pause finishes every one-shot entrance at once: on a paused page a block appears, it does not slide in, and the career map's arcs are drawn. A negative delay ends the animation without removing it, so un-pausing does not play it again. !important because rows and arcs carry their own delay inline */
+.still .sp-mat,.still .sp-swap,.still .sp-proof,.still .sp-li,.still .cmap-arc{animation-delay:-3s!important}
+/* the map's dash marches and fades in: pause holds the march and ends the fade. Un-pausing during the first seconds plays the rest of the entrance, as for the other entrances (D43) */
+.still .cmap-dash{animation-play-state:paused,running!important;animation-delay:0s,-3s!important}
 @media (prefers-reduced-motion:reduce){.sp-mat,.sp-swap,.sp-proof,.sp-li,.sp-float,.sp-drift,.sp-glow{animation:none!important}.sp-par,.sp-card3d,.sp-pill,.sp-tab,.sp-dot::before,.sp-iconbtn{transition:none!important}}
 @media (max-width:720px){.sp-stage{height:auto;display:flex;flex-direction:column;gap:1rem;perspective:none}.sp-card3d{position:relative;left:auto;width:auto;transform:none!important;opacity:1!important;filter:none!important}}
 /* v2 · glass materials: clear (chrome) · regular (windows) · tinted (text-dense) */
