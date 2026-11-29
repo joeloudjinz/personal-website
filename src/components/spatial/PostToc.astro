@@ -1,0 +1,88 @@
+---
+// PostToc.astro — the post's "On this page" panel (docs/07): one link per h2 of the body, the
+// section being read lit, and a reading-progress track that the page's scroll drives with no script
+// (animation-timeline in post.css; without support the track stays empty).
+//
+// The section being read: of the h2s in the upper 45% of the viewport, the one nearest the top. With
+// none in that band the last one lit stays lit. The headings in the band are measured at each
+// delivery, not taken from what the observer reported when each one crossed. The first item is lit
+// in the markup, as on the board, so the panel reads the same before the script runs.
+//
+// A click on an item scrolls to its heading (smoothly unless the visitor asked for less motion) and
+// moves focus there (docs/11). That listener is bound once on document when the script first runs
+// (KB decision D31), in the capture phase: the router's own link handler, a bubbling listener on
+// document, would jump without moving focus, and it stands aside for a click already handled. The
+// address bar takes the heading's hash without a new history entry, so Back still leaves the page.
+// The observer is per page: it starts on astro:page-load and is released before a swap (spec 3.10).
+// Nothing here moves text, so it fires no sp:layout.
+interface Props {
+  items: { id: string; label: string }[];
+}
+const { items } = Astro.props;
+---
+<aside class="sp-orn ps-toc" aria-labelledby="ps-toc-h" data-ps-toc>
+  <p id="ps-toc-h" class="sp-label ps-toc-h">On this page</p>
+  {items.map((item, index) => (
+    <a href={`#${item.id}`} class:list={['ps-ti', { on: index === 0 }]} aria-current={index === 0 ? 'true' : undefined}>{item.label}</a>
+  ))}
+  <span class="ps-track" aria-hidden="true"><span class="ps-bar"></span></span>
+</aside>
+
+<script>
+  let observer: IntersectionObserver | null = null;
+
+  // Per page: light the item whose heading is being read.
+  function watch() {
+    observer?.disconnect();
+    observer = null;
+    const pairs = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-ps-toc] .ps-ti')).flatMap((link) => {
+      const head = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      return head ? [{ link, head }] : [];
+    });
+    if (pairs.length === 0 || !('IntersectionObserver' in window)) return;
+    const inBand = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) inBand.add(entry.target);
+        else inBand.delete(entry.target);
+      }
+      let lit: Element | null = null;
+      let top = Infinity;
+      for (const head of inBand) {
+        const at = head.getBoundingClientRect().top;
+        if (at < top) { top = at; lit = head; }
+      }
+      if (!lit) return; // none in the band: the last one lit stays lit
+      for (const pair of pairs) {
+        const on = pair.head === lit;
+        pair.link.classList.toggle('on', on);
+        if (on) pair.link.setAttribute('aria-current', 'true');
+        else pair.link.removeAttribute('aria-current');
+      }
+    }, { rootMargin: '0px 0px -55% 0px' });
+    pairs.forEach(({ head }) => io.observe(head));
+    observer = io;
+  }
+
+  const state = window as Window & { __spTocWired?: boolean };
+  if (!state.__spTocWired) {
+    state.__spTocWired = true;
+
+    document.addEventListener('click', (event) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('[data-ps-toc] .ps-ti') : null;
+      const head = link ? document.getElementById(decodeURIComponent(link.hash.slice(1))) : null;
+      if (!link || !head || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      head.setAttribute('tabindex', '-1');
+      head.focus({ preventScroll: true });
+      head.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      history.replaceState(history.state, '', link.hash);
+    }, true);
+
+    document.addEventListener('astro:page-load', watch);
+    document.addEventListener('astro:before-swap', () => {
+      observer?.disconnect();
+      observer = null;
+    });
+  }
+</script>
