@@ -53,6 +53,8 @@ html.js .ab-role:not(.open) .ab-plus{display:inline-flex}
 html.js .ab-role:not(.open) .ab-story,html.js .ab-role:not(.open) .ab-extra{display:none}
 html:not(.js) .ab-toggle{display:none}
 .ab-role:not(.open) .ab-less,.ab-role.open .ab-more{display:none}
+/* a closing story scrolls its toggle back into view (RoleCard.astro): leave room above it for its focus ring (2px at a 3px offset) and a little air */
+.ab-toggle{scroll-margin-top:.75rem}
 /* the story is the role's live body: paragraphs, a list, links. Spatial pages load no reset */
 .ab-story p{margin:0 0 .8rem}
 .ab-story ul{margin:0 0 .8rem;padding-left:1.2rem}
