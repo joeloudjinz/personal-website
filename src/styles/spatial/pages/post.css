@@ -105,3 +105,8 @@ html.vt-theme .ps-h1{view-transition-name:none}
   .ps-article pre{white-space:pre-wrap;overflow:visible}
   .ps-article th,.ps-article td,.ps-article hr,.ps-article .ps-credit{border-color:#999!important}
 }
+/* code colours, moved here from global.css (spec 2.3, D2). Shiki writes both themes onto every token as custom properties (astro.config.mjs: defaultColor false), and these pick the pair for the theme on <html>. The fence sits on the design system's own code background, not on the syntax theme's plain white */
+html:not(.theme-dark) .astro-code,html:not(.theme-dark) .astro-code span{color:var(--shiki-light)}
+html.theme-dark .astro-code,html.theme-dark .astro-code span{color:var(--shiki-dark)}
+html:not(.theme-dark) .astro-code{background-color:var(--cream-deep)}
+html.theme-dark .astro-code{background-color:var(--navy-deep)}
