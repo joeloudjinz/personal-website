@@ -5,7 +5,8 @@
 // five tool chips and "+N more" for the hidden tools and every skill. Opened with "Read the story", it
 // shows the role's full live story and every chip; the summary steps aside. Without scripts it is drawn
 // open, with no toggle (spec 3.9). about.css holds those rules; this component only switches .open and
-// aria-expanded. Ten toggles share their words, so each one is described by its role's title and period.
+// aria-expanded, and when a story closes it brings the toggle back into view. Ten toggles share their words,
+// so each one is described by its role's title and period.
 //
 // The card a recommendation is pinned to holds that quote (D17). Chips are labels, not links (spec 3.6).
 // The listener is bound once on document when the script first runs (KB decision D31). Opening or
@@ -67,7 +68,10 @@ const key = entry.id;
       const toggle = event.target instanceof Element ? event.target.closest('.ab-role .ab-toggle') : null;
       const role = toggle?.closest('.ab-role');
       if (!toggle || !role) return;
-      toggle.setAttribute('aria-expanded', String(role.classList.toggle('open')));
+      const open = role.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+      // closing a story taller than the screen would leave the reader below the card: bring its toggle back into view, at once
+      if (!open) toggle.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       // text has moved, so the background field measures its quiet zones again (spec 3.10)
       document.dispatchEvent(new Event('sp:layout'));
     });
