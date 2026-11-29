@@ -1,0 +1,25 @@
+---
+// Pairs.astro — "Don't say" / "Do say" cards, for a post written in MDX (docs/07, "Cheatsheet pairs"):
+//
+//   import Pairs from '../../../components/spatial/Pairs.astro';
+//   <Pairs pairs={[{ dont: '“…”', say: '“…”' }, …]} />
+//
+// Each pair is a card of what not to say, an arrow, and a card of what to say instead. Under 620px
+// the cards stack and the arrow turns down (post.css). The arrow is decoration. The {' '} after each
+// label draws nothing, since a card is a flex column; it keeps the label and the quote apart when a
+// screen reader reads the card.
+interface Props {
+  /** Each pair: what not to say, and what to say instead. The texts are the post's own words. */
+  pairs: { dont: string; say: string }[];
+}
+const { pairs } = Astro.props;
+---
+<div class="ps-cheat">
+  {pairs.map(({ dont, say }) => (
+    <div class="ps-pair">
+      <p class="ps-say ps-dont"><span class="sp-label">Don’t say</span>{' '}{dont}</p>
+      <span class="ps-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 7l5 5-5 5" /></svg></span>
+      <p class="ps-say ps-do"><span class="sp-label">Do say</span>{' '}{say}</p>
+    </div>
+  ))}
+</div>
