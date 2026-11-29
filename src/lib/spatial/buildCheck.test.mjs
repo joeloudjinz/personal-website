@@ -105,6 +105,7 @@ test('each post links to its neighbours in the Writing list: Previous to the old
   assert.deepEqual(postProblems(replacing('/b', postPage({ prev: 'a', next: 'c' }).replace('rel="prev"', 'rel="prev nofollow"'))), []);
   assert.equal(postProblems(replacing('/b', postPage({ prev: 'a', next: 'c' }).replace(' rel="prev"', ''))).length, 1);
   assert.equal(postProblems(new Map([['/posts', spatial('<h1>t</h1>')]])).length, 1);
+  assert.deepEqual(postProblems(new Map([['/posts', plain('<h1>t</h1>')]])), ['/posts: not built on SpatialLayout, so the posts cannot be checked']);
   assert.deepEqual(postProblems(new Map([['/x', spatial('<h1>t</h1>')]])), []);
 });
 

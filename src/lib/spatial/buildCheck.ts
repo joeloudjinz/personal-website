@@ -173,7 +173,8 @@ export function countProblems(pages: ReadonlyMap<string, string>): string[] {
  */
 export function postProblems(pages: ReadonlyMap<string, string>): string[] {
   const writing = pages.get('/posts');
-  if (writing === undefined || !isSpatialPage(writing)) return [];
+  if (writing === undefined) return [];
+  if (!isSpatialPage(writing)) return ['/posts: not built on SpatialLayout, so the posts cannot be checked'];
   const slugs = (writing.match(ROW) ?? []).map((row) => /\shref="\/([^"\/]+)\/"/.exec(row)?.[1]);
   if (slugs.length === 0) return ['/posts: the check finds no post row to follow'];
   const hrefsOf = (tags: string[]): string => tags.map((tag) => /\shref="([^"]*)"/.exec(tag)?.[1] ?? '(no href)').join(' ');
