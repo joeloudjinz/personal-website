@@ -12,9 +12,9 @@
 // Comments: one inline script, re-run on every post (data-astro-rerun), adds Giscus's client.js on
 // astro:page-load, so neither the router nor window load waits for giscus.app. A script with a src
 // would be awaited by the router, so the added one is marked data-astro-exec, which makes runScripts
-// skip it, and it loads lazily (data-loading="lazy"). The starting theme is read from <html> and not
-// from storage (spec rule 3.8). An observer bound once per visit, on <html>, which survives every
-// navigation, posts each change of the applied theme to the comments frame, so it follows the button.
+// skip it. The starting theme is read from <html> and not from storage (spec rule 3.8). An observer
+// bound once per visit, on <html>, which survives every navigation, posts each change of the applied
+// theme to the comments frame, so it follows the button.
 import { render, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { loadEnv } from 'vite';
@@ -109,7 +109,6 @@ const linkedin = linkAttrs(LINKEDIN_ACCOUNT);
                 s.setAttribute('data-input-position', 'bottom');
                 s.setAttribute('data-theme', giscusTheme());
                 s.setAttribute('data-lang', 'en');
-                s.setAttribute('data-loading', 'lazy');
                 s.setAttribute('data-ps-giscus-client', '');
                 s.setAttribute('data-astro-exec', '');
                 s.crossOrigin = 'anonymous';
