@@ -9,13 +9,12 @@
 // next older post and Next the next newer one; each link carries rel="prev" or rel="next", which the
 // build check follows (src/lib/spatial/buildCheck.ts).
 //
-// Comments: both Giscus scripts carry data-astro-rerun. The router runs a script once per visit,
-// keyed by its src or its text, and both are the same on every post: without it, a post reached by
-// a client-side link (previous/next) would have no comments. The second script gives Giscus the theme
-// the page has applied, read from <html> and not from storage (spec rule 3.8). It runs before the
-// async client.js, which reads its attributes only when it executes. From then on an observer posts
-// every change of the applied theme to the comments frame, so the frame follows the theme button. It
-// is bound once per visit, on <html>, which survives every navigation.
+// Comments: one inline script, re-run on every post (data-astro-rerun), adds Giscus's client.js on
+// astro:page-load, so neither the router nor window load waits for giscus.app. A script with a src
+// would be awaited by the router, so the added one is marked data-astro-exec, which makes runScripts
+// skip it, and it loads lazily (data-loading="lazy"). The starting theme is read from <html> and not
+// from storage (spec rule 3.8). An observer bound once per visit, on <html>, which survives every
+// navigation, posts each change of the applied theme to the comments frame, so it follows the button.
 import { render, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { loadEnv } from 'vite';
@@ -87,29 +86,36 @@ const linkedin = linkAttrs(LINKEDIN_ACCOUNT);
       </div>
       {contents.length >= 2 && <PostToc items={contents} />}
       {GISCUS_REPO && (
-        <section class="sp-win sp-tint ps-comments fx-zone" aria-label="Comments">
-          <script
-            id="giscus-script"
-            is:inline
-            data-astro-rerun
-            src="https://giscus.app/client.js"
-            data-repo={GISCUS_REPO}
-            data-repo-id={GISCUS_REPO_ID}
-            data-category={GISCUS_CATEGORY}
-            data-category-id={GISCUS_CATEGORY_ID}
-            data-mapping="pathname"
-            data-strict="0"
-            data-reactions-enabled="1"
-            data-emit-metadata="0"
-            data-input-position="bottom"
-            data-theme="preferred_color_scheme"
-            data-lang="en"
-            crossorigin="anonymous"
-            async></script>
+        <section class="sp-win sp-tint ps-comments fx-zone" aria-label="Comments" data-ps-giscus
+                 data-repo={GISCUS_REPO} data-repo-id={GISCUS_REPO_ID}
+                 data-category={GISCUS_CATEGORY} data-category-id={GISCUS_CATEGORY_ID}>
           <script is:inline data-astro-rerun>
             (function () {
               var giscusTheme = function () { return document.documentElement.dataset.theme === 'dark' ? 'dark_dimmed' : 'light'; };
-              document.getElementById('giscus-script')?.setAttribute('data-theme', giscusTheme());
+              document.addEventListener('astro:page-load', function () {
+                var box = document.querySelector('[data-ps-giscus]');
+                if (!box || box.querySelector('script[data-ps-giscus-client]')) return;
+                var d = box.dataset;
+                var s = document.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', d.repo);
+                s.setAttribute('data-repo-id', d.repoId);
+                s.setAttribute('data-category', d.category);
+                s.setAttribute('data-category-id', d.categoryId);
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', giscusTheme());
+                s.setAttribute('data-lang', 'en');
+                s.setAttribute('data-loading', 'lazy');
+                s.setAttribute('data-ps-giscus-client', '');
+                s.setAttribute('data-astro-exec', '');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                box.appendChild(s);
+              }, { once: true });
               if (window.__spGiscusThemeWired) return;
               window.__spGiscusThemeWired = true;
               new MutationObserver(function () {
