@@ -57,7 +57,7 @@ html:not(.js) .ab-toggle{display:none}
 .ab-toggle{scroll-margin-top:.75rem}
 /* the story is the role's live body: paragraphs, a list, links. Spatial pages load no reset */
 .ab-story p{margin:0 0 .8rem}
-.ab-story ul{margin:0 0 .8rem;padding-left:1.2rem}
+.ab-story ul{margin:0 0 .8rem;padding-left:1.2rem;list-style:disc}
 .ab-story li{margin:.35rem 0}
 .ab-story>:last-child{margin-bottom:0}
 .ab-story a{color:var(--sp-acc);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
