@@ -99,7 +99,10 @@ export default {
         '!./src/pages/posts/index.astro',
         // Both tag pages. A folder named [tag] reads as a character class in a glob,
         // so the folder is excluded whole.
-        '!./src/pages/tags/**'
+        '!./src/pages/tags/**',
+        // The post page. [...slug] reads as a character class in a glob, and Tailwind turns
+        // a backslash into a path separator before it globs, so stars stand in for the brackets.
+        '!./src/pages/*...slug*.astro'
     ],
     theme: {
         container: {
