@@ -1,12 +1,14 @@
 ---
 id: "09-solo-engineer"
-roleName: "Solo Engineer Looking for Opportunities"
-companyName: ""
+roleName: "Solo Engineer"
+companyName: "Looking for opportunities"
 companyUrl: ""
 startDate: "2025-09"
 endDate: "2026-04"
 location: "Ain Salah - Algeria"
 workType: "remote"
+place: ainsalah
+summary: "Time set aside for learning: system design, open source (including a .NET library that validates Algerian bank accounts), AI tools with LangChain and LangGraph, and this site, built with Astro."
 tags: [ ".NET", "Angular", "Typescript", "NestJS", "Langchain", "Langgraph", "Debugging", "Prompt Engineering", "LLM Integration", "AI Agents", "Collaboration" ]
 ---
 

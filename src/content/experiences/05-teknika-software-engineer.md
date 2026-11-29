@@ -7,6 +7,8 @@ startDate: "2023-08"
 endDate: "2023-12"
 location: "Florida - USA"
 workType: "remote"
+place: florida
+summary: "Led a team of five on Rainey’s Closet: backend work, the UI and UX overhaul, the backlog and QA. When the project was put on hold, I was promoted to lead a backend team."
 tags: [ "Modularity", ".NET", "C#", "Entity Framework", "Angular", "Typescript", "MySQL", "AWS", "Stripe", "Algolia", "Avalara", "Firebase Auth", "Firebase FCM", "Youtrack", "Agile Scrum", "Product ownership", "Project management", "Leadership" ]
 ---
 

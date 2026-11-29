@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders'; // Not available with legacy API
 import { PROJECT_PAGES_BASE, PROJECT_PAGES_PATTERN } from './utils/projectPagesSource';
 import { WASH_BUDGET_PX, washFits, washWidthAtFloor } from './utils/washFit';
 import { TOPIC_IDS } from './lib/spatial/writing';
+import career from './data/spatial/career.json';
 
 // A date-only value is a calendar day, not an instant: pin it to UTC midnight
 // whatever timezone the build machine is in. Without this, 'Oct 08 2025' is read
@@ -50,7 +51,13 @@ const experiences = defineCollection({
     endDate: z.string(),
     location: z.string(),
     workType: z.enum(['onsite', 'hybrid', 'remote']),
-    tags: z.array(z.string())
+    tags: z.array(z.string()),
+    // Where the team was: one of the places in src/data/spatial/career.json, which the
+    // career map and the place control on About draw.
+    place: z.enum(Object.keys(career.places) as [string, ...string[]]),
+    // The design's two-line copy for a collapsed role on About (KB decision D5). The
+    // body stays the full story, shown when the role is opened.
+    summary: z.string()
   })
 });
 
@@ -79,6 +86,12 @@ const recommendations = defineCollection({
     relationship: z.string(),
     linkedinUrl: z.string(),
     pullQuote: z.string().optional(), // curated card quote; falls back to the body's first sentence
+    // The design's short caption parts for a card: "Principal Engineer", "managed Abdellah directly"
+    shortTitle: z.string(),
+    shortRelation: z.string(),
+    // On About this recommendation sits inside one role's card, not in the row: the id field
+    // of an experience, such as 06-teknika-backend-lead (KB decision D17). Checked on build.
+    pinToRole: z.string().optional()
   })
 });
 

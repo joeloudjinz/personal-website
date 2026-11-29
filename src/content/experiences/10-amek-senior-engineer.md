@@ -7,6 +7,8 @@ startDate: "2026-04"
 endDate: "Present"
 location: "Sweden"
 workType: "remote"
+place: sweden
+summary: "Consulting for a Swedish education provider: backend and full-stack features for a multi-tenant SaaS learning platform, plus architecture, testing and Angular performance work, with AI-assisted development."
 tags: [ ".NET", "C#", "Angular", "Typescript", "PostgreSQL", "Playwright", "Turborepo", "Microservices", "JIRA", "Bitbucket", "Jenkins", "Google Workspace", "SAML", "Claude" ]
 ---
 

@@ -7,6 +7,8 @@ startDate: "2023-12"
 endDate: "2024-05"
 location: "Florida - USA"
 workType: "remote"
+place: florida
+summary: "Led a team of four building “The Framework”: a modular, event-driven internal platform, configured per client project and reused across three projects."
 tags: [ "Modularity", "Event-driven Architecture", "System design", ".NET", "C#", "Entity Framework", "Angular", "Typescript", "MySQL", "SOLID Principles", "Stripe", "DataDog", "Youtrack", "Firebase Auth", "Firebase FCM", "Agile Scrum", "Leadership", "Mentorship" ]
 ---
 
