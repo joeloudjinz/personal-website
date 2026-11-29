@@ -15,6 +15,9 @@ export const AUTHOR_ROLE = 'Senior Software Engineer';
 
 export const HANDLE = '@joeinz';
 
+/** Every LinkedIn recommendation, linked from the Kind words sections. */
+export const LINKEDIN_RECOMMENDATIONS = `${LINKEDIN_ACCOUNT}/details/recommendations/`;
+
 /**
  * What the status pill in the Spatial top row says. 'employed' shows where I
  * work now; 'available' shows a link to the contact card. Switching is this one
