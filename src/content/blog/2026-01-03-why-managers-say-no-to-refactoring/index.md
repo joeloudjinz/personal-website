@@ -7,7 +7,7 @@ pubDate: 'Jan 03 2026'
 topic: 'soft'
 ---
 
-# Introduction
+## Introduction
 
 We have all been there. You look at a piece of code and you know it is a disaster. It is messy, hard to read, and
 fragile. You go to your manager and say that the team needs two weeks to refactor the code base to apply some clean code
