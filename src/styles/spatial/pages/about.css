@@ -60,9 +60,9 @@ html:not(.js) .ab-toggle{display:none}
 .ab-story>:last-child{margin-bottom:0}
 .ab-story a{color:var(--sp-acc);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .ab-story a:hover{color:var(--sp-ink)}
-/* a company or a university named on the accent line keeps the line's colour, underlined on hover */
-.ab-org a{color:inherit;text-decoration:none}
-.ab-org a:hover{text-decoration:underline;text-underline-offset:3px}
+/* a company or a university named on the accent line keeps the line's colour, with a faint underline at rest so it reads as a link without hover (WCAG 1.4.1), drawn in full on hover and focus */
+.ab-org a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px}
+.ab-org a:hover,.ab-org a:focus-visible{text-decoration-color:currentColor}
 .ab-story a:focus-visible,.ab-org a:focus-visible{outline:2px solid var(--sp-focus);outline-offset:2px;border-radius:3px}
 /* forced colours take fills away: the glance tiles get an edge, and the timeline's line and dots are drawn in the text colour */
 @media (forced-colors:active){.ab-stat{border:1px solid CanvasText}.ab-tl::before,.ab-role::before{background:CanvasText}}
