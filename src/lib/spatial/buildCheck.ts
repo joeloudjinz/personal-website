@@ -219,8 +219,172 @@ export function postProblems(pages: ReadonlyMap<string, string>): string[] {
   return problems;
 }
 
-/** Reads the output directory and throws, naming every problem, if any invariant is broken. */
-export function assertSpatialPages(distDir: URL): void {
+/** What the About page is checked against, read from the content by readAboutContent. */
+export interface AboutContent {
+  /** Each experience's id field and place. */
+  roles: { id: string; place: string }[];
+  /** Each recommendation's file name, and the role it is pinned to. */
+  recommendations: { slug: string; pinToRole?: string }[];
+  /** The number of hats (src/content/majorskills). */
+  hats: number;
+  /** The year the latest degree ended. */
+  degreeYear: number;
+  /** The places of src/data/spatial/career.json. */
+  places: Record<string, { country: string; home?: boolean }>;
+}
+
+const CARD = new RegExp(`<li\\b[^>]*${withClass('ab-role')}[^>]*>`, 'g');
+const SUB = new RegExp(`<text\\b[^>]*${withClass('cm-sub')}[^>]*>([^<]*)</text>`);
+const roleCount = (n: number): string => `${n} ${n === 1 ? 'role' : 'roles'}`;
+
+/**
+ * The About page, against the content it comes from (spec 2.8, D22).
+ * - Each experience has exactly one role card, and each card is an experience.
+ * - Each recommendation is shown exactly once: inside the card of the role it is
+ *   pinned to, or in the row when it is pinned to none (spec 3.7, D17).
+ * - At a glance: the roles, the countries outside home, the hats and the degree
+ *   year match the content; "since" on it and on the career kicker is the year
+ *   the first role started (spec 3.2).
+ * - The place control offers exactly the places the cards are in, and each
+ *   option's summary counts that place's cards; the map draws exactly those
+ *   places away from home, and its line for each counts them too.
+ * Markup the check cannot read is a problem too, so a change to it fails the
+ * build instead of passing unchecked.
+ */
+export function aboutProblems(pages: ReadonlyMap<string, string>, content: AboutContent): string[] {
+  const html = pages.get('/about');
+  if (html === undefined) return [];
+  if (!isSpatialPage(html)) return ['/about: not built on SpatialLayout, so its invariants cannot be checked'];
+  const found = [...html.matchAll(CARD)];
+  if (found.length === 0) return ['/about: the check finds no role card'];
+  const problems: string[] = [];
+  const say = (text: string): void => {
+    problems.push(`/about: ${text}`);
+  };
+
+  // each card runs to the next one, and the last one to the end of the list
+  const cards = found.map(({ 0: tag, index }, i) => {
+    const next = i + 1 < found.length ? found[i + 1].index : html.indexOf('</ol>', index);
+    const end = next < 0 ? html.length : next;
+    return {
+      at: index,
+      end,
+      id: /\sdata-role="([^"]+)"/.exec(tag)?.[1],
+      place: /\sdata-place="([^"]+)"/.exec(tag)?.[1],
+      start: Number(/<time datetime="(\d{4})-\d{2}"/.exec(html.slice(index, end))?.[1])
+    };
+  });
+  if (cards.some((card) => !card.id || !card.place || !card.start)) say('a role card the check cannot read');
+  for (const role of content.roles) {
+    const n = cards.filter((card) => card.id === role.id).length;
+    if (n !== 1) say(`the role "${role.id}" has ${n} card(s), and needs exactly one`);
+  }
+  for (const id of new Set(cards.map((card) => card.id))) {
+    if (id && !content.roles.some((role) => role.id === id)) say(`a card for "${id}", which no experience has`);
+  }
+
+  // recommendations: once each, in the card of the role they are pinned to, or else in the row
+  const shown = [...html.matchAll(/\sdata-rec="([^"]*)"/g)].map(({ 1: slug, index }) => ({
+    slug,
+    role: cards.find((card) => index > card.at && index < card.end)?.id
+  }));
+  const where = (role?: string): string => (role ? `in the card of "${role}"` : 'in the row');
+  for (const rec of content.recommendations) {
+    const times = shown.filter((item) => item.slug === rec.slug);
+    if (times.length !== 1) say(`the recommendation "${rec.slug}" is shown ${times.length} time(s), and needs exactly one`);
+    else if (times[0].role !== rec.pinToRole) say(`the recommendation "${rec.slug}" is shown ${where(times[0].role)}, and belongs ${where(rec.pinToRole)}`);
+  }
+  for (const slug of new Set(shown.map((item) => item.slug))) {
+    if (!content.recommendations.some((rec) => rec.slug === slug)) say(`a recommendation "${slug}" the content does not have`);
+  }
+
+  // At a glance and the career kicker
+  const since = Math.min(...cards.map((card) => card.start || Infinity));
+  const tile = (name: string): RegExpExecArray | null => {
+    const at = html.indexOf(` data-stat="${name}"`);
+    return at < 0 ? null : /<p class="ab-num">([^<]*)<\/p>[\s\S]*?<p class="ab-detail">([^<]*)<\/p>/.exec(html.slice(at));
+  };
+  const countries = new Set(content.roles
+    .filter((role) => !content.places[role.place]?.home)
+    .map((role) => content.places[role.place]?.country ?? `(no place "${role.place}")`)).size;
+  const glance = { roles: tile('roles'), countries: tile('countries'), hats: tile('hats'), degree: tile('degree') };
+  if (!glance.roles || !glance.countries || !glance.hats || !glance.degree) say('an At a glance tile the check cannot read');
+  if (glance.roles && (Number(glance.roles[1]) !== content.roles.length || Number(glance.roles[1]) !== cards.length)) {
+    say(`At a glance says ${glance.roles[1]} roles, the content has ${content.roles.length} and the page ${cards.length} cards`);
+  }
+  if (glance.countries && Number(glance.countries[1]) !== countries) say(`At a glance says ${glance.countries[1]} countries, and the roles are in ${countries} outside home`);
+  if (glance.hats && Number(glance.hats[1]) !== content.hats) say(`At a glance says ${glance.hats[1]} hats, and the content has ${content.hats}`);
+  if (glance.degree && Number(glance.degree[2]) !== content.degreeYear) say(`At a glance gives the degree year ${glance.degree[2]}, and the content ${content.degreeYear}`);
+  for (const [label, text] of [['At a glance', glance.roles?.[2]], ['the career kicker', /Career · since \d{4}/.exec(html)?.[0]]]) {
+    if (!text?.endsWith(`since ${since}`)) say(`${label} reads "${text ?? 'nothing'}", and the first role started in ${since}`);
+  }
+
+  // the place control and the map count each place's cards
+  const places = [...new Set(cards.map((card) => card.place))];
+  const inPlace = (place?: string): number => cards.filter((card) => card.place === place).length;
+  const control = /\sdata-seg="place"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1];
+  const options = [...(control ?? '').matchAll(/<button\b[^>]*>/g)].map(([tag]) => ({
+    value: /\sdata-value="([^"]*)"/.exec(tag)?.[1],
+    summary: /\sdata-summary="([^"]*)"/.exec(tag)?.[1] ?? ''
+  }));
+  if (options.length === 0 || options.some((option) => !option.value || !option.summary)) {
+    say('a place control the check cannot read');
+  } else {
+    const offered = options.map((option) => option.value).filter((value) => value !== 'all');
+    if ([...offered].sort().join() !== [...places].sort().join()) say(`the place control offers ${offered.join(', ')}, and the cards are in ${places.join(', ')}`);
+    for (const { value, summary } of options) {
+      const wanted = value === 'all'
+        ? `${roleCount(cards.length)} · ${places.length} ${places.length === 1 ? 'place' : 'places'} · since ${since}`
+        : ` · ${roleCount(inPlace(value))}`;
+      if (value === 'all' ? summary !== wanted : !summary.endsWith(wanted)) say(`the option "${value}" says "${summary}", and the cards make it "…${wanted}"`);
+    }
+  }
+  const pins = [...html.matchAll(/<g\b[^>]*\sdata-place="([^"]*)"[^>]*>([\s\S]*?)<\/g>/g)];
+  if (pins.length === 0) say('the check finds no place on the map');
+  for (const [tag, place, inner] of pins) {
+    if (/\sdata-home[\s>=]/.test(tag)) continue;
+    const sub = SUB.exec(inner)?.[1];
+    const said = sub === undefined ? undefined : /· (\d+) roles$/.exec(sub)?.[1];
+    const n = inPlace(place);
+    if (sub === undefined) say(`the map's line for "${place}" cannot be read`);
+    else if (n > 1 ? Number(said) !== n : said !== undefined) say(`the map says "${sub}" for "${place}", which has ${roleCount(n)}`);
+  }
+  // the map draws exactly the places the cards are in away from home, as the place control offers them
+  const drawn = pins.filter(([tag]) => !/\sdata-home[\s>=]/.test(tag)).map(([, place]) => place);
+  const away = places.filter((place) => !(place && content.places[place]?.home));
+  if ([...drawn].sort().join() !== [...away].sort().join()) say(`the map draws ${drawn.join(', ') || 'no place'} away from home, and the cards are away from home in ${away.join(', ')}`);
+  return problems;
+}
+
+/**
+ * Reads, under `root`, the facts aboutProblems checks the About page against: the
+ * frontmatter of the experiences, the recommendations, the hats and the degrees, and
+ * the places of src/data/spatial/career.json. A field it cannot find is written so
+ * that no card can match it, and the check reports it.
+ */
+export function readAboutContent(root: URL): AboutContent {
+  const entries = (folder: string) => readdirSync(new URL(`src/content/${folder}/`, root))
+    .filter((name) => name.endsWith('.md'))
+    .map((name) => ({
+      slug: name.replace(/\.md$/, ''),
+      front: /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(new URL(`src/content/${folder}/${name}`, root), 'utf8'))?.[1] ?? ''
+    }));
+  const field = (front: string, name: string): string | undefined =>
+    new RegExp(`^${name}:[ \\t]*["']?([^"'\\r\\n]*?)["']?[ \\t]*$`, 'm').exec(front)?.[1];
+  return {
+    roles: entries('experiences').map(({ slug, front }) => ({ id: field(front, 'id') ?? `(no id in ${slug})`, place: field(front, 'place') ?? '(no place)' })),
+    recommendations: entries('recommendations').map(({ slug, front }) => ({ slug, pinToRole: field(front, 'pinToRole') })),
+    hats: entries('majorskills').length,
+    degreeYear: Math.max(...entries('education').map(({ front }) => Number(field(front, 'endDate')?.slice(0, 4)))),
+    places: JSON.parse(readFileSync(new URL('src/data/spatial/career.json', root), 'utf8')).places
+  };
+}
+
+/**
+ * Reads the output directory and throws, naming every problem, if any invariant is broken.
+ * `root` is the project's folder: the About page is checked against the content it comes from.
+ */
+export function assertSpatialPages(distDir: URL, root: URL): void {
   const files = readdirSync(distDir, { recursive: true })
     .map((entry) => String(entry).replace(/\\/g, '/'))
     .filter((name) => name.endsWith('.html'));
@@ -231,7 +395,8 @@ export function assertSpatialPages(distDir: URL): void {
     ...missingRoutes([...pages.keys()]).map((route) => `${route}: this route is no longer built`),
     ...[...pages].flatMap(([path, html]) => pageProblems(path, html)),
     ...countProblems(pages),
-    ...postProblems(pages)
+    ...postProblems(pages),
+    ...aboutProblems(pages, readAboutContent(root))
   ];
 
   if (problems.length > 0) {
