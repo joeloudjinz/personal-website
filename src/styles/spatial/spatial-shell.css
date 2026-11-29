@@ -38,6 +38,8 @@
 .sp-brand svg{flex-shrink:0}
 .sp-top-r{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.6rem}
 .sp-status{margin:0;display:inline-flex;align-items:flex-start;gap:.6rem;padding:.45rem .95rem;border-radius:18px;line-height:1.4;font-size:var(--fs-caption);color:var(--sp-ink-2)}
+/* D51: over the warm lights the dark pill's muted ink reads under 4.5:1, so its text takes the full ink there */
+html:not(.sp-day) .sp-status{color:var(--sp-ink)}
 .sp-status-dot{flex:0 0 8px;width:8px;height:8px;margin-top:.4em;border-radius:50%;background:var(--sage-bright)}
 .sp-iconbtn svg{display:block}
 .sp-icon-line{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
