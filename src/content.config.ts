@@ -15,7 +15,8 @@ const calendarDate = z.preprocess((value) => {
 }, z.coerce.date());
 
 const blog = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
+  // .mdx too: a post that needs a component, such as the cards in the refactoring post, is written in MDX
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
   schema: ({ image }) => z.object({
 		title: z.string(),
     seoTitle: z.string().optional(),

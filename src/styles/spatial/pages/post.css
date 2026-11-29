@@ -1,0 +1,112 @@
+/* post page — on top of spatial-base.css */
+.wr-tag{display:inline-flex;align-items:center;min-height:26px;padding:0 .6rem;border-radius:999px;font-family:var(--font-mono);font-size:.72rem;color:var(--sp-ink-2);background:rgba(var(--sp-rgb),.07);border:1px solid rgba(var(--sp-rgb),.12)}
+.ps-head{margin-top:-2.5rem;display:flex;flex-direction:column;gap:1rem;max-width:56rem}
+.ps-crumb{color:inherit;text-decoration:none}
+.ps-crumb:hover{text-decoration:underline}
+.ps-h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(2.2rem,4vw,3.4rem);line-height:1.08;letter-spacing:var(--ls-display);color:var(--sp-ink);text-wrap:balance}
+.ps-stand{margin:0;max-width:44rem;font-size:1.25rem;line-height:1.55;color:var(--sp-ink-2)}
+.ps-tags{margin:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.ps-author{align-self:flex-start;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:.7rem 1.4rem .7rem .7rem;border-radius:999px}
+.ps-av{flex:0 0 46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;letter-spacing:.04em;background:rgba(198,138,69,.24);color:var(--sp-ink)}
+.ps-who{display:flex;flex-direction:column}
+.ps-an{font-weight:700;color:var(--sp-ink)}
+.ps-ar{font-size:var(--fs-caption);color:var(--sp-ink-2)}
+/* fix 18: minmax(0,46rem) beside minmax(15rem,19rem) grows both columns together, so the contents column reached 19rem at every width and the article gave up the room. The article now keeps its 46rem first, leaving at least the column's 15rem and the 3rem gap (18rem); the contents column takes what is left, up to 19rem, and spare width falls to its right (docs/07) */
+.ps-layout{display:grid;grid-template-columns:minmax(min(46rem,100% - 18rem),46rem) minmax(15rem,19rem);justify-content:start;gap:2rem 3rem;align-items:start}
+.ps-article{padding:2.6rem 3rem 2.8rem;border-radius:34px;font-size:1.0625rem;line-height:1.75;color:var(--sp-ink)}
+.ps-article h2{margin:2.2rem 0 .8rem;font-family:var(--font-display);font-weight:600;font-size:1.6rem;line-height:1.25;color:var(--sp-ink);scroll-margin-top:2rem}
+.ps-article p{margin:0 0 1rem}
+.ps-article blockquote{margin:1.4rem 0;padding:1.1rem 1.4rem;border-radius:20px;background:rgba(198,138,69,.1);border:1px solid rgba(198,138,69,.3);font-family:var(--font-display);font-size:1.15rem;line-height:1.55;color:var(--sp-ink)}
+/* no review notes, and so no rule for them: the board's bracketed notes never ship (spec 3.13) */
+.ps-cheat{margin:1rem 0 1.4rem;display:flex;flex-direction:column;gap:.9rem}
+.ps-pair{display:grid;grid-template-columns:minmax(0,1fr) 2rem minmax(0,1fr);align-items:stretch;gap:.6rem}
+.ps-article .ps-say{margin:0;max-width:none;padding:1rem 1.1rem;border-radius:18px;display:flex;flex-direction:column;gap:.35rem;font-size:1rem;line-height:1.5}
+.ps-dont{background:rgba(var(--sp-rgb),.06);color:var(--sp-ink-2)}
+.ps-do{background:rgba(143,174,139,.16);border:1px solid rgba(143,174,139,.38);color:var(--sp-ink)}
+.ps-arrow{display:flex;align-items:center;justify-content:center;color:var(--sp-acc)}
+.ps-article .ps-credit{margin:1.6rem 0 0;padding-top:1rem;border-top:1px solid rgba(var(--sp-rgb),.12);font-size:var(--fs-caption);color:var(--sp-ink-2)}
+.ps-toc{position:sticky;top:2rem;flex-direction:column;align-items:stretch;gap:.15rem;padding:1rem;border-radius:24px}
+.ps-toc-h{margin:0 0 .4rem .6rem}
+.ps-ti{position:relative;display:block;padding:.5rem .7rem .5rem 1.05rem;border-radius:12px;font-size:.85rem;line-height:1.4;color:var(--sp-ink-2);text-decoration:none}
+.ps-ti:hover{color:var(--sp-ink);background:rgba(var(--sp-rgb),.07)}
+.ps-ti.on{color:var(--sp-ink);background:rgba(var(--sp-rgb),.12)}
+.ps-ti.on::before{content:"";position:absolute;left:.4rem;top:.6rem;bottom:.6rem;width:3px;border-radius:3px;background:var(--sp-acc)}
+.ps-ti:focus-visible{outline:2px solid var(--sp-focus);outline-offset:2px}
+.ps-track{position:relative;display:block;height:3px;margin:.7rem .6rem .2rem;border-radius:3px;background:rgba(var(--sp-rgb),.14);overflow:hidden}
+.ps-bar{position:absolute;inset:0;background:var(--sp-acc);transform-origin:left center;transform:scaleX(0)}
+@supports (animation-timeline: scroll()){.ps-bar{animation:psRead linear both;animation-timeline:scroll(root)}}
+@keyframes psRead{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ps-next{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+.ps-nav{padding:1.3rem 1.6rem;border-radius:26px;display:flex;flex-direction:column;gap:.35rem;text-decoration:none}
+.ps-nav.ps-r{align-items:flex-end;text-align:right}
+.ps-nav:focus-visible{outline:2px solid var(--sp-focus);outline-offset:3px}
+.ps-nt{font-family:var(--font-display);font-size:1.15rem;font-weight:600;line-height:1.3;color:var(--sp-ink)}
+.ps-nd{font-family:var(--font-mono);font-size:.78rem;color:var(--sp-ink-2)}
+@media (max-width:980px){.ps-layout{grid-template-columns:minmax(0,1fr)}.ps-toc{position:relative;top:auto;order:-1}}
+@media (max-width:620px){.ps-author{border-radius:26px}.ps-article{padding:1.6rem 1.4rem}.ps-pair{grid-template-columns:minmax(0,1fr)}.ps-arrow{transform:rotate(90deg)}.ps-next{grid-template-columns:minmax(0,1fr)}}
+@media print{
+  .fx,.fx-legend,.sp-drift,.sp-nav,.sp-iconbtn,.sp-status,.sp-avail,.ps-toc,.ps-next,.ps-author,#contact,footer{display:none!important}
+  .voice-editorial{background:#fff!important;color:#000!important}
+  .ps-layout{display:block}
+  .ps-article{padding:0!important;background:#fff!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .ps-article *,.ps-head *{color:#000!important}
+  .ps-do,.ps-dont,.ps-article blockquote{background:#fff!important;border:1px solid #999!important}
+}
+/* added for the build. Everything above is the package's file, less the review notes' rule, with fix 18 */
+/* the board's inline style on the article element, as a class */
+.ps-post{display:flex;flex-direction:column;gap:3rem}
+/* the kicker's "Field notes" link, and the header's tags, which link to their tag pages (spec 2.3, D25) */
+.ps-crumb:focus-visible{outline:2px solid var(--sp-focus);outline-offset:2px;border-radius:3px}
+.ps-tags .wr-tag{text-decoration:none;transition:background-color .25s ease}
+.ps-tags .wr-tag:hover{color:var(--sp-ink);background:rgba(198,138,69,.22)}
+.ps-tags .wr-tag:focus-visible{outline:2px solid var(--sp-focus);outline-offset:3px}
+/* a lone "Next" card keeps its own column, the right one (docs/07); on phones the cards stack */
+.ps-next>.ps-r:only-child{grid-column:2}
+/* what the posts hold beyond the board (docs/07, "Not drawn on the board"). Spatial pages load no reset, so each browser default the posts meet is set here */
+.ps-article>:first-child{margin-top:0}
+.ps-article>:last-child{margin-bottom:0}
+.ps-article h2[tabindex="-1"]:focus{outline:none}
+.ps-article h3{margin:1.8rem 0 .6rem;font-family:var(--font-display);font-weight:600;font-size:1.25rem;line-height:1.3;color:var(--sp-ink)}
+.ps-article ul,.ps-article ol{margin:0 0 1rem;padding-left:1.4rem}
+.ps-article li{margin:.35rem 0}
+.ps-article li>ul,.ps-article li>ol{margin:0}
+.ps-article blockquote>:last-child{margin-bottom:0}
+.ps-article a{color:var(--sp-acc);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.ps-article a:hover{color:var(--sp-ink)}
+.ps-article a:focus-visible{outline:2px solid var(--sp-focus);outline-offset:2px;border-radius:3px}
+.ps-article hr{margin:2rem 0;border:0;border-top:1px solid rgba(var(--sp-rgb),.16)}
+.ps-article img{max-width:100%;height:auto;border-radius:18px}
+/* code: the design system's developer layer gives the background, the ink and the inline look; the fence's shape is the design's. A long line scrolls inside the fence, which takes focus (Shiki gives it tabindex="0") and draws its ring outside itself, where nothing clips */
+.ps-article pre{margin:1.2rem 0;padding:1rem 1.2rem;border-radius:18px;overflow-x:auto;font-size:.875rem;line-height:1.6}
+.ps-article pre:focus-visible{outline:2px solid var(--sp-focus);outline-offset:3px}
+/* tables: full width, hairline rows, the header in the label style. On phones a table scrolls sideways inside itself, and the page never does */
+.ps-article table{width:100%;margin:1.4rem 0;border-collapse:collapse;font-size:.9375rem;line-height:1.5}
+.ps-article th{padding:.6rem .8rem;text-align:left;vertical-align:bottom;font-size:var(--fs-label);font-weight:600;letter-spacing:var(--ls-kicker);text-transform:uppercase;color:var(--sp-ink-2);border-bottom:1px solid rgba(var(--sp-rgb),.2)}
+.ps-article td{padding:.6rem .8rem;vertical-align:top;border-top:1px solid rgba(var(--sp-rgb),.12)}
+.ps-article table:focus-visible{outline:2px solid var(--sp-focus);outline-offset:3px}
+/* the cover image, when a post has one (spec 2.3): the share image too, and shown at the top of the article at the text's width */
+.ps-cover{display:block;width:100%;height:auto;margin:0 0 1.6rem;border-radius:18px}
+/* comments (spec 2.3, D2): below the article, at its width, on tinted glass; the field keeps out of them as it does of the article. Without scripts Giscus cannot load, so the window is not drawn (spec 3.9) */
+.ps-comments{grid-column:1;padding:1.6rem 2rem;border-radius:34px}
+html:not(.js) .ps-comments{display:none}
+@media (max-width:620px){.ps-next>.ps-r:only-child{grid-column:auto}.ps-article table{display:block;max-width:100%;overflow-x:auto}.ps-comments{padding:1.2rem 1rem}}
+/* the title keeps its transition name (D2). In the theme switch it would be captured apart from the page and cross-fade instead of being revealed by the circle, so there it joins the page's own snapshot */
+html.vt-theme .ps-h1{view-transition-name:none}
+@media (prefers-reduced-motion:reduce){.ps-tags .wr-tag{transition:none}}
+/* with more contrast the header's tag links get the rim every control gets (D34, D38) */
+@media (prefers-contrast:more){.ps-tags .wr-tag{border:2px solid rgba(var(--sp-rgb),.6)}}
+/* forced colours remove fills: the lit contents item loses its tint and its bar, and a "don't" card and a code fence lose their edge */
+@media (forced-colors:active){.ps-ti.on{font-weight:700;text-decoration:underline}.ps-dont,.ps-article pre{border:1px solid CanvasText}}
+/* print, beyond the package's rules: no comments; the brand line in black; code, tables and rules readable on paper; a long code line wraps instead of being cut off */
+@media print{
+  .ps-comments{display:none!important}
+  .sp-brand{color:#000!important}
+  .ps-article pre,.ps-article :not(pre)>code{background:#fff!important;border:1px solid #999!important}
+  .ps-article pre{white-space:pre-wrap;overflow:visible}
+  .ps-article th,.ps-article td,.ps-article hr,.ps-article .ps-credit{border-color:#999!important}
+}
+/* code colours, moved here from global.css (spec 2.3, D2). Shiki writes both themes onto every token as custom properties (astro.config.mjs: defaultColor false), and these pick the pair for the theme on <html>. The fence sits on the design system's own code background, not on the syntax theme's plain white */
+html:not(.theme-dark) .astro-code,html:not(.theme-dark) .astro-code span{color:var(--shiki-light)}
+html.theme-dark .astro-code,html.theme-dark .astro-code span{color:var(--shiki-dark)}
+html:not(.theme-dark) .astro-code{background-color:var(--cream-deep)}
+html.theme-dark .astro-code{background-color:var(--navy-deep)}

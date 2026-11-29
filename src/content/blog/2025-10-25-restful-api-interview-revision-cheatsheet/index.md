@@ -7,7 +7,7 @@ pubDate: 'Oct 20 2025'
 topic: 'backend'
 ---
 
-# RESTful API Interview Revision Cheatsheet
+## RESTful API Interview Revision Cheatsheet
 
 Going into a system design or backend interview? You likely know what an API is, but can you articulate the difference
 between `PUT` and `PATCH` without stumbling? Can you explain Idempotency like a Senior Engineer?

@@ -1,12 +1,33 @@
 ---
-import {type CollectionEntry, render} from 'astro:content';
-import Prose from '../components/Prose.astro';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import {Image} from 'astro:assets';
-import PublisherCard from '../components/widgets/PublisherCard.astro';
-import TableOfContent from '../components/widgets/TableOfContent.astro';
-import {getSortedPosts} from '../utils/posts';
-import {loadEnv} from 'vite';
+// /<post-slug>/ — one post in the Spatial design (docs/07, prototypes/static/post.*), with what the KB
+// keeps from the old page (spec 2.3, D2): comments below the article when the GISCUS_* variables are
+// set, the cover image as the share image and at the top of the article, the title's transition name,
+// and reading time at 200 words a minute. The header's tags link to their tag pages (D25), and there
+// is no series badge (D11). Posts is the current nav item.
+//
+// The contents panel and the author strip replace the old page's side widgets (D2). Previous is the
+// next older post and Next the next newer one; each link carries rel="prev" or rel="next", which the
+// build check follows (src/lib/spatial/buildCheck.ts).
+//
+// Comments: one inline script, re-run on every post (data-astro-rerun), adds Giscus's client.js on
+// astro:page-load, so neither the router nor window load waits for giscus.app. A script with a src
+// would be awaited by the router, so the added one is marked data-astro-exec, which makes runScripts
+// skip it. The starting theme is read from <html> and not from storage (spec rule 3.8). An observer
+// bound once per visit, on <html>, which survives every navigation, posts each change of the applied
+// theme to the comments frame, so it follows the button. The observer also writes the theme onto
+// client.js's script, which reads it when it runs, and each frame is sent the applied theme once more
+// when it first posts to the page, since a message sent while it loads is lost (KB D51).
+import { render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { loadEnv } from 'vite';
+import SpatialLayout from '../layouts/SpatialLayout.astro';
+import '../styles/spatial/pages/post.css';
+import PostToc from '../components/spatial/PostToc.astro';
+import { FULL_NAME, HANDLE, LINKEDIN_ACCOUNT } from '@src/consts';
+import { slugify } from '@src/utils';
+import { linkAttrs } from '@src/utils/links';
+import { getSortedPosts } from '@src/utils/posts';
+import { contentsOf, neighbours, postDate, readingMinutes } from '../lib/spatial/post';
 
 // Prefixed, and the prefix is the point. An empty prefix loads the whole of
 // .env into the build — every variable, whether this page has any business
@@ -16,182 +37,124 @@ import {loadEnv} from 'vite';
 // this file — a spread, a stringify, a debug dump — would have put those in the
 // HTML of every blog post. Narrowing the read means it cannot.
 const {
-    GISCUS_REPO,
-    GISCUS_REPO_ID,
-    GISCUS_CATEGORY,
-    GISCUS_CATEGORY_ID
+  GISCUS_REPO,
+  GISCUS_REPO_ID,
+  GISCUS_CATEGORY,
+  GISCUS_CATEGORY_ID
 } = loadEnv(process.env.NODE_ENV || 'production', process.cwd(), 'GISCUS_');
 
 export async function getStaticPaths() {
-    const posts = await getSortedPosts();
-    return posts.map((post, index) => ({
-        params: {slug: post.id},
-        props: {post, newer: posts[index - 1] ?? null, older: posts[index + 1] ?? null}
-    }));
+  const posts = await getSortedPosts();
+  return posts.map((post, index) => ({ params: { slug: post.id }, props: { post, ...neighbours(posts, index) } }));
 }
 
 interface Props {
-    post: CollectionEntry<'blog'>;
-    newer: CollectionEntry<'blog'> | null;
-    older: CollectionEntry<'blog'> | null;
+  post: CollectionEntry<'blog'>;
+  older: CollectionEntry<'blog'> | null;
+  newer: CollectionEntry<'blog'> | null;
 }
 
-const {post, newer, older} = Astro.props;
-const {
-    data: {title, seoTitle, description, coverImage, pubDate, updatedDate, tags}
-} = post;
-const {Content, headings} = await render(post);
-
-const readingTime = Math.max(1, Math.ceil((post.body ?? '').split(/\s+/).length / 200));
-const displayDate = (date: Date) =>
-    date.toLocaleDateString('en-us', {month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC'});
+const { post, older, newer } = Astro.props;
+const { title, seoTitle, description, coverImage, pubDate, updatedDate, tags } = post.data;
+const { Content, headings } = await render(post);
+const contents = contentsOf(headings);
+const minutes = readingMinutes(post.body ?? '');
+const day = (date: Date) => date.toISOString().slice(0, 10);
+const initials = FULL_NAME.split(' ').map((word) => word[0]).join('');
+const linkedin = linkAttrs(LINKEDIN_ACCOUNT);
 ---
-
-<BaseLayout title={seoTitle || title} description={description} image={coverImage?.src || undefined}
-            type='article' publishedTime={pubDate.toISOString()}
-            modifiedTime={updatedDate?.toISOString()} tags={tags} gradient='glow'>
-    <!-- Reading progress hairline, pinned under the sticky nav -->
-    <div class='reading-progress' id='readingProgress' aria-hidden='true'></div>
-
-    <!-- Article header -->
-    <header class='mx-auto max-w-[860px] px-6 text-center pt-14 pb-12 cascade'>
-        <p class='kicker mb-6'>Field notes · {displayDate(pubDate)} · {readingTime} min read</p>
-        <h1 class='font-display text-4xl md:text-[56px] font-semibold text-strong tracking-[-0.015em] leading-tight mb-6'
-            transition:name={`post-title-${post.id}`}>
-            {title}
-        </h1>
-        <p class='text-[20px] text-muted leading-relaxed mb-7'>{description}</p>
-        {(tags ?? []).length > 0 && (
-                <div class='flex justify-center flex-wrap gap-2'>
-                    {(tags ?? []).map((tag) => <span class='chip'>{tag}</span>)}
-                </div>
-        )}
+<SpatialLayout title={seoTitle || title} description={description} page="post" current="posts"
+               image={coverImage?.src} type="article" publishedTime={pubDate.toISOString()}
+               modifiedTime={updatedDate?.toISOString()} tags={tags}>
+  <article aria-labelledby="ps-h" class="ps-post">
+    <header class="ps-head">
+      <p class="sp-kick"><a href="/posts/" class="ps-crumb">Field notes</a><span> · <time datetime={day(pubDate)}>{postDate(pubDate)}</time> · {minutes} min read</span></p>
+      <h1 id="ps-h" class="ps-h1" transition:name={`post-title-${post.id}`}>{title}</h1>
+      <p class="ps-stand">{description}</p>
+      {tags && tags.length > 0 && (
+        <p class="ps-tags">{tags.map((tag) => <><a href={`/tags/${slugify(tag)}/`} class="wr-tag">{tag}</a>{' '}</>)}</p>
+      )}
+      <div class="sp-win sp-tint ps-author">
+        <span class="ps-av" aria-hidden="true">{initials}</span>
+        <span class="ps-who"><span class="ps-an">{FULL_NAME}</span>{' '}<span class="ps-ar">Senior software engineer · {HANDLE}</span></span>
+        <a href={LINKEDIN_ACCOUNT} {...linkedin} class="sp-chiplink">Follow on LinkedIn<span aria-hidden="true">&nbsp;›</span><span class="sp-vh"> (opens in a new tab)</span></a>
+      </div>
     </header>
 
-    <!-- Body: sticky rail + 720px article -->
-    <div class='shell pb-16'>
-        <div class='lg:grid lg:grid-cols-[300px_minmax(0,720px)] lg:justify-center lg:gap-12 xl:gap-[72px]'>
-            <aside class='hidden lg:block'>
-                <div class='sticky top-24 space-y-6'>
-                    <PublisherCard pubDate={displayDate(pubDate)} readingTime={readingTime}/>
-                    <TableOfContent headings={headings}/>
-                </div>
-            </aside>
-
-            <div class='min-w-0'>
-                {coverImage && (
-                        <Image class='rounded-tile shadow-card w-full mb-10' src={coverImage} alt={title}
-                               loading='eager'/>
-                )}
-                <article id='articleBody'>
-                    <Prose>
-                        <Content/>
-                    </Prose>
-                </article>
-
-                {GISCUS_REPO && (
-                        <div class='mt-14 border-t border-hairline pt-10'>
-                            <script
-                                    id='giscus-script'
-                                    is:inline
-                                    src='https://giscus.app/client.js'
-                                    data-repo={GISCUS_REPO}
-                                    data-repo-id={GISCUS_REPO_ID}
-                                    data-category={GISCUS_CATEGORY}
-                                    data-category-id={GISCUS_CATEGORY_ID}
-                                    data-mapping='pathname'
-                                    data-strict='0'
-                                    data-reactions-enabled='1'
-                                    data-emit-metadata='0'
-                                    data-input-position='bottom'
-                                    data-theme='preferred_color_scheme'
-                                    data-lang='en'
-                                    crossorigin='anonymous'
-                                    async></script>
-                            <script is:inline>
-                                // Giscus reads its attributes only when the async client.js executes,
-                                // so this can still override the initial theme to match the site's.
-                                const giscusTheme = localStorage.getItem('theme') === 'dark' ? 'dark_dimmed' : 'light';
-                                document.getElementById('giscus-script')?.setAttribute('data-theme', giscusTheme);
-                            </script>
-                        </div>
-                )}
-
-                <!-- Prev / next -->
-                {(older || newer) && (
-                        <nav class='grid sm:grid-cols-2 gap-6 border-t border-hairline mt-14 pt-8'
-                             aria-label='More posts'>
-                            {older ? (
-                                    <a href={`/${older.id}/`} class='cardx cardx-hover p-6'>
-                                        <p class='text-[11px] font-semibold uppercase tracking-[.08em] text-muted mb-3'>‹ Previous</p>
-                                        <p class='font-display text-xl font-semibold text-strong leading-snug mb-2'>{older.data.title}</p>
-                                        <p class='text-[13px] text-muted tabular-nums'>{displayDate(older.data.pubDate)}</p>
-                                    </a>
-                            ) : <span></span>}
-                            {newer && (
-                                    <a href={`/${newer.id}/`} class='cardx cardx-hover p-6 text-right'>
-                                        <p class='text-[11px] font-semibold uppercase tracking-[.08em] text-muted mb-3'>Next ›</p>
-                                        <p class='font-display text-xl font-semibold text-strong leading-snug mb-2'>{newer.data.title}</p>
-                                        <p class='text-[13px] text-muted tabular-nums'>{displayDate(newer.data.pubDate)}</p>
-                                    </a>
-                            )}
-                        </nav>
-                )}
-            </div>
-        </div>
+    <div class="ps-layout">
+      <div class="sp-win sp-tint ps-article fx-zone">
+        {coverImage && <Image class="ps-cover" src={coverImage} alt={title} loading="eager" />}
+        <Content />
+      </div>
+      {contents.length >= 2 && <PostToc items={contents} />}
+      {GISCUS_REPO && (
+        <section class="sp-win sp-tint ps-comments fx-zone" aria-label="Comments" data-ps-giscus
+                 data-repo={GISCUS_REPO} data-repo-id={GISCUS_REPO_ID}
+                 data-category={GISCUS_CATEGORY} data-category-id={GISCUS_CATEGORY_ID}>
+          <script is:inline data-astro-rerun>
+            (function () {
+              var giscusTheme = function () { return document.documentElement.dataset.theme === 'dark' ? 'dark_dimmed' : 'light'; };
+              document.addEventListener('astro:page-load', function () {
+                var box = document.querySelector('[data-ps-giscus]');
+                if (!box || box.querySelector('script[data-ps-giscus-client]')) return;
+                var d = box.dataset;
+                var s = document.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', d.repo);
+                s.setAttribute('data-repo-id', d.repoId);
+                s.setAttribute('data-category', d.category);
+                s.setAttribute('data-category-id', d.categoryId);
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', giscusTheme());
+                s.setAttribute('data-lang', 'en');
+                s.setAttribute('data-ps-giscus-client', '');
+                s.setAttribute('data-astro-exec', '');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                box.appendChild(s);
+              }, { once: true });
+              if (window.__spGiscusThemeWired) return;
+              window.__spGiscusThemeWired = true;
+              var send = function (target) { target.postMessage({ giscus: { setConfig: { theme: giscusTheme() } } }, 'https://giscus.app'); };
+              new MutationObserver(function () {
+                var client = document.querySelector('script[data-ps-giscus-client]');
+                if (client) client.setAttribute('data-theme', giscusTheme());
+                var frame = document.querySelector('iframe.giscus-frame');
+                if (frame && frame.contentWindow) send(frame.contentWindow);
+              }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+              var synced = new WeakSet();
+              window.addEventListener('message', function (event) {
+                if (event.origin !== 'https://giscus.app' || !event.source || synced.has(event.source)) return;
+                synced.add(event.source);
+                send(event.source);
+              });
+            })();
+          </script>
+        </section>
+      )}
     </div>
-</BaseLayout>
 
-<script is:inline>
-    if (!window.__postPageBound) {
-        window.__postPageBound = true;
-
-        let tocObserver = null;
-
-        const initPostPage = () => {
-            // Reading progress: scaleX tracks article scroll (0 at top, 1 at end)
-            const bar = document.getElementById('readingProgress');
-            const article = document.getElementById('articleBody');
-            if (bar && article) {
-                let ticking = false;
-                const update = () => {
-                    ticking = false;
-                    const rect = article.getBoundingClientRect();
-                    const total = Math.max(1, rect.height - window.innerHeight);
-                    const progress = Math.min(1, Math.max(0, -rect.top / total));
-                    bar.style.transform = `scaleX(${progress})`;
-                };
-                window.addEventListener('scroll', () => {
-                    if (!ticking) {
-                        ticking = true;
-                        requestAnimationFrame(update);
-                    }
-                }, {passive: true});
-                update();
-            }
-
-            // TOC active-section highlight
-            tocObserver?.disconnect();
-            const anchors = Array.from(document.querySelectorAll('#articleBody h2[id]'));
-            const links = Array.from(document.querySelectorAll('.toc .toc-link'));
-            if (anchors.length && anchors.length === links.length) {
-                const highlight = (index) => {
-                    links.forEach((link, i) => link.classList.toggle('active', i === index));
-                };
-                tocObserver = new IntersectionObserver((entries) => {
-                    for (const entry of entries) {
-                        const index = anchors.indexOf(entry.target);
-                        if (entry.isIntersecting) {
-                            highlight(index);
-                        } else if (entry.boundingClientRect.top > 110) {
-                            highlight(index - 1);
-                        }
-                    }
-                }, {rootMargin: '-110px 0px -70% 0px'});
-                anchors.forEach((anchor) => tocObserver.observe(anchor));
-            }
-        };
-
-        document.addEventListener('astro:page-load', initPostPage);
-    }
-</script>
+    {(older || newer) && (
+      <nav class="ps-next" aria-label="More writing">
+        {older && (
+          <a href={`/${older.id}/`} rel="prev" class="sp-win sp-tint ps-nav">
+            <span class="sp-label"><span aria-hidden="true">← </span>Previous</span>{' '}
+            <span class="ps-nt">{older.data.title}</span>{' '}
+            <time class="ps-nd" datetime={day(older.data.pubDate)}>{postDate(older.data.pubDate)}</time>
+          </a>
+        )}
+        {newer && (
+          <a href={`/${newer.id}/`} rel="next" class="sp-win sp-tint ps-nav ps-r">
+            <span class="sp-label">Next<span aria-hidden="true"> →</span></span>{' '}
+            <span class="ps-nt">{newer.data.title}</span>{' '}
+            <time class="ps-nd" datetime={day(newer.data.pubDate)}>{postDate(newer.data.pubDate)}</time>
+          </a>
+        )}
+      </nav>
+    )}
+  </article>
+</SpatialLayout>

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { countProblems, distPath, isSpatialPage, missingRoutes, pageProblems, REQUIRED_ROUTES } from './buildCheck.ts';
+import { countProblems, distPath, isSpatialPage, missingRoutes, pageProblems, postProblems, REQUIRED_ROUTES } from './buildCheck.ts';
 
 const spatial = (body) => `<!doctype html><html lang="en" data-sp-root class="sp-day"><body>${body}</body></html>`;
 const plain = (body) => `<!doctype html><html lang="en"><body>${body}</body></html>`;
@@ -79,4 +79,48 @@ test('a tag pill shows the number of posts on that tag page', () => {
 
 test('a page on the old layout, or one that shows no count, raises nothing', () => {
   assert.deepEqual(countProblems(new Map([['/old', plain('<p>9 posts and counting</p>')], ['/404', spatial('<h1>t</h1>')]])), []);
+});
+
+// A post page cut down to what postProblems reads: the body, the contents panel and the links either side.
+const postPage = ({ h2 = ['one', 'two'], toc = h2.length >= 2 ? h2 : null, prev, next } = {}) => spatial(
+  '<h1>t</h1><div class="ps-layout"><div class="sp-win sp-tint ps-article fx-zone">' +
+  h2.map((id) => `<h2 id="${id}">${id}</h2><p>x</p>`).join('') + '</div>' +
+  (toc ? `<aside class="sp-orn ps-toc"><p>On this page</p>${toc.map((id) => `<a href="#${id}" class="ps-ti">${id}</a>`).join('')}</aside>` : '') +
+  '</div><nav class="ps-next" aria-label="More writing">' +
+  (prev ? `<a href="/${prev}/" rel="prev" class="sp-win ps-nav">p</a>` : '') +
+  (next ? `<a href="/${next}/" rel="next" class="sp-win ps-nav ps-r">n</a>` : '') + '</nav>');
+const writingPage = (...slugs) => spatial(`<h1>t</h1>${slugs.map((slug) => `<a href="/${slug}/" class="wr-row sp-li">${slug}</a>`).join('')}`);
+
+test('each post links to its neighbours in the Writing list: Previous to the older one, Next to the newer one', () => {
+  const site = new Map([['/posts', writingPage('c', 'b', 'a')], ['/c', postPage({ prev: 'b' })],
+    ['/b', postPage({ prev: 'a', next: 'c' })], ['/a', postPage({ next: 'b' })]]);
+  const replacing = (route, html) => new Map([...site, [route, html]]);
+  assert.deepEqual(postProblems(site), []);
+  assert.equal(postProblems(replacing('/b', postPage({ prev: 'c', next: 'a' }))).length, 2);
+  assert.equal(postProblems(replacing('/a', postPage({}))).length, 1);
+  assert.equal(postProblems(replacing('/c', postPage({ prev: 'b', next: 'a' }))).length, 1);
+  assert.equal(postProblems(new Map([...site].filter(([route]) => route !== '/a'))).length, 1);
+  assert.equal(postProblems(replacing('/a', plain('<h1>t</h1>'))).length, 1);
+  // markup drift: a link is read by its rel token, and one the check cannot read is a problem
+  assert.deepEqual(postProblems(replacing('/b', postPage({ prev: 'a', next: 'c' }).replace('rel="prev"', 'rel="prev nofollow"'))), []);
+  assert.equal(postProblems(replacing('/b', postPage({ prev: 'a', next: 'c' }).replace(' rel="prev"', ''))).length, 1);
+  assert.equal(postProblems(new Map([['/posts', spatial('<h1>t</h1>')]])).length, 1);
+  assert.deepEqual(postProblems(new Map([['/posts', plain('<h1>t</h1>')]])), ['/posts: not built on SpatialLayout, so the posts cannot be checked']);
+  assert.deepEqual(postProblems(new Map([['/x', spatial('<h1>t</h1>')]])), []);
+});
+
+test('the contents panel links to the body\'s h2s, in order, and is drawn only for two or more', () => {
+  const check = (html) => postProblems(new Map([['/posts', writingPage('a')], ['/a', html]]));
+  assert.deepEqual(check(postPage({ h2: ['one', 'two'] })), []);
+  assert.deepEqual(check(postPage({ h2: ['one'] })), []);
+  assert.deepEqual(check(postPage({ h2: [] })), []);
+  assert.equal(check(postPage({ h2: ['one', 'two'], toc: ['two', 'one'] })).length, 1);
+  assert.equal(check(postPage({ h2: ['one', 'two'], toc: ['one'] })).length, 1);
+  assert.equal(check(postPage({ h2: ['one', 'two'], toc: null })).length, 1);
+  assert.equal(check(postPage({ h2: ['one'], toc: ['one'] })).length, 1);
+  // markup drift: the check fails when it cannot read the body, an h2 or the panel
+  assert.equal(check(postPage().replace('<h2 id="one">', '<h2>')).length, 1);
+  assert.equal(check(postPage().replace('class="sp-win sp-tint ps-article fx-zone"', 'class="sp-win sp-tint"')).length, 1);
+  assert.equal(check(postPage().replace('class="sp-orn ps-toc"', 'class="sp-orn"')).length, 1);
+  assert.deepEqual(check(postPage().replace('class="sp-orn ps-toc"', 'class="ps-toc sp-orn"')), []);
 });

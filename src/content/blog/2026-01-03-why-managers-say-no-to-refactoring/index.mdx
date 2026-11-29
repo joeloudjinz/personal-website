@@ -6,8 +6,9 @@ tags: [ 'Soft Skills', 'Engineering Management', 'Career Growth', 'Refactoring' 
 pubDate: 'Jan 03 2026'
 topic: 'soft'
 ---
+import Pairs from '../../../components/spatial/Pairs.astro';
 
-# Introduction
+## Introduction
 
 We have all been there. You look at a piece of code and you know it is a disaster. It is messy, hard to read, and
 fragile. You go to your manager and say that the team needs two weeks to refactor the code base to apply some clean code
@@ -87,15 +88,10 @@ business.
 Save this list for your next meeting. Before you ask for time to fix code, make sure you are translating your request
 into business value.
 
-* **Don't Say:** "I want to refactor this legacy code."
-  **Do Say:** "This part of the system is fragile. If we fix it now, we ensure the site stays online during the big
-  holiday sale."
+<Pairs pairs={[
+  { dont: '“I want to refactor this legacy code.”', say: '“This part of the system is fragile. If we fix it now, we ensure the site stays online during the big holiday sale.”' },
+  { dont: '“I want to use a new design pattern.”', say: '“This change will let us add new features 30 percent faster in the future.”' },
+  { dont: '“The database lacks proper indexing.”', say: '“Our customers are waiting too long for pages to load. This fix will make the app feel instant and keep them from leaving.”' }
+]} />
 
-* **Don't Say:** "I want to use a new design pattern."
-  **Do Say:** "This change will let us add new features 30 percent faster in the future."
-
-* **Don't Say:** "The database lacks proper indexing."
-  **Do Say:** "Our customers are waiting too long for pages to load. This fix will make the app feel instant and keep
-  them from leaving."
-
-Article inspired by this LinkedIn [post](https://www.linkedin.com/posts/samuel-atef-tadross_%D9%84%D9%88-%D9%82%D9%84%D8%AA-%D9%84%D9%84%D9%85%D8%AF%D9%8A%D8%B1-%D8%A5%D8%AD%D9%86%D8%A7-%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%D9%8A%D9%86-%D9%86%D8%B9%D9%85%D9%84-refactoring-activity-7413232681351761920-1HMK?utm_source=share&utm_medium=member_desktop&rcm=ACoAACmjlrsBO_73QcRQiCDxlm7n5A6oAxF5rT4)
+<p class="ps-credit">Article inspired by this LinkedIn [post](https://www.linkedin.com/posts/samuel-atef-tadross_%D9%84%D9%88-%D9%82%D9%84%D8%AA-%D9%84%D9%84%D9%85%D8%AF%D9%8A%D8%B1-%D8%A5%D8%AD%D9%86%D8%A7-%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%D9%8A%D9%86-%D9%86%D8%B9%D9%85%D9%84-refactoring-activity-7413232681351761920-1HMK?utm_source=share&utm_medium=member_desktop&rcm=ACoAACmjlrsBO_73QcRQiCDxlm7n5A6oAxF5rT4)</p>
