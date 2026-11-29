@@ -54,8 +54,10 @@ const assertProjectPageRedirects = {
 };
 
 // Invariants over the built HTML: no route lost, no review note or placeholder
-// left in a page, exactly one <h1> on a Spatial page, and no count in a label
-// that differs from the rows behind it. See src/lib/spatial/buildCheck.ts.
+// left in a page, exactly one <h1> on a Spatial page, no count in a label that
+// differs from the rows behind it, and on each post, previous and next leading
+// to its neighbours and a contents panel that lists its h2s.
+// See src/lib/spatial/buildCheck.ts.
 const assertSpatialInvariants = {
   name: 'assert-spatial-invariants',
   hooks: {

@@ -99,6 +99,12 @@ export function missingRoutes(builtRoutes: readonly string[]): string[] {
 const withClass = (name: string): string => `\\sclass="(?:[^"]*\\s)?${name}(?:\\s[^"]*)?"`;
 const ROW = new RegExp(`<a\\b[^>]*${withClass('wr-row')}[^>]*>`, 'g');
 const PILL = new RegExp(`<a\\b[^>]*${withClass('tg-pill')}[^>]*>`, 'g');
+/** A post's body window, and its contents panel with what the panel holds. */
+const BODY = new RegExp(`<div\\b[^>]*${withClass('ps-article')}[^>]*>`);
+const TOC = new RegExp(`<aside\\b[^>]*${withClass('ps-toc')}[^>]*>([\\s\\S]*?)</aside>`);
+/** Every link whose rel holds `token` among its values, as its opening tag. */
+const relLinks = (html: string, token: string): string[] =>
+  html.match(new RegExp(`<a\\b[^>]*\\srel="(?:[^"]*\\s)?${token}(?:\\s[^"]*)?"[^>]*>`, 'g')) ?? [];
 
 /**
  * Counts shown in labels, against what the built pages hold (spec 2.8).
@@ -152,6 +158,66 @@ export function countProblems(pages: ReadonlyMap<string, string>): string[] {
   return problems;
 }
 
+/**
+ * The post pages, against the Writing page (spec 2.8). Its rows are every post,
+ * newest first, so they say which posts are built and what each one's
+ * neighbours are.
+ * - Each post a row links to is built on SpatialLayout.
+ * - Its rel="prev" link leads to the next older post and its rel="next" link to
+ *   the next newer one; at either end the missing one is absent (docs/07).
+ * - Its contents panel links to the h2s of its body, in order, and is absent
+ *   when the body has fewer than two (spec 3.4). An h2 without an id cannot be
+ *   linked to, and counts as a mismatch.
+ * Markup the check cannot read is a problem too, so a change to it fails the
+ * build instead of passing unchecked.
+ */
+export function postProblems(pages: ReadonlyMap<string, string>): string[] {
+  const writing = pages.get('/posts');
+  if (writing === undefined || !isSpatialPage(writing)) return [];
+  const slugs = (writing.match(ROW) ?? []).map((row) => /\shref="\/([^"\/]+)\/"/.exec(row)?.[1]);
+  if (slugs.length === 0) return ['/posts: the check finds no post row to follow'];
+  const hrefsOf = (tags: string[]): string => tags.map((tag) => /\shref="([^"]*)"/.exec(tag)?.[1] ?? '(no href)').join(' ');
+  const problems: string[] = [];
+
+  slugs.forEach((slug, i) => {
+    if (!slug) {
+      problems.push('/posts: a post row whose link the check cannot read');
+      return;
+    }
+    const path = `/${slug}`;
+    const html = pages.get(path);
+    if (html === undefined || !isSpatialPage(html)) {
+      problems.push(`${path}: the Writing page lists this post, and it is not built on SpatialLayout`);
+      return;
+    }
+
+    for (const [rel, other] of [['prev', slugs[i + 1]], ['next', slugs[i - 1]]] as const) {
+      const found = hrefsOf(relLinks(html, rel));
+      const wanted = other ? `/${other}/` : '';
+      if (found !== wanted) {
+        problems.push(`${path}: its rel="${rel}" link leads to ${found || 'nowhere'}, and the Writing page says ${wanted || 'nowhere'}`);
+      }
+    }
+
+    const body = BODY.exec(html);
+    if (!body) {
+      problems.push(`${path}: the check cannot find the post's body`);
+      return;
+    }
+    // the body runs to the first aside, nav or section after it: the panel, or what follows the article
+    const rest = html.slice(body.index + body[0].length);
+    const end = rest.search(/<(?:aside|nav|section)\b/);
+    const heads = (end < 0 ? rest : rest.slice(0, end)).match(/<h2\b[^>]*>/g) ?? [];
+    const ids = heads.length < 2 ? [] : heads.map((head) => /\sid="([^"]+)"/.exec(head)?.[1] ?? '(no id)');
+    const toc = TOC.exec(html)?.[1];
+    const listed = toc === undefined ? [] : [...toc.matchAll(/<a\b[^>]*\shref="#([^"]*)"/g)].map(([, id]) => id);
+    if (listed.join(' ') !== ids.join(' ')) {
+      problems.push(`${path}: the contents panel lists ${listed.join(', ') || 'nothing'}, and the body's h2s call for ${ids.join(', ') || 'none'}`);
+    }
+  });
+  return problems;
+}
+
 /** Reads the output directory and throws, naming every problem, if any invariant is broken. */
 export function assertSpatialPages(distDir: URL): void {
   const files = readdirSync(distDir, { recursive: true })
@@ -163,7 +229,8 @@ export function assertSpatialPages(distDir: URL): void {
   const problems = [
     ...missingRoutes([...pages.keys()]).map((route) => `${route}: this route is no longer built`),
     ...[...pages].flatMap(([path, html]) => pageProblems(path, html)),
-    ...countProblems(pages)
+    ...countProblems(pages),
+    ...postProblems(pages)
   ];
 
   if (problems.length > 0) {
