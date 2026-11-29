@@ -11,7 +11,8 @@
 .ps-who{display:flex;flex-direction:column}
 .ps-an{font-weight:700;color:var(--sp-ink)}
 .ps-ar{font-size:var(--fs-caption);color:var(--sp-ink-2)}
-.ps-layout{display:grid;grid-template-columns:minmax(0,46rem) minmax(15rem,19rem);justify-content:start;gap:2rem 3rem;align-items:start}
+/* fix 18: minmax(0,46rem) beside minmax(15rem,19rem) grows both columns together, so the contents column reached 19rem at every width and the article gave up the room. The article now keeps its 46rem first, leaving at least the column's 15rem and the 3rem gap (18rem); the contents column takes what is left, up to 19rem, and spare width falls to its right (docs/07) */
+.ps-layout{display:grid;grid-template-columns:minmax(min(46rem,100% - 18rem),46rem) minmax(15rem,19rem);justify-content:start;gap:2rem 3rem;align-items:start}
 .ps-article{padding:2.6rem 3rem 2.8rem;border-radius:34px;font-size:1.0625rem;line-height:1.75;color:var(--sp-ink)}
 .ps-article h2{margin:2.2rem 0 .8rem;font-family:var(--font-display);font-weight:600;font-size:1.6rem;line-height:1.25;color:var(--sp-ink);scroll-margin-top:2rem}
 .ps-article p{margin:0 0 1rem}
