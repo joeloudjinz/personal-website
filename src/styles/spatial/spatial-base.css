@@ -221,7 +221,8 @@ html:not(.js) .sp-seg{display:none}
 @media (prefers-contrast:more){.sp-night{--cream-muted:#E4DCC8}.sp-day{--sp-ink-2:var(--choc)}}
 /* with more contrast the muted ink comes close to the ink, and in the light theme the pill barely differs from the capsule: the pressed option is underlined as well */
 @media (prefers-contrast:more){.sp-tab[aria-pressed="true"],.sp-tab[aria-selected="true"]{text-decoration:underline;text-underline-offset:.25em}}
-.sp-status{background:rgba(var(--sp-rgb),.08);border:1px solid rgba(var(--sp-rgb),.16)}
+/* D45: the status pill is clear glass like the nav, with the nav's blur (docs/01, the clear material) */
+.sp-status{background:rgba(var(--sp-rgb),.08);border:1px solid rgba(var(--sp-rgb),.16);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%)}
 /* D34: with more contrast the status pill gets the same rim as the windows, the ornaments and the nav, in both of its states.
    The pill sets its own border (.sp-status just above, .sp-avail under "status"), so its rim has to come after them. */
 @media (prefers-contrast:more){.sp-status,.sp-avail{border:2px solid rgba(var(--sp-rgb),.6)}}
@@ -308,8 +309,10 @@ html.vt-theme::view-transition-new(root){animation:spReveal .9s var(--spring-gli
 @media (prefers-reduced-transparency:reduce){.sp-orn.sp-proof{background:#1E2439;-webkit-backdrop-filter:none;backdrop-filter:none}.sp-day .sp-orn.sp-proof{background:#FFFDF6}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sp-orn.sp-proof{background:#1E2439}.sp-day .sp-orn.sp-proof{background:#FFFDF6}}
 /* round 2 · reduced transparency: the status pill turns solid too (it stayed translucent in the dark theme) */
-.glass-solid .sp-status{background:#232A44}
-@media (prefers-reduced-transparency:reduce){.sp-status{background:#232A44}.sp-day .sp-status{background:#FFFDF6}}
+.glass-solid .sp-status{background:#232A44;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-reduced-transparency:reduce){.sp-status{background:#232A44;-webkit-backdrop-filter:none;backdrop-filter:none}.sp-day .sp-status{background:#FFFDF6}}
+/* D45: with no blur to soften what passes behind it, the dark pill takes the solid material. It has to come after the pill's own rule, which has the same weight */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sp-status{background:#232A44}}
 /* round 2 · windows behind the focus show the title only: the version hides with the description */
 .sp-card3d .sp-ver{transition:opacity .4s ease}
 .sp-card3d.back .sp-ver{opacity:0}
