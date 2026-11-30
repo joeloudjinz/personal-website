@@ -107,8 +107,9 @@ const cards = projects.map((project, i) => {
       const cards = Array.from(ring.querySelectorAll<HTMLElement>('.sp-card3d'));
       const n = cards.length;
       const front = ((f % n) + n) % n;
-      settle(ring);
       const from = frontOf(ring);
+      if (front === from) return; // the same card stays in front: nothing turns, and a glide under way is left to finish
+      settle(ring);
       const crossing: Array<[HTMLElement, number]> = [];
       cards.forEach((card, i) => {
         const offset = ringOffset(i, front, n);
