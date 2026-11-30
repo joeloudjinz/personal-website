@@ -137,6 +137,7 @@ html.js .cmap .cm-pin{cursor:pointer}
 ::view-transition-group(*){animation-duration:var(--dur-glide);animation-timing-function:var(--spring-glide)}
 .still .sp-float,.still .sp-drift,.still .sp-glow{animation-play-state:paused!important}
 .still .sp-reveal{animation:none}
+.sp-reveal:target{animation:none} /* a section a link jumps to is drawn where it rests, so the jump lands at its top */
 /* pause finishes every one-shot entrance at once: on a paused page a block appears, it does not slide in, and the career map's arcs are drawn. A negative delay ends the animation without removing it, so un-pausing does not play it again. !important because rows and arcs carry their own delay inline */
 .still .sp-mat,.still .sp-swap,.still .sp-proof,.still .sp-li,.still .cmap-arc{animation-delay:-3s!important}
 /* the map's dash marches and fades in: pause holds the march and ends the fade. Un-pausing during the first seconds plays the rest of the entrance, as for the other entrances (D43) */
