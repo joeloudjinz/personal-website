@@ -124,7 +124,12 @@ const count = numberWord(hats.length);
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const syncScenes = (): void => {
       const still = document.documentElement.classList.contains('still') || motion.matches;
-      document.querySelectorAll<SVGSVGElement>('[data-hat] svg.il').forEach((svg) => (still ? svg.pauseAnimations() : svg.unpauseAnimations()));
+      document.querySelectorAll<SVGSVGElement>('[data-hat] svg.il').forEach((svg) => {
+        if (!still) { svg.unpauseAnimations(); return; }
+        svg.pauseAnimations();
+        // reduced motion shows the scene drawn, as .il .draw does: the PM route line (values 1;0;0, keyTimes 0;0.75;1, dur 6s) is drawn from 4.5s to 6s
+        if (motion.matches) svg.setCurrentTime(5);
+      });
     };
     document.addEventListener('sp:pause', syncScenes);
     motion.addEventListener('change', syncScenes);
