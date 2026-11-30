@@ -1,0 +1,106 @@
+---
+// Toolbox.astro — the home page's toolbox (docs/03 §4, spec 3.3), ported from the design package's
+// code/astro/toolbox/ and fitted to the build (D23): the board's classes from spatial-base.css in place of
+// the component's own styles, and the proof worked out from the content (fix 20, toolbox() in
+// src/lib/spatial/home.ts) in place of tools.ts.
+//
+//   <Toolbox tools={toolbox(…)} />
+//
+// A tool with proof is a button with its count, in the toolbox's order, and the first one starts chosen; its
+// proof shows on tinted glass under the window: the featured projects, then the hats. A tool with none is a
+// plain pill under "Also in the kit". With no proof at all the proof layer is not drawn and the heading drops
+// "Pick one…" (spec 3.3). Without scripts every proof list shows, stacked (spec 3.9, home.css). "Open the
+// project" and "See this hat" keep their hrefs and fire sp:pick (spec 3.10). The listeners are bound once on
+// document (KB decision D31); a new list changes the panel's height, so they fire sp:layout.
+import ToolMark from './ToolMark.astro';
+import type { ToolProof } from '../../lib/spatial/home';
+
+interface Props {
+  tools: ToolProof[];
+}
+const { tools } = Astro.props;
+const proven = tools.filter((tool) => tool.evidence.length > 0);
+const kit = tools.filter((tool) => tool.evidence.length === 0);
+const places = (n: number) => `${n} ${n === 1 ? 'place' : 'places'}`;
+// the board's marks for the two kinds of proof: a package for a project, a briefcase for a hat
+const ICONS = {
+  project: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path>',
+  hat: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"></rect><path d="M9 7.5V5.5h6v2"></path>'
+};
+---
+<section id="toolbox" aria-labelledby="tools-h" class="sp-reveal" data-toolbox style="display: flex; flex-direction: column; gap: 1.5rem;">
+  <div class="sp-sectitle"><p class="sp-kick">Toolbox</p><h2 id="tools-h" class="sp-h2">{proven.length > 0 ? 'Tools I reach for. Pick one to see where it shows up.' : 'Tools I reach for.'}</h2></div>
+  <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
+    <div class="sp-win" style="width: 100%; padding: 2.2rem 2rem 3.6rem; display: flex; flex-direction: column; align-items: center; gap: 1.8rem;">
+      {proven.length > 0 && (
+        <div role="group" aria-label="Tools with proof" class="tb-proven" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1.1rem 0.9rem; margin: 0 auto;">
+          {proven.map((tool, i) => (
+            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${tool.name}, shows up in ${places(tool.evidence.length)}`} aria-controls={`tb-proof-${i}`} class:list={['sp-ico', { on: i === 0, long: tool.name.length > 8 }]} data-tool={tool.name}><ToolMark name={tool.name} /><span class="sp-ico-name">{tool.name}</span><span class="sp-badge" aria-hidden="true">{tool.evidence.length}</span></button>
+          ))}
+        </div>
+      )}
+      {kit.length > 0 && (
+        <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.8rem;">
+          {proven.length > 0 && <p class="sp-label" style="width: 100%; display: flex; align-items: center; gap: 1rem;"><span aria-hidden="true" style="flex: 1 1 0; height: 1px; background: rgba(var(--sp-rgb), 0.14);"></span>Also in the kit<span aria-hidden="true" style="flex: 1 1 0; height: 1px; background: rgba(var(--sp-rgb), 0.14);"></span></p>}
+          <ul aria-label={proven.length > 0 ? 'Also in the kit' : 'Tools'} style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem;">
+            {kit.map((tool) => <li class="sp-kit" data-kit={tool.name}><ToolMark name={tool.name} size="sm" />{tool.name}</li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+    {proven.length > 0 && (
+      <div class="tb-proofs" aria-live="polite">
+        {proven.map((tool, i) => (
+          <div id={`tb-proof-${i}`} class:list={['sp-orn', 'sp-proof', 'sw-a', { on: i === 0 }]} data-proof={tool.name} style="display: flex; flex-direction: column; align-items: stretch; gap: 0.1rem; box-sizing: border-box; padding: 1.1rem 1.4rem 0.6rem; border-radius: 26px;">
+            <p style="margin: 0 0 0.2rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem;"><span style="display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 1.2rem; font-weight: 600; color: var(--sp-acc);"><ToolMark name={tool.name} size="md" />{tool.name}</span><span class="sp-label">shows up in</span></p>
+            <ul style="margin: 0; padding: 0; list-style: none;">
+              {tool.evidence.map((item, k) => (
+                <li class="sp-ev" data-ev>
+                  <span class="sp-ev-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" style="fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;" set:html={ICONS[item.kind]}></svg></span>
+                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem;"><span style="font-size: var(--fs-caption); color: var(--sp-ink-2);">{item.kind === 'project' ? 'Project' : 'Service'} · {item.meta}</span><span id={`tb-ev-${i}-${k}`} style="font-weight: 600; color: var(--sp-ink);">{item.label}</span></span>
+                  {item.kind === 'project'
+                    ? <a href="#built" class="sp-chiplink" data-pick={`ring:${item.id}`} aria-describedby={`tb-ev-${i}-${k}`}>Open the project<span aria-hidden="true">&nbsp;›</span></a>
+                    : <a href="#hats" class="sp-chiplink" data-pick={`hat:${item.id}`} aria-describedby={`tb-ev-${i}-${k}`}>See this hat<span aria-hidden="true">&nbsp;›</span></a>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  // Listeners on document, bound when this script first runs (KB decision D31).
+  const state = window as Window & { __spToolboxWired?: boolean };
+  if (!state.__spToolboxWired) {
+    state.__spToolboxWired = true;
+
+    // A tool is chosen: its button pressed, its proof list shown (docs/03 §4)
+    const choose = (button: HTMLElement): void => {
+      if (button.classList.contains('on')) return; // the tool already chosen: nothing changes (call 20)
+      const box = button.closest('[data-toolbox]');
+      if (!box) return;
+      box.querySelectorAll<HTMLElement>('[data-tool]').forEach((other) => {
+        other.classList.toggle('on', other === button);
+        other.setAttribute('aria-pressed', String(other === button));
+      });
+      box.querySelectorAll<HTMLElement>('[data-proof]').forEach((proof) => proof.classList.toggle('on', proof.dataset.proof === button.dataset.tool));
+      // the panel's height changes, and the text under it moves (spec 3.10)
+      document.dispatchEvent(new Event('sp:layout'));
+    };
+
+    document.addEventListener('click', (event) => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-toolbox] [data-tool]') : null;
+      if (button) choose(button);
+    });
+
+    // a hat's tool chip chooses that tool (sp:pick, spec 3.10)
+    document.addEventListener('sp:pick', (event) => {
+      const { component, id } = (event as CustomEvent<{ component: string; id: string }>).detail;
+      const button = component === 'tool' ? document.querySelector<HTMLElement>(`[data-toolbox] [data-tool="${CSS.escape(id)}"]`) : null;
+      if (button) choose(button);
+    });
+  }
+</script>

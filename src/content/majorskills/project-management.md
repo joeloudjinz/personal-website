@@ -1,6 +1,10 @@
 ---
 title: 'Technical Project Management'
 order: 3
+short: "Project Management"
+line: "A great idea needs a clear path from concept to completion."
+roles: ["07-teknika-dev-manager"]
+quoteFrom: "michael-knight"
 ---
 
 A great idea needs a clear path from concept to completion. I act as the guide for that journey. I bring the development

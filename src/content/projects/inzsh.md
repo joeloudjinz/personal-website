@@ -15,6 +15,8 @@ demoLink: "https://github.com/joeloudjinz/inzsh"
 projectPageLink: "https://inzsh.abdellahaddoun.com/"
 isUnderConstruction: false
 isFeatured: true
+kind: package
+shortDescription: "A Zsh prompt that shows prayer times, computed locally with no network access."
 version: "2.0.2"
 # "WCAG AA by design", not "WCAG AA". The showcase page spends a whole band
 # separating the two — contrast was worked out pair by pair when the palette was

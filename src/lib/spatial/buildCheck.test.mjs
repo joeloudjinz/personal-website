@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aboutProblems, countProblems, distPath, isSpatialPage, missingRoutes, pageProblems, postProblems, REQUIRED_ROUTES } from './buildCheck.ts';
+import { aboutProblems, countProblems, distPath, homeProblems, isSpatialPage, missingRoutes, pageProblems, postProblems, REQUIRED_ROUTES } from './buildCheck.ts';
 
 const spatial = (body) => `<!doctype html><html lang="en" data-sp-root class="sp-day"><body>${body}</body></html>`;
 const plain = (body) => `<!doctype html><html lang="en"><body>${body}</body></html>`;
@@ -146,6 +146,7 @@ const aboutPage = spatial('<h1>t</h1>' +
   '<g class="cm-pin" data-place="home" data-home=""><text class="cm-lg cm-sub">Home base</text></g></svg>' +
   '<div class="sp-orn sp-seg places" data-seg="place"><div role="group" class="sp-segs">' +
   placeOption('all', '3 roles · 2 places · since 2019') + placeOption('fl', 'Florida · 2 roles') + SWEDEN + '</div></div>' +
+  '<p class="sp-label" aria-live="polite" data-place-summary>3 roles · 2 places · since 2019</p>' +
   '<ol class="ab-tl">' + roleCard('r3', 'se', '2026-04') +
   roleCard('r2', 'fl', '2020-01', '<figure class="ab-quote" data-rec="b"><blockquote>q</blockquote></figure>') +
   roleCard('r1', 'fl', '2019-08') + '</ol>');
@@ -178,8 +179,90 @@ test('About\'s place control and map count the roles in each place, and the kick
   assert.equal(about(aboutPage.replace('2026 → today', '2026 → today · 1 roles')).length, 1);
   assert.equal(about(aboutPage.replace(mapPin('se', '2026 → today'), '')).length, 1);
   assert.equal(about(aboutPage.replace('Career · since 2019', 'Career · since 2018')).length, 1);
+  assert.equal(about(aboutPage.replace('>3 roles · 2 places · since 2019</p>', '>3 roles · 2 places · since 2018</p>')).length, 1);
   // markup drift: a control, an option or a map line the check cannot read is a problem
   assert.equal(about(aboutPage.replace('data-seg="place"', 'data-seg="x"')).length, 1);
   assert.equal(about(aboutPage.replace(' data-summary="Florida · 2 roles"', '')).length, 1);
   assert.equal(about(aboutPage.replace('<text class="cm-lg cm-sub">2026 → today</text>', '')).length, 1);
+});
+
+// The home page cut down to what homeProblems reads, and the content it is checked against. The toolbox has
+// four tools: .NET has proof from the hat "back", Flutter from the featured project "app"; C# is tagged only on
+// a project that is not featured, and AWS nowhere, so both are kit pills.
+const HOME = {
+  roles: [{ id: 'r2', place: 'se' }, { id: 'r1', place: 'fl' }],
+  places: { fl: {}, se: {}, home: { home: true } },
+  hats: [{ slug: 'back', roles: ['r1'], tools: ['.NET'] }, { slug: 'po', roles: [], tools: [] }],
+  projects: [{ id: 'app', featured: true, tags: ['Flutter', 'Point of sale'] }, { id: 'lib', featured: true, tags: ['Zsh'] }, { id: 'old', featured: false, tags: ['C#'] }],
+  tools: ['.NET', 'C#', 'Flutter', 'AWS'],
+  aliases: { Flutter: ['Flutter', 'Flutter'], 'C#': ['C#', 'C#'] },
+  recommendations: ['a', 'b', 'c'],
+  interests: 2,
+  missing: []
+};
+const homeRow = (id, place, start) => `<li class="sp-li" data-i="0" data-role="${id}" data-place="${place}"><span><time datetime="${start}">s</time></span><span>t</span></li>`;
+const toolButton = (name, n) => `<button type="button" aria-pressed="false" aria-label="${name}, shows up in ${n} ${n === 1 ? 'place' : 'places'}" class="sp-ico" data-tool="${name}"><span class="sp-ico-name">${name}</span><span class="sp-badge" aria-hidden="true">${n}</span></button>`;
+const proofList = (name, lines) => `<div class="sp-orn sp-proof" data-proof="${name}"><ul>${lines.map((line) => `<li class="sp-ev" data-ev><span>${line}</span></li>`).join('')}</ul></div>`;
+const ringCard = (id, front, label) => `<div class="sp-win sp-tint sp-card3d ${front ? 'front' : 'back is-right'}" data-i="0" data-project="${id}"><span class="sp-title">t</span><button type="button" class="sp-cardbtn" aria-pressed="${front}" aria-label="${label}"></button></div>`;
+const POSTS = spatial('<h1>t</h1>' + ['p4', 'p3', 'p2', 'p1', 'p0'].map((slug) => `<a href="/${slug}/" class="wr-row sp-li">${slug}</a>`).join(''));
+const homePage = spatial('<h1>t</h1>' +
+  '<section id="hats"><h2 id="hats-h" class="sp-h2">Two hats, one job: make it work.</h2>' +
+  '<div role="tablist" class="sp-segs"><button type="button" role="tab" data-value="back">b</button><button type="button" role="tab" data-value="po">p</button></div>' +
+  '<div role="tabpanel" data-hat="back"><ul><li data-hat-role="r1">r</li></ul><a href="#toolbox" class="sp-toolchip" data-pick="tool:.NET">.NET</a></div>' +
+  '<div role="tabpanel" data-hat="po"><p>l</p></div></section>' +
+  '<section id="career"><h2 id="career-h" class="sp-h2">Where my teams have been since 2019. I work from H.</h2>' +
+  '<svg class="cmap">' + mapPin('fl', '2019') + mapPin('se', '2026 → today') +
+  '<g class="cm-pin" data-place="home" data-home=""><text class="cm-lg cm-sub">Home base</text></g></svg>' +
+  '<div class="sp-orn sp-seg places" data-seg="place"><div role="group" class="sp-segs">' +
+  placeOption('all', '2 roles · 2 places · since 2019') + placeOption('fl', 'Florida · 1 role') + placeOption('se', 'Sweden · 1 role') + '</div></div>' +
+  '<p class="sp-label" aria-live="polite" data-place-summary>2 roles · 2 places · since 2019</p>' +
+  '<ol data-place-list>' + homeRow('r2', 'se', '2026-04') + homeRow('r1', 'fl', '2019-08') + '</ol></section>' +
+  '<section id="toolbox" data-toolbox><h2 id="tools-h">Tools I reach for. Pick one to see where it shows up.</h2>' +
+  toolButton('.NET', 1) + toolButton('Flutter', 1) + '<ul><li class="sp-kit" data-kit="C#">C#</li><li class="sp-kit" data-kit="AWS">AWS</li></ul>' +
+  proofList('.NET', ['Service · One of my two hats']) + proofList('Flutter', ['Project · v1 · in production · Flutter']) + '</section>' +
+  '<section id="built"><div class="sp-stage">' + ringCard('app', true, 'App. A thing. 1 of 2') + ringCard('lib', false, 'Bring Lib forward') + '</div>' +
+  '<button class="sp-dot on" data-ring-dot="0"></button><button class="sp-dot" data-ring-dot="1"></button></section>' +
+  '<section id="kind"><figure data-rec="a"></figure><figure data-rec="b"></figure><figure data-rec="c"></figure></section>' +
+  '<section id="notes">' + ['p4', 'p3', 'p2', 'p1'].map((slug) => `<a href="/${slug}/" class="hm-note" data-note>${slug}</a>`).join('') + '</section>' +
+  '<section id="off" aria-labelledby="off-h"><dl><div><dt class="sp-label">x</dt><dd>y</dd></div><div><dt class="sp-label">z</dt><dd>w</dd></div></dl></section>');
+const home = (html, content = HOME, posts = POSTS) => homeProblems(new Map([['/', html], ['/posts', posts]]), content);
+
+test('home lists every role once, counted as on About; every recommendation in id order; the newest posts; every interest', () => {
+  assert.deepEqual(home(homePage), []);
+  assert.equal(home(homePage, { ...HOME, roles: [...HOME.roles, { id: 'r0', place: 'fl' }] }).length, 1);
+  assert.equal(home(homePage.replace('data-role="r2"', 'data-role="rx"')).length, 2);
+  assert.equal(home(homePage.replace('Sweden · 1 role', 'Sweden · 2 roles')).length, 1);
+  assert.equal(home(homePage.replace('>2 roles · 2 places · since 2019</p>', '>2 roles · 2 places · since 2018</p>')).length, 1);
+  assert.equal(home(homePage.replace('since 2019. I work', 'since 2018. I work')).length, 1);
+  assert.equal(home(homePage, { ...HOME, recommendations: ['b', 'a', 'c'] }).length, 1);
+  assert.equal(home(homePage.replace('<figure data-rec="c"></figure>', '')).length, 1);
+  assert.equal(home(homePage, HOME, POSTS.replace('/p4/', '/p5/')).length, 1);
+  assert.equal(home(homePage, { ...HOME, interests: 3 }).length, 1);
+  assert.equal(home(homePage, { ...HOME, missing: ['projects/app', 'hats/po'] }).length, 2);
+});
+
+test('home\'s hats and toolbox agree with the content: windows, roles and chips; proof counted from the featured projects and the hats', () => {
+  // a third hat: the heading, the windows, the tabs and the proof item's words each disagree
+  assert.equal(home(homePage, { ...HOME, hats: [...HOME.hats, { slug: 'pm', roles: [], tools: [] }] }).length, 4);
+  assert.equal(home(homePage, { ...HOME, hats: [HOME.hats[1], HOME.hats[0]] }).length, 2);
+  assert.equal(home(homePage.replace('data-hat-role="r1"', 'data-hat-role="r2"')).length, 1);
+  // a hat that also lists Flutter: its window lacks the chip, and Flutter now shows up twice
+  assert.equal(home(homePage, { ...HOME, hats: [{ ...HOME.hats[0], tools: ['.NET', 'Flutter'] }, HOME.hats[1]] }).length, 2);
+  // a featured project's tag now reaches AWS: AWS should be a button, not a pill
+  assert.equal(home(homePage, { ...HOME, aliases: { ...HOME.aliases, Zsh: ['Zsh', 'AWS'] } }).length, 2);
+  assert.equal(home(homePage.replace('<span class="sp-badge" aria-hidden="true">1</span></button>', '<span class="sp-badge" aria-hidden="true">2</span></button>')).length, 1);
+  assert.equal(home(homePage.replace('One of my two hats', 'One of my four hats')).length, 1);
+  assert.equal(home(homePage.replace('<li class="sp-ev" data-ev><span>Project', '<li class="sp-ev"><span>Project')).length, 1);
+  assert.equal(home(homePage.replace('Pick one to see where it shows up.', '')).length, 1);
+});
+
+test('home\'s featured row holds each featured project once, the first in front; markup the check cannot read is a problem', () => {
+  assert.equal(home(homePage.replace('data-project="lib"', 'data-project="app"')).length, 1);
+  assert.equal(home(homePage.replace('sp-card3d front', 'sp-card3d back')).length, 1);
+  assert.equal(home(homePage.replace('1 of 2', '1 of 3')).length, 1);
+  assert.equal(home(homePage.replace('<button class="sp-dot" data-ring-dot="1"></button>', '')).length, 1);
+  assert.equal(home(homePage.replace('data-seg="place"', 'data-seg="x"')).length, 1);
+  assert.ok(home(spatial('<h1>t</h1>')).includes('/: the check finds no row in the career list'));
+  assert.deepEqual(homeProblems(new Map([['/', plain('<h1>t</h1>')]]), HOME), ['/: not built on SpatialLayout, so its invariants cannot be checked']);
+  assert.deepEqual(homeProblems(new Map([['/about', homePage]]), HOME), []);
 });

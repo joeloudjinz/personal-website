@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FIELD_DEFAULTS, QuietField } from './quiet-field.js';
 
-// The engine is the design package's file with four places changed: three so that pause, Save-Data and
-// reduced motion hold everywhere (step 2), and how the region is measured (step 3).
+// The engine is the design package's file with five places changed: three so that pause, Save-Data and
+// reduced motion hold everywhere (step 2), how the region is measured (step 3), and where an egg lands (step 6).
 // These tests pin the facts about it that the site relies on, so a later copy cannot change them unnoticed.
 
 test('the two lights follow the clocks in Algiers and in Florida', () => {
@@ -58,4 +58,25 @@ test('the region is measured from where the sections are now, and falls back to 
   } finally {
     delete globalThis.window;
   }
+});
+
+test('an egg lands where most of it can be seen: away from text on the page and from glass, over the whole region', () => {
+  // No browser is needed: center() reads the region and two sets of grid cells, "column,row". This region
+  // holds columns 1 to 40 and rows 1 to 20 (a cell is 32px, the first at 16px); its middle is cell 20,10.
+  const field = new QuietField({ parentElement: null });
+  field.region = () => ({ x0: 0, x1: 41 * 32 + 16, y0: 0, y1: 21 * 32 + 16, cx: 20 * 32 + 16, cy: 10 * 32 + 16 });
+  const cells = (i0, i1, j0, j1) => {
+    const set = new Set();
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) set.add(i + ',' + j);
+    return set;
+  };
+  const cell = ([x, y]) => [(x - 16) / 32, (y - 16) / 32];
+  // text fills columns 10 to 29: the old search gave up 8 cells out from the middle, behind the text
+  field.quiet = cells(10, 29, 1, 20);
+  assert.deepEqual(cell(field.center()), [32, 10]);
+  // glass covers columns 1 to 9 and the top half of columns 30 to 40: the egg goes to the clear corner
+  field.covered = new Set([...cells(1, 9, 1, 20), ...cells(30, 40, 1, 10)]);
+  assert.deepEqual(cell(field.center()), [32, 13]);
+  // the bubble, 15 × 11, fits nowhere clear: it goes where the least of it is hidden
+  assert.deepEqual(cell(field.center(15, 11)), [33, 15]);
 });

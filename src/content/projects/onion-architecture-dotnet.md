@@ -2,6 +2,7 @@
 name: "Onion Architecture with .NET"
 isUnderConstruction: true
 isFeatured: false
+kind: sample
 demoLink: "https://github.com/joeloudjinz/DotNetOnionArchitecture"
 tags: ["C#", ".NET 9", "Onion Architecture", "Entity Framework Core"]
 id: "onion-architecture-dotnet"

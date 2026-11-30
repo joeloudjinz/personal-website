@@ -7,11 +7,11 @@
 // The title and the description are the old page's (spec 2.1). About is the current nav item.
 //
 // The timeline: every role, latest first, with the military service between the role it follows and
-// the next one. The place control (under the map) and the order switch combine (spec 3.6): the script
-// below puts the rows in the chosen order, hides the other places' rows and the gap, plays the rows'
-// entrance, updates the summary, and fires sp:layout (spec 3.10). Without scripts both controls are
-// hidden and everything shows, latest first (spec 3.9). The listener is bound once on document when the
-// script first runs (KB decision D31). Nothing is remembered: the page opens on all places, latest
+// the next one. The place control (under the map) and the order switch combine (spec 3.6): CareerMap's
+// script, which home shares, puts the rows in the chosen order, hides the other places' rows and the gap,
+// plays the rows' entrance, updates the summary, and fires sp:layout (spec 3.10). It finds them by
+// data-place-list, data-place-summary and data-place-all. Without scripts both controls are hidden and
+// everything shows, latest first (spec 3.9). Nothing is remembered: the page opens on all places, latest
 // first (spec 3.8).
 import { getCollection } from 'astro:content';
 import SpatialLayout from '../layouts/SpatialLayout.astro';
@@ -44,20 +44,6 @@ const { row, pinned } = pins(
 const education = (await getCollection('education')).sort((a, b) => b.data.startDate.localeCompare(a.data.startDate));
 const g = glance(roles, places, (await getCollection('majorSkills')).length, education.map((degree) => degree.data.endDate));
 
-// A tool chip's mark is the tool's logo file, src/assets/logos/<logo>-logo.svg (spec 1, D4). A tool with
-// no file stops the build rather than draw an empty tile.
-const logoFiles = import.meta.glob<string>('/src/assets/logos/*.svg', { eager: true, query: '?url', import: 'default' });
-const logoOf = (tool: string): string => {
-  const file = tools.tools.find((known) => known.name === tool)?.logo;
-  const url = file ? logoFiles[`/src/assets/logos/${file}-logo.svg`] : undefined;
-  if (!url) throw new Error(`[about] the tool "${tool}" has no logo file: see src/data/spatial/tools.json and src/assets/logos/`);
-  return url;
-};
-const chipsFor = (tags: string[]) => {
-  const { shown, extra, skills, more } = chipsOf(tags, tools.aliases);
-  const marked = (chip: { label: string; tool: string }) => ({ label: chip.label, logo: logoOf(chip.tool) });
-  return { shown: shown.map(marked), extra: extra.map(marked), skills, more };
-};
 ---
 <SpatialLayout title="About Abdellah Addoun"
                description="Read and discover more about the next senior software engineer in your team, or the next team-player in your company."
@@ -96,73 +82,15 @@ const chipsFor = (tags: string[]) => {
     <div class="sp-sectitle"><p class="sp-kick">Career · since {g.since}</p><h2 id="tl-h" class="sp-h2">The story behind my experience.</h2></div>
     <CareerMap roles={roles} places={places} />
     <div class="ab-bar">
-      <p class="sp-label" aria-live="polite" data-ab-summary>{careerSummary(roles)}</p>
-      <button type="button" class="sp-replay" data-ab-all hidden>Show all places</button>
-      <Segmented name="order" label="Order of the timeline" options={[{ id: 'latest', label: 'Latest first' }, { id: 'story', label: 'Story order' }]} step={9.25} class="ab-order" />
+      <p class="sp-label" aria-live="polite" data-place-summary>{careerSummary(roles)}</p>
+      <button type="button" class="sp-replay" data-place-all hidden>Show all places</button>
+      <Segmented name="order" label="Order of the timeline" options={[{ id: 'latest', label: 'Latest first' }, { id: 'story', label: 'Story order' }]} class="ab-order" />
     </div>
-    <ol class="ab-tl sw-a" data-ab-timeline>
+    <ol class="ab-tl sw-a" data-place-list data-stagger="40">
       {items.map((item, index) => item.kind === 'role'
-        ? <RoleCard entry={item.role.entry} index={index} where={whereLine(item.role.workType, places[item.role.place].name)} chips={chipsFor(item.role.entry.data.tags)} quote={pinned.get(item.role.id)?.rec} />
+        ? <RoleCard entry={item.role.entry} index={index} where={whereLine(item.role.workType, places[item.role.place].name)} chips={chipsOf(item.role.entry.data.tags, tools.aliases)} quote={pinned.get(item.role.id)?.rec} />
         : <li class="ab-gap sp-li" data-i={index} style={`animation-delay: ${index * 40}ms;`}><p class="ab-when"><span><time datetime={item.from}>{formatExperienceDate(item.from)}</time> → <time datetime={item.to}>{formatExperienceDate(item.to)}</time></span></p><p class="ab-gap-t">{career.gap.title}</p><p class="ab-gap-n">{career.gap.note}</p></li>)}
     </ol>
-
-    <script>
-      // One listener on document, bound when this script first runs (KB decision D31). The controls press
-      // their own options (Segmented.astro) and the map follows (CareerMap.astro); this decides which rows
-      // show and in what order. The place and the order come from the clicked option, or else from the
-      // pressed one, so it does not matter which listener runs first.
-      const state = window as Window & { __spTimelineWired?: boolean };
-      if (!state.__spTimelineWired) {
-        state.__spTimelineWired = true;
-
-        document.addEventListener('click', (event) => {
-          const target = event.target instanceof Element ? event.target : null;
-          const list = document.querySelector<HTMLOListElement>('[data-ab-timeline]');
-          if (!target || !list) return;
-          const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-
-          // "Show all places" presses All places, which hides the button, so focus goes to that option
-          if (target.closest('[data-ab-all]')) {
-            const all = document.querySelector<HTMLElement>('[data-seg="place"] .sp-tab[data-value="all"]');
-            if (!all) return;
-            all.click();
-            all.focus({ preventScroll: true });
-            all.scrollIntoView({ inline: 'center', block: 'nearest', behavior: smooth });
-            return;
-          }
-
-          const place = target.closest<HTMLElement>('[data-seg="place"] .sp-tab');
-          const order = target.closest<HTMLElement>('[data-seg="order"] .sp-tab');
-          if (!place && !order) return;
-          const pressed = (name: string) => document.querySelector<HTMLElement>(`[data-seg="${name}"] .sp-tab[aria-pressed="true"]`);
-          const where = (place ?? pressed('place'))?.dataset.value ?? 'all';
-          const story = (order ?? pressed('order'))?.dataset.value === 'story';
-
-          // rows in the chosen order (data-i counts from the latest); the other places' rows, and the gap, hidden
-          const rows = Array.from(list.querySelectorAll<HTMLElement>(':scope > [data-i]'));
-          rows.sort((a, b) => (Number(a.dataset.i) - Number(b.dataset.i)) * (story ? -1 : 1)).forEach((row) => list.append(row));
-          let shown = 0;
-          rows.forEach((row) => {
-            row.hidden = where !== 'all' && row.dataset.place !== where;
-            if (!row.hidden) row.style.animationDelay = `${shown++ * 40}ms`;
-          });
-
-          // the rows enter again: the two classes run the same keyframes (docs/02, "Content swap pattern")
-          list.classList.toggle('sw-a');
-          list.classList.toggle('sw-b');
-
-          if (place) {
-            const summary = document.querySelector('[data-ab-summary]');
-            if (summary) summary.textContent = place.dataset.summary ?? '';
-            const all = document.querySelector<HTMLElement>('[data-ab-all]');
-            if (all) all.hidden = where === 'all';
-          }
-
-          // text has moved, so the background field measures its quiet zones again (spec 3.10)
-          document.dispatchEvent(new Event('sp:layout'));
-        });
-      }
-    </script>
   </section>
 
   <section id="education" aria-labelledby="ed-h" class="sp-reveal" style="display: flex; flex-direction: column; gap: 1.5rem;">

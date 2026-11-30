@@ -1,6 +1,6 @@
 ---
 // CareerMap.astro — the career map and its place control (docs/03 "Career", docs/04 §3, spec 3.6).
-// About draws it above the timeline; home's career section reuses it in step 6.
+// About draws it above the timeline, and home above its list of roles.
 //
 //   <CareerMap roles={roles} places={places} />
 //
@@ -10,12 +10,14 @@
 // focusable: the place control under the map is the accessible way to filter, and the SVG is one image
 // with a text alternative (docs/11).
 //
-// The control is the Segmented filter, data-seg="place"; each option carries the summary the page shows
-// while it is pressed. What the choice does to a list is the page's business: the page hears the same
-// click. This component keeps the markers in step with the control, and turns a click on a marker into a
-// press of its option (a click on the pressed place returns to all places). Both listeners are bound
-// once on document when the script first runs (KB decision D31). Nothing here moves text, so it fires no
-// sp:layout; the page does when it filters.
+// The control is the Segmented filter, data-seg="place"; each option carries the summary its section shows
+// while it is pressed. This component keeps the markers in step with the control, and turns a click on a
+// marker into a press of its option (a click on the pressed place returns to all places). It also filters
+// the list of roles in the same section, on About and on home alike: the section marks the list
+// data-place-list (its rows' stagger in data-stagger), the summary data-place-summary and the "Show all
+// places" button data-place-all; About adds an order switch, data-seg="order" (spec 3.6). One map per page.
+// The listeners are bound once on document when the script first runs (KB decision D31); filtering moves
+// text, so it fires sp:layout (spec 3.10).
 import Segmented from './Segmented.astro';
 import { LAND_DOTS } from './career-dots';
 import { arcPath, gridPath, labelsAt, mapLabel, mapSub, placeOptions, project, type Place, type RoleFacts } from '../../lib/spatial/career';
@@ -64,7 +66,7 @@ const options = placeOptions(roles, places);
       ))}
     </svg>
   </div>
-  {options.length > 0 && <Segmented name="place" label="Filter by place" options={options} step={9.75} class="places cm-places" />}
+  {options.length > 0 && <Segmented name="place" label="Filter by place" options={options} class="places cm-places" />}
 </div>
 
 <script>
@@ -106,6 +108,59 @@ const options = placeOptions(roles, places);
         const short = pin.querySelector<SVGTextElement>('.cm-sm');
         if (short) short.style.fontWeight = on ? '700' : '600';
       });
+    });
+
+    // A place, an order or "Show all places" filters the list in the same section. The place and the order
+    // come from the clicked option, or else from the pressed one, so it does not matter which listener runs first.
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const section = target?.closest('section');
+      const list = section?.querySelector<HTMLElement>('[data-place-list]');
+      if (!target || !section || !list) return;
+      const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+      // "Show all places" presses All places, which hides the button, so focus goes to that option
+      if (target.closest('[data-place-all]')) {
+        const all = section.querySelector<HTMLElement>('[data-seg="place"] .sp-tab[data-value="all"]');
+        if (!all) return;
+        all.click();
+        all.focus({ preventScroll: true });
+        all.scrollIntoView({ inline: 'center', block: 'nearest', behavior: smooth });
+        return;
+      }
+
+      const place = target.closest<HTMLElement>('[data-seg="place"] .sp-tab');
+      const order = target.closest<HTMLElement>('[data-seg="order"] .sp-tab');
+      if (!place && !order) return;
+      const pressed = (name: string) => section.querySelector<HTMLElement>(`[data-seg="${name}"] .sp-tab[aria-pressed="true"]`);
+      const where = (place ?? pressed('place'))?.dataset.value ?? 'all';
+      const story = (order ?? pressed('order'))?.dataset.value === 'story';
+      const stagger = Number(list.dataset.stagger) || 40;
+
+      // rows in the chosen order (data-i counts from the latest); the other places' rows, and About's gap, hidden
+      const rows = Array.from(list.querySelectorAll<HTMLElement>(':scope > [data-i]'));
+      rows.sort((a, b) => (Number(a.dataset.i) - Number(b.dataset.i)) * (story ? -1 : 1)).forEach((row) => list.append(row));
+      let shown = 0;
+      rows.forEach((row) => {
+        row.hidden = where !== 'all' && row.dataset.place !== where;
+        if (!row.hidden) row.style.animationDelay = `${shown++ * stagger}ms`;
+      });
+      // three rows or fewer read as one column (docs/03); About's timeline has no columns, so nothing changes there
+      list.classList.toggle('one-col', shown <= 3);
+
+      // the rows enter again: the two classes run the same keyframes (docs/02, "Content swap pattern")
+      list.classList.toggle('sw-a');
+      list.classList.toggle('sw-b');
+
+      if (place) {
+        const summary = section.querySelector('[data-place-summary]');
+        if (summary) summary.textContent = place.dataset.summary ?? '';
+        const all = section.querySelector<HTMLElement>('[data-place-all]');
+        if (all) all.hidden = where === 'all';
+      }
+
+      // text has moved, so the background field measures its quiet zones again (spec 3.10)
+      document.dispatchEvent(new Event('sp:layout'));
     });
   }
 </script>

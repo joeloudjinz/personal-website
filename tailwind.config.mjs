@@ -44,8 +44,9 @@ export default {
      *            lg: prefixed form, so the bare rule applied to nothing.
      *   !block   A local named `block`, negated as `if (!block)` in
      *            CodeBlock.astro. Extracted as an important-flagged utility;
-     *            renamed codeBox. `!btn` in Header.astro and `!marquee` in
-     *            ToolboxMarquee.astro are the same bug, still there, 589 bytes.
+     *            renamed codeBox. `!btn` in Header.astro is the same bug, still
+     *            there. `!marquee` in ToolboxMarquee.astro was too, until the
+     *            component went with the old home page (Spatial v2, step 6).
      *   outline  The `outline: 2px solid …` shorthand in a scoped <style>.
      *            Longhands in CodeBlock.astro for that reason.
      *   ring     The ordinary word for a drawn focus indicator, in a comment
@@ -97,6 +98,7 @@ export default {
         '!./src/layouts/SpatialLayout.astro',
         '!./src/pages/404.astro',
         '!./src/pages/about.astro',
+        '!./src/pages/index.astro',
         '!./src/pages/posts/index.astro',
         // Both tag pages. A folder named [tag] reads as a character class in a glob,
         // so the folder is excluded whole.

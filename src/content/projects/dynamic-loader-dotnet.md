@@ -4,6 +4,7 @@ demoLink: "https://github.com/joeloudjinz/InzDynamicModuleLoader"
 publishedPackageLink: "https://www.nuget.org/packages/InzSoftwares.NetDynamicModuleLoader"
 isUnderConstruction: false
 isFeatured: false
+kind: package
 version: "1.1.0"
 tags: [ "C#", ".NET 9", "Modularity", "Plugins", "Plug & Play", "Logic Isolation", "Swappability" ]
 id: "dynamic-module-loader-dotnet"

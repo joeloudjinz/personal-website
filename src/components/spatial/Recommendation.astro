@@ -15,7 +15,6 @@ interface Props {
 }
 const { rec } = Astro.props;
 const { name, pullQuote, shortTitle, shortRelation } = rec.data;
-if (!pullQuote) throw new Error(`[recommendation] ${rec.id} has no pullQuote, and a card shows only the live pull quote`);
 ---
 <figure class="sp-win sp-tint" data-rec={rec.id} style="margin: 0; padding: 1.7rem 1.8rem; display: flex; flex-direction: column; gap: 1.1rem;">
   <blockquote class="sp-clamp" style="margin: 0; font-family: var(--font-display); font-size: 1.2rem; line-height: 1.5; color: var(--sp-ink);">“{pullQuote}”</blockquote>

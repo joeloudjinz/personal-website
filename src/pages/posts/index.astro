@@ -23,7 +23,7 @@ const description = 'Find a set of articles, guides, tutorials, or posts about d
   <section id="posts" aria-labelledby="wr-list-h" class="wr-posts">
     <h2 id="wr-list-h" class="wr-sr">All posts</h2>
     <div class="wr-bar">
-      {topics.length > 0 && <Segmented name="topic" label="Filter posts by topic" options={topics} step={11.75} class="wr-filter" />}
+      {topics.length > 0 && <Segmented name="topic" label="Filter posts by topic" options={topics} class="wr-filter" />}
       <p class="sp-label" aria-live="polite" data-wr-summary>Newest first</p>
     </div>
     <PostList posts={posts} />
