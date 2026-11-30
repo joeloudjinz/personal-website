@@ -156,6 +156,25 @@ html.js .cmap .cm-pin{cursor:pointer}
 .sp-footlink:focus-visible{outline:2px solid var(--sp-focus);outline-offset:3px;border-radius:6px}
 .sp-cardopen{display:none;padding:0 .5rem;font-size:var(--fs-caption);font-weight:600;color:var(--sp-acc)}
 @media (max-width:720px){.sp-stagectl{display:none!important}.sp-cardopen{display:inline-flex;align-items:center;min-height:44px}}
+/* added for the build: the featured row (spec 3.5, fix 19). A card is not a button: below 720px, and without scripts, it is a link to its project, and a link is never nested in a button. So each card holds both, stretched over it, and only one shows: the button turns the row, the link opens the project. Both draw their focus ring inside the card, which clips (D41) */
+.sp-cardbtn{position:absolute;inset:0;z-index:3;margin:0;padding:0;border:0;border-radius:inherit;background:none;cursor:pointer}
+.sp-card3d.front .sp-cardbtn{cursor:default}
+.sp-cardbtn:focus-visible{outline:2px solid var(--sp-focus);outline-offset:-3px}
+.sp-cardopen::after{content:"";position:absolute;inset:0;z-index:3}
+.sp-cardopen:focus-visible{outline:0}
+.sp-cardopen:focus-visible::after{outline:2px solid var(--sp-focus);outline-offset:-3px;border-radius:34px}
+@media (max-width:720px){.sp-cardbtn{display:none}}
+/* without scripts the row cannot turn, so it is drawn as the phones' stack of linked cards (spec 3.9) */
+html:not(.js) .sp-cardbtn,html:not(.js) .sp-stagectl,html:not(.js) .sp-bring{display:none!important}
+html:not(.js) .sp-stage{height:auto;display:flex;flex-direction:column;gap:1rem;perspective:none}
+html:not(.js) .sp-card3d{position:relative;left:auto;width:auto;transform:none!important;opacity:1!important;filter:none!important}
+html:not(.js) .sp-card3d::after{opacity:0}
+html:not(.js) .sp-card3d .sp-desc,html:not(.js) .sp-card3d .sp-ver{opacity:1}
+html:not(.js) .sp-card3d.is-right{text-align:start}
+html:not(.js) .sp-card3d.is-right .sp-title{margin-left:0;max-width:none}
+html:not(.js) .sp-cardopen{display:inline-flex;align-items:center;min-height:44px}
+/* forced colours take fills away, and a dot is only a fill: the dots keep theirs, in the system's colours */
+@media (forced-colors:active){.sp-dot::before{forced-color-adjust:none;background:CanvasText}.sp-dot.on::before{background:Highlight}}
 .sp-kindrow{container-type:inline-size}
 @container (max-width:49.4rem){.sp-kindcol2{margin-top:0!important}}
 /* ornaments that scroll when they don't fit; a scroll-driven mask fades only the side with more */
@@ -176,6 +195,9 @@ html:not(.js) .sp-seg{display:none}
 /* hats */
 .sp-toolchip{display:inline-flex;align-items:center;min-height:36px;padding:0 .75rem;border-radius:999px;background:rgba(var(--sp-rgb),.1);border:1px solid rgba(var(--sp-rgb),.18);font-family:var(--font-mono);font-size:.8125rem;color:var(--sp-ink);text-decoration:none;transition:transform var(--dur-snap) var(--spring-snap),background-color .25s ease}
 .sp-toolchip:hover{color:var(--sp-ink);background:rgba(198,138,69,.22);transform:translateY(-2px)}
+/* fix 20: a tool chip that is a link is 36px tall; this widens what can be pressed to 44px without changing its look. About's chips are labels, not links */
+a.sp-toolchip{position:relative}
+a.sp-toolchip::after{content:"";position:absolute;inset:-4px 0}
 /* roles */
 .one-col{columns:1!important}
 /* toolbox: proof tiers */
@@ -343,8 +365,9 @@ html.vt-theme::view-transition-new(root){animation:spReveal .9s var(--spring-gli
 #hello .sp-win.sp-mat > p:not(.sp-label){font-size:1rem!important;line-height:1.55!important}
 #hello .sp-win.sp-mat > div{flex-direction:column;align-items:stretch;gap:.6rem!important;padding-top:.2rem!important}
 #hello .sp-win.sp-mat .sp-btn{justify-content:center}
-#hello > div:last-child{flex:1 1 100%!important;flex-direction:row!important;justify-content:center;gap:1rem!important}
-#hello > div:last-child > .sp-par{max-width:8.5rem!important}
+/* fix 20: the bubble's column is named by its class, not by its place among the hero's children */
+#hello .sp-bubble{flex:1 1 100%!important;flex-direction:row!important;justify-content:center;gap:1rem!important}
+#hello .sp-bubble > .sp-par{max-width:8.5rem!important}
 .st-intro > .sp-win.sp-mat,.nf-card{padding:1.35rem 1.3rem 1.4rem!important;gap:.85rem!important}
 .st-h1,.ab-h1,.nf-h1{font-size:2.25rem!important}
 .st-intro > .sp-win.sp-mat > p:not(.sp-label),.nf-p{font-size:1rem!important;line-height:1.55!important}
