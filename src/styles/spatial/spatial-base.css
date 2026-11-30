@@ -187,7 +187,7 @@ html:not(.js) .sp-seg{display:none}
 .sp-segs .sp-tab:focus-visible{outline-offset:-2px}
 /* over the pill the focus colour is too close to the pill itself in the dark theme (2.6:1), so the pressed option's ring takes the ink */
 .sp-segs .sp-tab[aria-pressed="true"]:focus-visible,.sp-segs .sp-tab[aria-selected="true"]:focus-visible{outline-color:var(--sp-ink)}
-.sp-segs{position:relative;display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;border-radius:999px}
+.sp-segs{position:relative;display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;border-radius:999px;scroll-padding-inline:28px}/* as wide as the fade (spSegFade, 28px), so a scrolled-to option ends clear of it */
 .sp-segs::-webkit-scrollbar{display:none}
 .sp-segs .sp-pill{top:0;left:0;box-shadow:inset 0 1px 0 rgba(255,253,246,.28)}
 @property --fl{syntax:'<length>';inherits:false;initial-value:0px}
