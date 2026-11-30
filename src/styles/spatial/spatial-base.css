@@ -154,7 +154,7 @@ html.js .cmap .cm-pin{cursor:pointer}
 .sp-footlink{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--sp-ink-2);text-decoration:none}
 .sp-footlink:hover{color:var(--sp-ink)}
 .sp-footlink:focus-visible{outline:2px solid var(--sp-focus);outline-offset:3px;border-radius:6px}
-.sp-cardopen{display:none;padding:0 .5rem;font-size:var(--fs-caption);font-weight:600;color:var(--sp-acc)}
+.sp-cardopen{display:none;padding:0 .5rem;font-size:var(--fs-caption);font-weight:600;color:var(--sp-acc);text-decoration:none}
 @media (max-width:720px){.sp-stagectl{display:none!important}.sp-cardopen{display:inline-flex;align-items:center;min-height:44px}}
 /* added for the build: the featured row (spec 3.5, fix 19). A card is not a button: below 720px, and without scripts, it is a link to its project, and a link is never nested in a button. So each card holds both, stretched over it, and only one shows: the button turns the row, the link opens the project. Both draw their focus ring inside the card, which clips (D41) */
 .sp-cardbtn{position:absolute;inset:0;z-index:3;margin:0;padding:0;border:0;border-radius:inherit;background:none;cursor:pointer}
