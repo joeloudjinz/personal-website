@@ -196,8 +196,8 @@ html:not(.js) .sp-seg{display:none}
 .sp-toolchip{display:inline-flex;align-items:center;min-height:36px;padding:0 .75rem;border-radius:999px;background:rgba(var(--sp-rgb),.1);border:1px solid rgba(var(--sp-rgb),.18);font-family:var(--font-mono);font-size:.8125rem;color:var(--sp-ink);text-decoration:none;transition:transform var(--dur-snap) var(--spring-snap),background-color .25s ease}
 .sp-toolchip:hover{color:var(--sp-ink);background:rgba(198,138,69,.22);transform:translateY(-2px)}
 /* fix 20: a tool chip that is a link is 36px tall; this widens what can be pressed to 44px without changing its look. About's chips are labels, not links */
-a.sp-toolchip{position:relative}
-a.sp-toolchip::after{content:"";position:absolute;inset:-4px 0}
+a.sp-toolchip{position:relative;box-sizing:border-box}
+a.sp-toolchip::after{content:"";position:absolute;inset:-5px 0}
 /* roles */
 .one-col{columns:1!important}
 /* toolbox: proof tiers */
