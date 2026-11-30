@@ -8,6 +8,7 @@ isUnderConstruction: false
 # of the four in PROJECT_ORDER, so it stepped down. Flip it back when another
 # featured entry steps down: the desktop row wants three, not four.
 isFeatured: false
+kind: package
 version: "2.0.3"
 tags: ["C#", ".NET 9", "Entity Framework Core", "NuGet"]
 id: "data-seeder-dotnet"

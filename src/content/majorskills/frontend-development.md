@@ -1,6 +1,11 @@
 ---
 title: 'Web & Mobile Frontend Development'
 order: 2
+short: "Web & Mobile"
+line: "This is where an application gets its face and personality."
+roles: ["02-assistt-full-stack"]
+project: "joeinz-design-system"
+tools: ["Angular", "TypeScript", "Flutter", "Dart"]
 ---
 
 This is where an application gets its face and personality. My work brings a creative vision to life, turning designs

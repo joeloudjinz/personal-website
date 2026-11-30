@@ -4,6 +4,10 @@ import { PROJECT_PAGES_BASE, PROJECT_PAGES_PATTERN } from './utils/projectPagesS
 import { WASH_BUDGET_PX, washFits, washWidthAtFloor } from './utils/washFit';
 import { TOPIC_IDS } from './lib/spatial/writing';
 import career from './data/spatial/career.json';
+import tools from './data/spatial/tools.json';
+
+// The toolbox's tool names, in its order: what a hat's tools may name
+const TOOL_NAMES = tools.tools.map((tool) => tool.name) as [string, ...string[]];
 
 // A date-only value is a calendar day, not an instant: pin it to UTC midnight
 // whatever timezone the build machine is in. Without this, 'Oct 08 2025' is read
@@ -36,7 +40,20 @@ const majorSkills = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/majorskills" }),
   schema: z.object({
     title: z.string(),
-    order: z.number()
+    order: z.number(),
+    // A hat on the home page (KB decision D13). Its label on the hats' tab list, such as "Backend & API"
+    short: z.string(),
+    // The one-liner its panel shows: the first sentence of its story (D5)
+    line: z.string(),
+    // The roles that wore it: the id field of experiences, such as 06-teknika-backend-lead
+    roles: z.array(z.string()).default([]),
+    // What it built: the id field of a project, such as dynamic-module-loader-dotnet
+    project: z.string().optional(),
+    // Toolbox tools, by the names src/data/spatial/tools.json gives them
+    tools: z.array(z.enum(TOOL_NAMES)).default([]),
+    // Whose words it carries: a recommendation's file name, such as bryan-walsh.
+    // The roles, the project and the quote are checked when the home page is built
+    quoteFrom: z.string().optional()
   })
 });
 
@@ -85,7 +102,8 @@ const recommendations = defineCollection({
     date: z.string(),
     relationship: z.string(),
     linkedinUrl: z.string(),
-    pullQuote: z.string().optional(), // curated card quote; falls back to the body's first sentence
+    // The quote a card or a hat shows, word for word and clamped by CSS (KB decision D24)
+    pullQuote: z.string(),
     // The design's short caption parts for a card: "Principal Engineer", "managed Abdellah directly"
     shortTitle: z.string(),
     shortRelation: z.string(),
@@ -141,14 +159,16 @@ const projects = defineCollection({
     isUnderConstruction: z.boolean().default(false),
     publishedPackageLink: z.string().optional(),
     version: z.string().optional(),
-    // The home page's featured row is a three-column grid at desktop
-    // (md:grid-cols-3, src/pages/index.astro), so keep the featured count at
-    // three: a fourth card wraps and sits alone on a second line. The flags are
-    // spread across src/content/projects/*.md rather than listed anywhere, so
-    // promoting one means demoting another — the count is not checked here
-    // because a build that fails on a copy edit is the worse trade.
+    // The featured projects make the turning row on the home page, in PROJECT_ORDER
+    // (src/utils/projects.ts). The flags are spread across src/content/projects/*.md.
     isFeatured: z.boolean().default(false),
     id: z.string(), // New required property for sorting
+    // What the project is: an app in production, a package, or a sample. The home
+    // page's toolbox says "in production" for an app and "open source" for the others
+    kind: z.enum(['app', 'package', 'sample']),
+    // The design's short copy for a featured project's card on the home page (KB
+    // decision D5). A featured project needs one: see the check below
+    shortDescription: z.string().optional(),
     coverImage: image().optional()
   })
   // Every card has to lead somewhere. The title is an anchor in both places a
@@ -172,6 +192,10 @@ const projects = defineCollection({
       path: ['demoLink']
     }
   )
+  .refine((project) => !project.isFeatured || Boolean(project.shortDescription?.trim()), {
+    message: 'a featured project needs a shortDescription: its card on the home page shows that copy (KB decision D5)',
+    path: ['shortDescription']
+  })
 });
 
 // Project showcase pages — one standalone marketing page per released system,

@@ -27,7 +27,6 @@ interface Props {
 }
 const { entry, index, where, chips, quote } = Astro.props;
 const { id, roleName, companyName, companyUrl, startDate, endDate, place, summary } = entry.data;
-if (quote && !quote.data.pullQuote) throw new Error(`[about] ${quote.id} is pinned to ${id} and has no pullQuote`);
 const { Content } = await render(entry);
 const key = entry.id;
 ---
