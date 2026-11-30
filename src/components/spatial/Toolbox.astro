@@ -79,6 +79,7 @@ const ICONS = {
 
     // A tool is chosen: its button pressed, its proof list shown (docs/03 §4)
     const choose = (button: HTMLElement): void => {
+      if (button.classList.contains('on')) return; // the tool already chosen: nothing changes (call 20)
       const box = button.closest('[data-toolbox]');
       if (!box) return;
       box.querySelectorAll<HTMLElement>('[data-tool]').forEach((other) => {
