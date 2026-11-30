@@ -51,7 +51,7 @@ const cards = projects.map((project, i) => {
           {card.ver && <span class="sp-ver" style="padding: 0 0.5rem; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--sp-acc);">{card.ver}</span>}
           <span id={`ring-t-${card.id}`} class="sp-title" style="padding: 0 0.5rem; font-family: var(--font-display); font-weight: 600; font-size: 1.45rem; line-height: 1.2; color: var(--sp-ink);">{card.name}</span>
           <span class="sp-desc" style="padding: 0 0.5rem; line-height: 1.55; color: var(--sp-ink-2);">{card.desc}</span>
-          <a href={card.lead.href} target={card.lead.target} rel={card.lead.rel} class="sp-cardopen" aria-describedby={`ring-t-${card.id}`}>Open project<span aria-hidden="true"> ›</span>{card.lead.target && <span class="sp-vh"> (opens in a new tab)</span>}</a>
+          <a href={card.lead.href} target={card.lead.target} rel={card.lead.rel} class="sp-cardopen" aria-describedby={`ring-t-${card.id}`}>Open project<span aria-hidden="true">&nbsp;›</span>{card.lead.target && <span class="sp-vh"> (opens in a new tab)</span>}</a>
           <span class="sp-bring" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>Bring forward</span>
           <button type="button" class="sp-cardbtn" aria-pressed={card.offset === 0 ? 'true' : 'false'} aria-label={card.offset === 0 ? card.label : `Bring ${card.name} forward`} tabindex={card.offset === 0 ? 0 : -1}></button>
         </div>
@@ -62,7 +62,7 @@ const cards = projects.map((project, i) => {
         <button type="button" class="sp-iconbtn" aria-label="Previous project" data-ring-step="-1" style="border: 0; background: none;"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;"><path d="M15 5l-7 7 7 7"></path></svg></button>
         {cards.map((card) => <button type="button" class:list={['sp-dot', { on: card.offset === 0 }]} aria-label={`Show ${card.name}`} aria-current={card.offset === 0 ? 'true' : 'false'} data-ring-dot={card.i}></button>)}
         <button type="button" class="sp-iconbtn" aria-label="Next project" data-ring-step="1" style="border: 0; background: none;"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;"><path d="M9 5l7 7-7 7"></path></svg></button>
-        <a href={cards[0].lead.href} target={cards[0].lead.target} rel={cards[0].lead.rel} class="sp-btn sp-pri" data-ring-open style="min-height: 44px; margin-left: 0.5rem;">Open <span data-ring-name>{cards[0].name}</span><span class="sp-vh" data-ring-tab hidden={!cards[0].lead.target}> (opens in a new tab)</span></a>
+        <a href={cards[0].lead.href} target={cards[0].lead.target} rel={cards[0].lead.rel} class="sp-btn sp-pri" data-ring-open style="min-height: 44px; margin-left: 0.5rem;">Open&nbsp;<span data-ring-name>{cards[0].name}</span><span class="sp-vh" data-ring-tab hidden={!cards[0].lead.target}> (opens in a new tab)</span></a>
       </div>
     </div>
   </div>

@@ -59,8 +59,8 @@ const ICONS = {
                   <span class="sp-ev-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" style="fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;" set:html={ICONS[item.kind]}></svg></span>
                   <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem;"><span style="font-size: var(--fs-caption); color: var(--sp-ink-2);">{item.kind === 'project' ? 'Project' : 'Service'} · {item.meta}</span><span id={`tb-ev-${i}-${k}`} style="font-weight: 600; color: var(--sp-ink);">{item.label}</span></span>
                   {item.kind === 'project'
-                    ? <a href="#built" class="sp-chiplink" data-pick={`ring:${item.id}`} aria-describedby={`tb-ev-${i}-${k}`}>Open the project<span aria-hidden="true"> ›</span></a>
-                    : <a href="#hats" class="sp-chiplink" data-pick={`hat:${item.id}`} aria-describedby={`tb-ev-${i}-${k}`}>See this hat<span aria-hidden="true"> ›</span></a>}
+                    ? <a href="#built" class="sp-chiplink" data-pick={`ring:${item.id}`} aria-describedby={`tb-ev-${i}-${k}`}>Open the project<span aria-hidden="true">&nbsp;›</span></a>
+                    : <a href="#hats" class="sp-chiplink" data-pick={`hat:${item.id}`} aria-describedby={`tb-ev-${i}-${k}`}>See this hat<span aria-hidden="true">&nbsp;›</span></a>}
                 </li>
               ))}
             </ul>
