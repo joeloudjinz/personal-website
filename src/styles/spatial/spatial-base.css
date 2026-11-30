@@ -75,7 +75,8 @@ a{color:var(--sp-ink)}a:hover{color:var(--sp-acc)}
 @keyframes ilCur{0%{opacity:1}50%{opacity:0}}
 @keyframes ilMod{0%{transform:translateX(48px);opacity:0}14%{transform:none;opacity:1}82%{transform:none;opacity:1}94%,100%{transform:none;opacity:0}}
 @keyframes ilEnter{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
-.still .il *,.still .il{animation-play-state:paused!important}
+/* one-shot entrance parts keep running, so the pages' negative delay finishes them and un-pausing replays nothing; the loops stay paused */
+.still .il *:not(.plank):not(.sw):not(.late):not(.draw):not(.ring),.still .il{animation-play-state:paused!important}
 .still .il .smil{display:none}
 @media (prefers-reduced-motion:reduce){.il *,.il-enter{animation:none!important}.il .smil{display:none}.il .draw{stroke-dashoffset:0}.il .plank{transform:none}.il .mod{opacity:1;transform:none}}
 .cmap-dots{fill:none;stroke:var(--il-muted);stroke-width:4.2;stroke-linecap:round;opacity:.6}
