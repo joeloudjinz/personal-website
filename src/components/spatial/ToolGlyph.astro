@@ -1,0 +1,39 @@
+---
+import { glyphs, fallbackGlyph } from './glyphs';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const glyph = glyphs[slug] ?? fallbackGlyph;
+---
+
+<svg class="tool-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  {glyph.ink && <path class="tool-glyph__ink" d={glyph.ink} />}
+  {glyph.mark && <path class="tool-glyph__mark" d={glyph.mark} />}
+  {glyph.fill && <path class="tool-glyph__fill" d={glyph.fill} />}
+</svg>
+
+<style>
+  .tool-glyph {
+    display: block;
+    overflow: visible;
+  }
+  .tool-glyph__ink,
+  .tool-glyph__mark {
+    fill: none;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tool-glyph__ink {
+    stroke: currentColor;
+  }
+  .tool-glyph__mark {
+    stroke: var(--tool-mark, #b07a3c);
+  }
+  .tool-glyph__fill {
+    fill: var(--tool-mark, #b07a3c);
+  }
+</style>

@@ -1,0 +1,63 @@
+---
+/**
+ * A tool's mark on a white tile: your logo file if there is one, the drawn glyph otherwise.
+ * Logo files live in src/assets/tools/ and are named by slug: docker.svg, postgres.png, …
+ * The tile stays white in both themes, so full-colour marks read on cream and on navy.
+ */
+import ToolGlyph from './ToolGlyph.astro';
+
+interface Props {
+  slug: string;
+  size?: 'lg' | 'md' | 'sm';
+}
+
+const { slug, size = 'lg' } = Astro.props;
+
+const files = import.meta.glob<string>('../../assets/tools/*.{svg,png,webp,avif}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+const logo = Object.entries(files).find(([path]) => path.split('/').pop()?.replace(/\.[^.]+$/, '') === slug)?.[1];
+---
+
+<span class:list={['tool-mark', `tool-mark--${size}`]} aria-hidden="true">
+  {logo ? <img src={logo} alt="" loading="lazy" decoding="async" /> : <ToolGlyph slug={slug} />}
+</span>
+
+<style>
+  .tool-mark {
+    --tool-mark: #b07a3c;
+    --mark-size: 36px;
+    --mark-inner: 24px;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--mark-size);
+    block-size: var(--mark-size);
+    border-radius: calc(var(--mark-size) * 0.3);
+    background: #fff;
+    color: #3a281e;
+    box-shadow:
+      0 2px 6px rgb(20 14 10 / 0.22),
+      inset 0 0 0 1px rgb(58 40 30 / 0.08);
+  }
+  .tool-mark--md {
+    --mark-size: 28px;
+    --mark-inner: 19px;
+  }
+  .tool-mark--sm {
+    --mark-size: 22px;
+    --mark-inner: 15px;
+    box-shadow: inset 0 0 0 1px rgb(58 40 30 / 0.1);
+  }
+  .tool-mark img,
+  .tool-mark :global(.tool-glyph) {
+    inline-size: var(--mark-inner);
+    block-size: var(--mark-inner);
+  }
+  .tool-mark img {
+    display: block;
+    object-fit: contain;
+  }
+</style>
