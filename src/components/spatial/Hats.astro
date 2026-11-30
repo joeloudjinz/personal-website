@@ -1,0 +1,134 @@
+---
+// Hats.astro — "Four hats, one job: make it work." on the home page (docs/03 §2, D13): a tab list over one
+// window per hat. A window holds the hat's scene, its name and one-liner, its quote, and the roles, the project
+// and the tools it names. A block with no data is not drawn, and a hat with none of the three keeps two
+// columns (spec 3.4); a hat with no quote offers "Talk to me about <hat>" instead. The scene is the hat's SVG,
+// src/assets/spatial/illustrations/hats/<file name>.svg, inlined so it takes the theme and its loops.
+//
+//   <Hats hats={hatsOf(…)} />
+//
+// With scripts one window shows, the chosen hat's (home.css); a tool chip leads to the toolbox and chooses that
+// tool there (sp:pick). Without scripts the tab list is hidden and the four windows stack, each under its name
+// (spec 3.9). The listeners are bound once on document (KB decision D31); a new hat moves text, so they fire
+// sp:layout (spec 3.10).
+import Segmented from './Segmented.astro';
+import ToolMark from './ToolMark.astro';
+import { numberWord, type Hat } from '../../lib/spatial/home';
+
+interface Props {
+  hats: Hat[];
+}
+const { hats } = Astro.props;
+const art = import.meta.glob<string>('/src/assets/spatial/illustrations/hats/*.svg', { eager: true, query: '?raw', import: 'default' });
+const sceneOf = (slug: string): string => {
+  const svg = art[`/src/assets/spatial/illustrations/hats/${slug}.svg`];
+  if (!svg) throw new Error(`[hats] the hat "${slug}" has no scene: src/assets/spatial/illustrations/hats/${slug}.svg (spec 2.4)`);
+  return svg;
+};
+const count = numberWord(hats.length);
+---
+{hats.length > 0 && (
+  <section id="hats" aria-labelledby="hats-h" class="sp-reveal" style="display: flex; flex-direction: column; gap: 1.5rem;">
+    <div class="sp-sectitle"><p class="sp-kick">If you have a project</p><h2 id="hats-h" class="sp-h2">{count.charAt(0).toUpperCase() + count.slice(1)} hats, one job: make it work.</h2></div>
+    <div class="hm-hatwrap" style="position: relative; padding-top: 27px;">
+      <Segmented name="hat" label="Pick a hat" role="tabs" options={hats.map((hat) => ({ id: hat.slug, label: hat.short }))} class="hm-tabs" />
+      <div class="hm-hats">
+        {hats.map((hat, i) => (
+          <div role="tabpanel" id={`hat-panel-${hat.slug}`} aria-labelledby={`hat-name-${hat.slug}`} data-hat={hat.slug} class:list={['sp-win', 'hm-hat', 'sw-a', { on: i === 0 }]} style="padding: 3.6rem 2.6rem 2.4rem; display: flex; flex-wrap: wrap; align-items: center; gap: 2rem 3rem;">
+            <div class="sp-swap" style="flex: 0 1 300px; min-width: 220px;"><div class="il-enter" set:html={sceneOf(hat.slug)}></div></div>
+            <div class="sp-swap" style="flex: 1.2 1 20rem; min-width: 0; display: flex; flex-direction: column; gap: 1rem; animation-delay: 0.08s;">
+              <h3 id={`hat-name-${hat.slug}`} style="margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 2.1rem; line-height: 1.12; color: var(--sp-ink);">{hat.title}</h3>
+              <p style="margin: 0; font-size: 1.125rem; line-height: 1.55; color: var(--sp-ink-2);">“{hat.line}”</p>
+              {hat.quote ? (
+                <>
+                  <figure class="sp-well" style="margin: 0.5rem 0 0; display: flex; flex-direction: column; gap: 0.45rem;">
+                    <blockquote class="sp-clamp" style="margin: 0; font-family: var(--font-display); font-size: 1.1rem; line-height: 1.5; color: var(--sp-ink);">“{hat.quote.text}”</blockquote>
+                    <figcaption style="font-size: var(--fs-caption); color: var(--sp-ink-2);">{hat.quote.who}</figcaption>
+                  </figure>
+                  <a href="#contact" class="sp-textlink" style="align-self: flex-start;">Talk to me about it</a>
+                </>
+              ) : <a href="#contact" class="sp-btn sp-pri" style="align-self: flex-start;">Talk to me about {hat.short}</a>}
+            </div>
+            {(hat.roles.length > 0 || hat.built || hat.tools.length > 0) && (
+              <div class="sp-swap" style="flex: 1 1 16rem; min-width: 0; display: flex; flex-direction: column; gap: 1.5rem; animation-delay: 0.16s;">
+                {hat.roles.length > 0 && (
+                  <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                    <p class="sp-label">Roles</p>
+                    <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column;">
+                      {hat.roles.map((role) => <li data-hat-role={role.id} style="padding: 0.55rem 0; border-top: 1px solid rgba(var(--sp-rgb), 0.12); font-weight: 600; color: var(--sp-ink);">{role.label}</li>)}
+                    </ul>
+                  </div>
+                )}
+                {hat.built && (
+                  <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                    <p class="sp-label">Built</p>
+                    <p style="margin: 0; font-weight: 600; color: var(--sp-ink);">{hat.built}</p>
+                  </div>
+                )}
+                {hat.tools.length > 0 && (
+                  <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                    <p class="sp-label">Tools · tap for proof</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                      {hat.tools.map((tool) => <><a href="#toolbox" class="sp-toolchip" data-pick={`tool:${tool}`}><ToolMark name={tool} size="xs" />{tool}</a>{' '}</>)}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <div class="sp-grab" aria-hidden="true"></div>
+    </div>
+  </section>
+)}
+
+<script>
+  // Listeners on document, bound when this script first runs (KB decision D31).
+  const state = window as Window & { __spHatsWired?: boolean };
+  if (!state.__spHatsWired) {
+    state.__spHatsWired = true;
+
+    // a tab in the strip is brought into view sideways; the page itself does not scroll
+    const reveal = (tab: HTMLElement, centre: boolean): void => {
+      const strip = tab.parentElement;
+      if (!strip) return;
+      const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      const left = tab.offsetLeft, right = left + tab.offsetWidth;
+      if (centre) strip.scrollTo({ left: left - (strip.clientWidth - tab.offsetWidth) / 2, behavior });
+      else if (left < strip.scrollLeft || right > strip.scrollLeft + strip.clientWidth) strip.scrollTo({ left: right > strip.scrollLeft + strip.clientWidth ? right - strip.clientWidth : left, behavior });
+    };
+
+    // A hat's tab shows its window, which plays its entrance again as it is shown (docs/03 §2)
+    document.addEventListener('click', (event) => {
+      const tab = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-seg="hat"] [role="tab"]') : null;
+      if (!tab) return;
+      document.querySelectorAll<HTMLElement>('[data-hat]').forEach((panel) => panel.classList.toggle('on', panel.dataset.hat === tab.dataset.value));
+      reveal(tab, false);
+      // text has moved, so the background field measures its quiet zones again (spec 3.10)
+      document.dispatchEvent(new Event('sp:layout'));
+    });
+
+    // "See this hat" in the toolbox chooses that hat (sp:pick, spec 3.10); the link itself scrolls to #hats
+    document.addEventListener('sp:pick', (event) => {
+      const { component, id } = (event as CustomEvent<{ component: string; id: string }>).detail;
+      if (component !== 'hat') return;
+      const tab = document.querySelector<HTMLElement>(`[data-seg="hat"] [role="tab"][data-value="${CSS.escape(id)}"]`);
+      if (!tab) return;
+      tab.click();
+      reveal(tab, true);
+    });
+
+    // The scenes' SMIL timelines stop while the page is paused or motion is reduced (rule 3.8, docs/11). CSS cannot pause
+    // SMIL, and the project-management scene animates its route line outside .smil, so each inlined scene's own timeline is paused
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const syncScenes = (): void => {
+      const still = document.documentElement.classList.contains('still') || motion.matches;
+      document.querySelectorAll<SVGSVGElement>('[data-hat] svg.il').forEach((svg) => (still ? svg.pauseAnimations() : svg.unpauseAnimations()));
+    };
+    document.addEventListener('sp:pause', syncScenes);
+    motion.addEventListener('change', syncScenes);
+    document.addEventListener('astro:page-load', syncScenes);
+    syncScenes();
+  }
+</script>
