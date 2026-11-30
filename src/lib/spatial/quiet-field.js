@@ -25,6 +25,7 @@ export const FIELD_DEFAULTS = {
   quietSelector: 'p,h1,h2,h3,h4,a,button,label,li,dt,dd,figcaption,blockquote,input',
   glassSelector: '.fx,.fx-legend,.sp-win,.sp-orn,.sp-nav,.sp-status,.fx-glass',
   zoneSelector: '.fx-zone',          // whole boxes the signals stay out of (the post article)
+  coverSelector: '.sp-win,.sp-orn,.sp-nav,.sp-status,.fx-glass,img', // what hides the field: an egg lands beside it (KB decision D39)
   emptyBlockers: 'a,button,input,textarea,select,label,p,h1,h2,h3,h4,li,dt,dd,blockquote,figure,figcaption,img,svg,nav,[role],[tabindex],.sp-win,.sp-orn,.sp-nav,.sp-status,.fx-glass',
   onLights: null,     // ({ dz, fl, dzT, flT, dzW, flW }) => void, called on start and every 5 minutes
 };
@@ -195,6 +196,15 @@ export class QuietField {
     });
     this.scope.querySelectorAll(this.cfg.zoneSelector).forEach((el) => add(el.getBoundingClientRect()));
     this.quiet = q;
+    // The cells glass and pictures cover, and those at their edge: an egg drawn there would not be seen (D39)
+    const hid = new Set();
+    this.scope.querySelectorAll(this.cfg.coverSelector).forEach((el) => {
+      const b = el.getBoundingClientRect();
+      if (!b.width || !b.height) return;
+      for (let i = Math.floor((b.left - rr.left - 16) / P); i <= Math.ceil((b.right - rr.left - 16) / P); i++)
+        for (let j = Math.floor((b.top - rr.top - 16) / P); j <= Math.ceil((b.bottom - rr.top - 16) / P); j++) hid.add(i + ',' + j);
+    });
+    this.covered = hid;
   }
 
   region() {
@@ -454,23 +464,26 @@ export class QuietField {
     } catch (e) { return null; }
   }
 
-  center() {
+  // Where an egg goes (KB decision D39): of every spot in the region where its w × h cells fit, the one
+  // holding the fewest cells of text on the page and of glass or pictures, which hide the field; of equals,
+  // the one nearest the region's middle. An egg larger than the region takes the region's size.
+  center(w = 5, h = 5) {
+    this.computeQuiet();
     const P = this.P, R = this.region(), B = this.bounds(R);
     const ci = Math.round((R.cx - 16) / P), cj = Math.round((R.cy - 16) / P);
-    const roomy = (i, j) => {
-      for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (this.quiet.has((i + a) + ',' + (j + b))) return false;
-      return true;
-    };
-    for (let r = 0; r < 9; r++) {
-      for (let a = -r; a <= r; a++) {
-        for (let b = -r; b <= r; b++) {
-          if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue;
-          const i = ci + a, j = cj + b;
-          if (i >= B.c0 + 2 && i <= B.c1 - 2 && j >= B.r0 + 2 && j <= B.r1 - 2 && roomy(i, j)) return [i * P + 16, j * P + 16];
-        }
+    const hw = Math.max(0, Math.min(w >> 1, (B.c1 - B.c0) >> 1)), hh = Math.max(0, Math.min(h >> 1, (B.r1 - B.r0) >> 1));
+    const cols = B.c1 - B.c0 + 1, covered = this.covered || new Set(), blocked = [];
+    for (let j = B.r0; j <= B.r1; j++) for (let i = B.c0; i <= B.c1; i++) blocked.push(this.quiet.has(i + ',' + j) || covered.has(i + ',' + j) ? 1 : 0);
+    let best = [ci, cj], least = Infinity, near = Infinity;
+    for (let j = B.r0 + hh; j <= B.r1 - hh; j++) {
+      for (let i = B.c0 + hw; i <= B.c1 - hw; i++) {
+        let n = 0;
+        for (let b = -hh; b <= hh; b++) for (let a = -hw; a <= hw; a++) n += blocked[(j + b - B.r0) * cols + (i + a - B.c0)];
+        const d = (i - ci) * (i - ci) + (j - cj) * (j - cj);
+        if (n < least || (n === least && d < near)) { best = [i, j]; least = n; near = d; }
       }
     }
-    return [ci * P + 16, cj * P + 16];
+    return [best[0] * P + 16, best[1] * P + 16];
   }
 
   // ---------------------------------------------------------------- habits
@@ -528,7 +541,7 @@ export class QuietField {
     const tr = (p) => 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)';
     if (on) {
       if (this.stand || this.reduce || this.mode === 'off') return;
-      const c = this.center();
+      const c = this.center(15, 15); // its ring, and the circle 220px out its six walkers start from (D42)
       const team = this.sigs.slice(0, 6), R = 58;
       this.stand = { c, team, mid: this.ringAt(c, 'crit', { loop: true }) };
       team.forEach((s, k) => {
@@ -696,7 +709,7 @@ export class QuietField {
 
   // ↑ ↑ ↓ ↓ ← → ← → B A: the dots light up into the Joe Inz DS bubble and say Hi!
   hello() {
-    const P = this.P, c = this.center();
+    const P = this.P, c = this.center(15, 11); // the bubble is 15 dots wide and 11 high
     const i0 = Math.round((c[0] - 16) / P) - 7, j0 = Math.round((c[1] - 16) / P) - 5;
     this.hush = Date.now() + 4800;
     const pts = [];
