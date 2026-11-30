@@ -14,8 +14,9 @@
 import { render, type CollectionEntry } from 'astro:content';
 import { formatExperienceDate, isCurrentRole } from '../../utils/experiences';
 import { linkAttrs } from '../../utils/links';
+import ToolMark from './ToolMark.astro';
 
-interface Chip { label: string; logo: string }
+interface Chip { label: string; tool: string }
 interface Props {
   entry: CollectionEntry<'experiences'>;
   /** Its place in the timeline, latest first: the page's script orders by it, and rows enter 40ms apart. */
@@ -49,7 +50,7 @@ const key = entry.id;
   <div class="ab-foot">
     <div class="ab-tags">
       {[...chips.shown, ...chips.extra].map((chip, i) => (
-        <><span class:list={['sp-toolchip', 'st-tool', { 'ab-extra': i >= chips.shown.length }]}><span class="sp-tile xs" aria-hidden="true"><img src={chip.logo} alt="" width="13" height="13" loading="lazy" decoding="async" /></span>{chip.label}</span>{' '}</>
+        <><span class:list={['sp-toolchip', 'st-tool', { 'ab-extra': i >= chips.shown.length }]}><ToolMark name={chip.tool} size="xs" />{chip.label}</span>{' '}</>
       ))}
       {chips.skills.map((skill) => <><span class="sp-kit st-skill ab-extra">{skill}</span>{' '}</>)}
       {chips.more > 0 && <span class="sp-kit st-skill ab-plus">+{chips.more} more</span>}

@@ -44,20 +44,6 @@ const { row, pinned } = pins(
 const education = (await getCollection('education')).sort((a, b) => b.data.startDate.localeCompare(a.data.startDate));
 const g = glance(roles, places, (await getCollection('majorSkills')).length, education.map((degree) => degree.data.endDate));
 
-// A tool chip's mark is the tool's logo file, src/assets/logos/<logo>-logo.svg (spec 1, D4). A tool with
-// no file stops the build rather than draw an empty tile.
-const logoFiles = import.meta.glob<string>('/src/assets/logos/*.svg', { eager: true, query: '?url', import: 'default' });
-const logoOf = (tool: string): string => {
-  const file = tools.tools.find((known) => known.name === tool)?.logo;
-  const url = file ? logoFiles[`/src/assets/logos/${file}-logo.svg`] : undefined;
-  if (!url) throw new Error(`[about] the tool "${tool}" has no logo file: see src/data/spatial/tools.json and src/assets/logos/`);
-  return url;
-};
-const chipsFor = (tags: string[]) => {
-  const { shown, extra, skills, more } = chipsOf(tags, tools.aliases);
-  const marked = (chip: { label: string; tool: string }) => ({ label: chip.label, logo: logoOf(chip.tool) });
-  return { shown: shown.map(marked), extra: extra.map(marked), skills, more };
-};
 ---
 <SpatialLayout title="About Abdellah Addoun"
                description="Read and discover more about the next senior software engineer in your team, or the next team-player in your company."
@@ -102,7 +88,7 @@ const chipsFor = (tags: string[]) => {
     </div>
     <ol class="ab-tl sw-a" data-place-list data-stagger="40">
       {items.map((item, index) => item.kind === 'role'
-        ? <RoleCard entry={item.role.entry} index={index} where={whereLine(item.role.workType, places[item.role.place].name)} chips={chipsFor(item.role.entry.data.tags)} quote={pinned.get(item.role.id)?.rec} />
+        ? <RoleCard entry={item.role.entry} index={index} where={whereLine(item.role.workType, places[item.role.place].name)} chips={chipsOf(item.role.entry.data.tags, tools.aliases)} quote={pinned.get(item.role.id)?.rec} />
         : <li class="ab-gap sp-li" data-i={index} style={`animation-delay: ${index * 40}ms;`}><p class="ab-when"><span><time datetime={item.from}>{formatExperienceDate(item.from)}</time> → <time datetime={item.to}>{formatExperienceDate(item.to)}</time></span></p><p class="ab-gap-t">{career.gap.title}</p><p class="ab-gap-n">{career.gap.note}</p></li>)}
     </ol>
   </section>
