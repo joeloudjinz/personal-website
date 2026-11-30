@@ -194,8 +194,9 @@ const interests = (await getCollection('interests')).sort((a, b) => a.id.localeC
     // toolbox's "Open the project" and "See this hat". data-pick is "<component>:<id>", the component tool, ring
     // or hat. The link's href still scrolls to the section, with or without scripts; focus goes to the control the link
     // picked, once the jump has brought it into view (Chrome otherwise leaves it on <body>), nudged down if it is still below
-    // the screen, and to the link if none is found.
+    // the screen, and to the link if none is found. A modified click opens the link as the browser would and picks nothing.
     document.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // a new tab or window: the browser's alone, nothing is picked here
       const link = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-pick]') : null;
       const pick = link?.dataset.pick;
       if (!link || !pick) return;
