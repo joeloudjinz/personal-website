@@ -1,5 +1,5 @@
 {
-  "_note": "The toolbox's 19 tools in their order (design package, data/tools.json), each with its logo file in src/assets/logos/ (<logo>-logo.svg), and the alias map that turns a tag into a tool: tag -> [the chip's label, the tool]. About's role cards read it now; home's toolbox reads it in step 6, which adds the aliases its project tags need (KB decisions D4, D24).",
+  "_note": "The toolbox's 19 tools in their order (design package, data/tools.json), each with its logo file in src/assets/logos/ (<logo>-logo.svg), and the alias map that turns a tag into a tool: tag -> [the chip's label, the tool]. About's role cards and home's toolbox read it. The project tags' aliases take their labels from the design package's data/projects.json, and every tool's own name is an alias for itself (KB decisions D4, D24).",
   "tools": [
     { "name": ".NET", "logo": "DotNet" },
     { "name": "C#", "logo": "CSharp" },
@@ -39,6 +39,15 @@
     "DataDog": ["DataDog", "DataDog"],
     "Firebase Auth": ["Firebase", "Firebase"],
     "Firebase FCM": ["Firebase", "Firebase"],
-    "Claude": ["Claude", "Claude"]
+    "Claude": ["Claude", "Claude"],
+    ".NET 9": [".NET 9", ".NET"],
+    "Node": ["Node", "NodeJS"],
+    "Firebase": ["Firebase", "Firebase"],
+    "TypeScript": ["TypeScript", "TypeScript"],
+    "Postgres": ["Postgres", "Postgres"],
+    "Redis": ["Redis", "Redis"],
+    "Docker": ["Docker", "Docker"],
+    "Kafka": ["Kafka", "Kafka"],
+    "Gemini": ["Gemini", "Gemini"]
   }
 }
