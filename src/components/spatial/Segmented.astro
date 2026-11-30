@@ -1,14 +1,18 @@
 ---
-// Segmented.astro — the segmented control in its filter role (docs/02, "Ornament: segmented control"):
-// a group of toggle buttons in a clear-glass capsule, with a pill that slides to the pressed one.
-// The tabs role, for the four hats, is added by the step that builds the hats.
+// Segmented.astro — the segmented control (docs/02, "Ornament: segmented control"): options in a clear-glass
+// capsule, with a pill that slides to the chosen one. Two roles:
+// - filter (the default): a group of toggle buttons with aria-pressed, for the topics, the places and the
+//   order switch. The page's own script hears the same click and reads the option's data-value and
+//   data-summary, so no extra event is needed.
+// - tabs (the hats on home): a tab list with aria-selected and a roving tabindex. The tab for option x is
+//   `${name}-tab-x` and controls the panel `${name}-panel-x`, which the page draws. The arrow keys, Home and
+//   End move to a tab and choose it; Tab leaves the list (docs/11).
 //
-//   <Segmented name="topic" label="Filter posts by topic" step={11.75} class="wr-filter"
+//   <Segmented name="topic" label="Filter posts by topic" class="wr-filter"
 //              options={[{ id: 'all', label: 'All · 7', summary: 'Newest first' }, …]} />
 //
-// The control looks after itself: a click presses the option and moves the pill. What the choice
-// does to the page is the page's business. The page's own script hears the same click and reads
-// the option's data-value and data-summary, so no extra event is needed.
+// The first option starts chosen. An option's width is set in the stylesheet only: the pill moves to where
+// the chosen option sits, so nothing here repeats the width (step 3 review leftovers).
 interface Option {
   id: string;
   /** The text on the button. A count is part of it: "All · 7". */
@@ -17,50 +21,61 @@ interface Option {
   summary?: string;
 }
 interface Props {
-  /** Names the control for the page's script. It becomes data-seg. */
+  /** Names the control for the page's script. It becomes data-seg, and starts the tabs' ids. */
   name: string;
-  /** The group's accessible name. */
+  /** The group's or the tab list's accessible name. */
   label: string;
   options: Option[];
-  /** The id of the option that starts pressed. The first one, when left out. */
-  selected?: string;
-  /** How far the pill moves per option, in rem: the option's width plus the .25rem gap. */
-  step: number;
+  role?: 'filter' | 'tabs';
   class?: string;
 }
-const { name, label, options, step, class: className } = Astro.props;
-const selected = Astro.props.selected ?? options[0]?.id;
-const index = Math.max(0, options.findIndex((option) => option.id === selected));
+const { name, label, options, role = 'filter', class: className } = Astro.props;
 ---
 <div class:list={['sp-orn', 'sp-seg', className]} data-seg={name}>
-  <div role="group" aria-label={label} class="sp-segs" data-step={step}>
-    <span aria-hidden="true" class="sp-pill" style={`transform:translateX(${index * step}rem)`}></span>
-    {options.map((option) => (
-      <button type="button" aria-pressed={option.id === selected ? 'true' : 'false'}
-              class:list={['sp-tab', { on: option.id === selected }]}
-              data-value={option.id} data-summary={option.summary}>{option.label}</button>
-    ))}
+  <div role={role === 'tabs' ? 'tablist' : 'group'} aria-label={label} class="sp-segs">
+    <span aria-hidden="true" class="sp-pill"></span>
+    {options.map((option, i) => role === 'tabs'
+      ? <button type="button" role="tab" id={`${name}-tab-${option.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`${name}-panel-${option.id}`} tabindex={i === 0 ? 0 : -1}
+                class:list={['sp-tab', { on: i === 0 }]} data-value={option.id}>{option.label}</button>
+      : <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}
+                class:list={['sp-tab', { on: i === 0 }]}
+                data-value={option.id} data-summary={option.summary}>{option.label}</button>)}
   </div>
 </div>
 
 <script>
-  // One listener on document, bound when this script first runs (D31): the control answers before
-  // the page has finished loading, and on every page reached by navigation, from either layout.
+  // Listeners on document, bound when this script first runs (D31): the control answers before the page has
+  // finished loading, and on every page reached by navigation, from either layout.
   const state = window as Window & { __spSegWired?: boolean };
   if (!state.__spSegWired) {
     state.__spSegWired = true;
 
+    // An option is chosen: a filter's aria-pressed, or a tab's aria-selected and its place in the tab order;
+    // the pill moves to where the option sits
     document.addEventListener('click', (event) => {
       const option = event.target instanceof Element ? event.target.closest<HTMLElement>('.sp-seg[data-seg] .sp-tab') : null;
       const group = option?.parentElement;
       if (!option || !group) return;
-      const options = Array.from(group.querySelectorAll('.sp-tab'));
-      options.forEach((other) => {
+      const tabs = group.getAttribute('role') === 'tablist';
+      group.querySelectorAll<HTMLElement>('.sp-tab').forEach((other) => {
         other.classList.toggle('on', other === option);
-        other.setAttribute('aria-pressed', String(other === option));
+        other.setAttribute(tabs ? 'aria-selected' : 'aria-pressed', String(other === option));
+        if (tabs) other.tabIndex = other === option ? 0 : -1;
       });
       const pill = group.querySelector<HTMLElement>('.sp-pill');
-      if (pill) pill.style.transform = `translateX(${options.indexOf(option) * Number(group.dataset.step)}rem)`;
+      if (pill) pill.style.transform = `translateX(${option.offsetLeft}px)`;
+    });
+
+    // In a tab list the arrow keys, Home and End move to a tab and choose it; the arrows wrap (docs/11)
+    document.addEventListener('keydown', (event) => {
+      const tab = event.target instanceof Element ? event.target.closest<HTMLElement>('.sp-seg [role="tab"]') : null;
+      if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      const all = Array.from(tab.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]') ?? []);
+      const at = all.indexOf(tab);
+      const to = event.key === 'Home' ? 0 : event.key === 'End' ? all.length - 1 : (at + (event.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length;
+      event.preventDefault();
+      all[to].focus();
+      all[to].click();
     });
   }
 </script>

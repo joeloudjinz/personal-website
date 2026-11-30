@@ -98,7 +98,7 @@ const chipsFor = (tags: string[]) => {
     <div class="ab-bar">
       <p class="sp-label" aria-live="polite" data-ab-summary>{careerSummary(roles)}</p>
       <button type="button" class="sp-replay" data-ab-all hidden>Show all places</button>
-      <Segmented name="order" label="Order of the timeline" options={[{ id: 'latest', label: 'Latest first' }, { id: 'story', label: 'Story order' }]} step={9.25} class="ab-order" />
+      <Segmented name="order" label="Order of the timeline" options={[{ id: 'latest', label: 'Latest first' }, { id: 'story', label: 'Story order' }]} class="ab-order" />
     </div>
     <ol class="ab-tl sw-a" data-ab-timeline>
       {items.map((item, index) => item.kind === 'role'
