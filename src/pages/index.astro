@@ -192,15 +192,27 @@ const interests = (await getCollection('interests')).sort((a, b) => a.id.localeC
 
     // A link that selects something in another section says so (spec 3.10): a hat's tool chip, and the
     // toolbox's "Open the project" and "See this hat". data-pick is "<component>:<id>", the component tool, ring
-    // or hat. The link's href still scrolls to the section, with or without scripts; focus goes back to the link
-    // after that jump, which Chrome otherwise leaves on <body> when the target cannot take focus.
+    // or hat. The link's href still scrolls to the section, with or without scripts; focus goes to the control the link
+    // picked, once the jump has brought it into view (Chrome otherwise leaves it on <body>), nudged down if it is still below
+    // the screen, and to the link if none is found.
     document.addEventListener('click', (event) => {
       const link = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-pick]') : null;
       const pick = link?.dataset.pick;
       if (!link || !pick) return;
       const at = pick.indexOf(':');
-      document.dispatchEvent(new CustomEvent('sp:pick', { detail: { component: pick.slice(0, at), id: pick.slice(at + 1) } }));
-      requestAnimationFrame(() => link.focus({ preventScroll: true }));
+      const component = pick.slice(0, at), id = CSS.escape(pick.slice(at + 1));
+      document.dispatchEvent(new CustomEvent('sp:pick', { detail: { component, id: pick.slice(at + 1) } }));
+      requestAnimationFrame(() => {
+        const card = component === 'ring' ? document.querySelector(`[data-ring] [data-project="${id}"]`) : null;
+        const picked = component === 'tool' ? document.querySelector<HTMLElement>(`[data-toolbox] [data-tool="${id}"]`)
+          : component === 'hat' ? document.querySelector<HTMLElement>(`[data-seg="hat"] [role="tab"][data-value="${id}"]`)
+          // the front card's own control: its button where the ring turns, its link where the cards stack (phones)
+          : [card?.querySelector<HTMLElement>('.sp-cardbtn'), card?.querySelector<HTMLElement>('.sp-cardopen')].find((el) => el?.getClientRects().length);
+        (picked ?? link).focus({ preventScroll: true });
+        // a control low in its section (a tool in a lower row on a phone) is brought just into view, above the bottom bar (a chosen tool is about to grow by a tenth)
+        const below = picked ? picked.getBoundingClientRect().bottom + picked.offsetHeight / 20 - (innerHeight - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0)) : 0;
+        if (below > 0) scrollBy(0, below);
+      });
     });
 
     // Replay intro: the two classes run the same keyframes, so the hero's entrance plays again (docs/03 §1)
