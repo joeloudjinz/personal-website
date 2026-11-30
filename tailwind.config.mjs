@@ -96,6 +96,7 @@ export default {
         '!./src/components/spatial/**',
         '!./src/layouts/SpatialLayout.astro',
         '!./src/pages/404.astro',
+        '!./src/pages/about.astro',
         '!./src/pages/posts/index.astro',
         // Both tag pages. A folder named [tag] reads as a character class in a glob,
         // so the folder is excluded whole.

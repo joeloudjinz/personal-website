@@ -1,0 +1,14 @@
+{
+  "_note": "The career map's places and the timeline's gap (About; home's career section in step 6). Names, coordinates and home from the design package's data/places.json; short names from docs/03; label is where the map writes a place's name, and trip the seconds a packet takes along its arc and back (the board's values). country is written as running text writes it, for At a glance. The map's year lines and every count are worked out from the roles (spec 3.2). The gap follows the role whose id field is after; its months come from that role's end and the next role's start.",
+  "places": {
+    "florida": { "name": "Florida, USA", "short": "Florida", "country": "USA", "lat": 28, "lon": -82, "label": "below", "trip": 3.6 },
+    "sweden": { "name": "Sweden", "short": "Sweden", "country": "Sweden", "lat": 59.3, "lon": 18.1, "label": "right", "trip": 2.6 },
+    "dubai": { "name": "Dubai, UAE", "short": "Dubai", "country": "the UAE", "lat": 25.2, "lon": 55.3, "label": "below", "trip": 3 },
+    "ainsalah": { "name": "Ain Salah, Algeria", "short": "Ain Salah", "country": "Algeria", "lat": 27.2, "lon": 2.5, "label": "below", "home": true }
+  },
+  "gap": {
+    "after": "01-dubai-backend",
+    "title": "Mandatory military service",
+    "note": "Between Sweedy Portal and Assistt. Back to remote work in April 2021."
+  }
+}

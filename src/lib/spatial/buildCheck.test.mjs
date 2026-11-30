@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { countProblems, distPath, isSpatialPage, missingRoutes, pageProblems, postProblems, REQUIRED_ROUTES } from './buildCheck.ts';
+import { aboutProblems, countProblems, distPath, isSpatialPage, missingRoutes, pageProblems, postProblems, REQUIRED_ROUTES } from './buildCheck.ts';
 
 const spatial = (body) => `<!doctype html><html lang="en" data-sp-root class="sp-day"><body>${body}</body></html>`;
 const plain = (body) => `<!doctype html><html lang="en"><body>${body}</body></html>`;
@@ -123,4 +123,63 @@ test('the contents panel links to the body\'s h2s, in order, and is drawn only f
   assert.equal(check(postPage().replace('class="sp-win sp-tint ps-article fx-zone"', 'class="sp-win sp-tint"')).length, 1);
   assert.equal(check(postPage().replace('class="sp-orn ps-toc"', 'class="sp-orn"')).length, 1);
   assert.deepEqual(check(postPage().replace('class="sp-orn ps-toc"', 'class="ps-toc sp-orn"')), []);
+});
+
+// The About page cut down to what aboutProblems reads, and the content it is checked against.
+const ABOUT = {
+  roles: [{ id: 'r3', place: 'se' }, { id: 'r2', place: 'fl' }, { id: 'r1', place: 'fl' }],
+  recommendations: [{ slug: 'a' }, { slug: 'b', pinToRole: 'r2' }],
+  hats: 4,
+  degreeYear: 2019,
+  places: { fl: { country: 'USA' }, se: { country: 'Sweden' }, home: { country: 'Algeria', home: true } }
+};
+const stat = (name, num, detail) => `<div class="ab-stat" data-stat="${name}"><p class="ab-num">${num}</p><p class="ab-what">w</p><p class="ab-detail">${detail}</p></div>`;
+const roleCard = (id, place, start, inside = '') => `<li class="sp-win sp-tint ab-role sp-li" data-role="${id}" data-place="${place}"><p class="ab-when"><span><time datetime="${start}">s</time> → e</span></p>${inside}</li>`;
+const mapPin = (place, line) => `<g class="cm-pin" data-place="${place}"><text class="cm-lg cm-n">n</text><text class="cm-lg cm-sub">${line}</text></g>`;
+const placeOption = (value, summary) => `<button type="button" class="sp-tab" data-value="${value}" data-summary="${summary}">l</button>`;
+const SWEDEN = placeOption('se', 'Sweden · 1 role');
+const aboutPage = spatial('<h1>t</h1>' +
+  stat('roles', 3, 'since 2019') + stat('countries', 2, 'USA and Sweden') + stat('hats', 4, 'four') + stat('degree', 'MSc', '2019') +
+  '<figure class="sp-win sp-tint" data-rec="a"><blockquote>q</blockquote></figure>' +
+  '<p class="sp-kick">Career · since 2019</p>' +
+  '<svg class="cmap">' + mapPin('fl', '2019 → 2021 · 2 roles') + mapPin('se', '2026 → today') +
+  '<g class="cm-pin" data-place="home" data-home=""><text class="cm-lg cm-sub">Home base</text></g></svg>' +
+  '<div class="sp-orn sp-seg places" data-seg="place"><div role="group" class="sp-segs">' +
+  placeOption('all', '3 roles · 2 places · since 2019') + placeOption('fl', 'Florida · 2 roles') + SWEDEN + '</div></div>' +
+  '<ol class="ab-tl">' + roleCard('r3', 'se', '2026-04') +
+  roleCard('r2', 'fl', '2020-01', '<figure class="ab-quote" data-rec="b"><blockquote>q</blockquote></figure>') +
+  roleCard('r1', 'fl', '2019-08') + '</ol>');
+const about = (html, content = ABOUT) => aboutProblems(new Map([['/about', html]]), content);
+
+test('About holds every role and recommendation once, where they belong, and At a glance matches the content', () => {
+  assert.deepEqual(about(aboutPage), []);
+  assert.equal(about(aboutPage, { ...ABOUT, hats: 5 }).length, 1);
+  assert.equal(about(aboutPage, { ...ABOUT, degreeYear: 2021 }).length, 1);
+  assert.equal(about(aboutPage, { ...ABOUT, roles: [...ABOUT.roles, { id: 'r0', place: 'fl' }] }).length, 2);
+  assert.equal(about(aboutPage, { ...ABOUT, places: { ...ABOUT.places, se: { country: 'USA' } } }).length, 1);
+  assert.equal(about(aboutPage, { ...ABOUT, recommendations: [{ slug: 'a' }, { slug: 'b' }] }).length, 1);
+  assert.equal(about(aboutPage, { ...ABOUT, recommendations: [{ slug: 'a', pinToRole: 'r3' }, { slug: 'b', pinToRole: 'r2' }] }).length, 1);
+  assert.equal(about(aboutPage, { ...ABOUT, recommendations: [...ABOUT.recommendations, { slug: 'c' }] }).length, 1);
+  assert.equal(about(aboutPage.replace('data-role="r3"', 'data-role="rx"')).length, 2);
+  assert.equal(about(aboutPage.replace('</ol>', '<li><figure data-rec="a"></figure></li></ol>')).length, 1);
+  // markup drift: a tile or a page the check cannot read is a problem; a card is found by its class token
+  assert.equal(about(aboutPage.replace(' data-stat="hats"', ' data-stat="hat"')).length, 1);
+  assert.deepEqual(about(aboutPage.replaceAll('class="sp-win sp-tint ab-role sp-li"', 'class="ab-role sp-win"')), []);
+  assert.deepEqual(about(spatial('<h1>t</h1>')), ['/about: the check finds no role card']);
+  assert.deepEqual(about(plain('<h1>t</h1>')), ['/about: not built on SpatialLayout, so its invariants cannot be checked']);
+  assert.deepEqual(aboutProblems(new Map([['/posts', aboutPage]]), ABOUT), []);
+});
+
+test('About\'s place control and map count the roles in each place, and the kicker gives the first year', () => {
+  assert.equal(about(aboutPage.replace('Sweden · 1 role', 'Sweden · 2 roles')).length, 1);
+  assert.equal(about(aboutPage.replace('3 roles · 2 places', '3 roles · 3 places')).length, 1);
+  assert.equal(about(aboutPage.replace(SWEDEN, '')).length, 1);
+  assert.equal(about(aboutPage.replace('2019 → 2021 · 2 roles', '2019 → 2021 · 3 roles')).length, 1);
+  assert.equal(about(aboutPage.replace('2026 → today', '2026 → today · 1 roles')).length, 1);
+  assert.equal(about(aboutPage.replace(mapPin('se', '2026 → today'), '')).length, 1);
+  assert.equal(about(aboutPage.replace('Career · since 2019', 'Career · since 2018')).length, 1);
+  // markup drift: a control, an option or a map line the check cannot read is a problem
+  assert.equal(about(aboutPage.replace('data-seg="place"', 'data-seg="x"')).length, 1);
+  assert.equal(about(aboutPage.replace(' data-summary="Florida · 2 roles"', '')).length, 1);
+  assert.equal(about(aboutPage.replace('<text class="cm-lg cm-sub">2026 → today</text>', '')).length, 1);
 });
