@@ -1,39 +1,7 @@
 ---
-import { glyphs, fallbackGlyph } from './glyphs';
-
-interface Props {
-  slug: string;
-}
-
-const { slug } = Astro.props;
-const glyph = glyphs[slug] ?? fallbackGlyph;
+// ToolGlyph.astro — the one drawn glyph the site ships (KB decision D25; docs/02 "Tool mark"): the design
+// package's plain module mark (fallbackGlyph in code/astro/toolbox/glyphs.ts), for a tool whose logo file is
+// missing. Its line takes the text colour and its dot the accent, from .sp-glyph in spatial-base.css. Every
+// toolbox tool has a logo file today, so nothing draws it.
 ---
-
-<svg class="tool-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  {glyph.ink && <path class="tool-glyph__ink" d={glyph.ink} />}
-  {glyph.mark && <path class="tool-glyph__mark" d={glyph.mark} />}
-  {glyph.fill && <path class="tool-glyph__fill" d={glyph.fill} />}
-</svg>
-
-<style>
-  .tool-glyph {
-    display: block;
-    overflow: visible;
-  }
-  .tool-glyph__ink,
-  .tool-glyph__mark {
-    fill: none;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .tool-glyph__ink {
-    stroke: currentColor;
-  }
-  .tool-glyph__mark {
-    stroke: var(--tool-mark, #b07a3c);
-  }
-  .tool-glyph__fill {
-    fill: var(--tool-mark, #b07a3c);
-  }
-</style>
+<svg class="sp-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4v-8a4 4 0 0 1 4 -4z" class="gi"></path><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" class="gf"></path></svg>

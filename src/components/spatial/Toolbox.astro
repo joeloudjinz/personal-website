@@ -1,511 +1,105 @@
 ---
-/**
- * Toolbox section for the Spatial homepage.
- * - Tools with evidence are buttons with a count; picking one shows where it shows up.
- * - Tools without evidence sit in "Also in the kit" as plain labels: nothing opens empty.
- * - If no tool has evidence yet, the proof layer disappears and the heading drops "Pick one…".
- * - Each tool's mark is your logo file (src/assets/tools/<slug>.svg) or the drawn glyph.
- * - Without JavaScript every proof list is shown; with it, one at a time.
- * Theme: follows .theme-dark or [data-theme="dark"] on an ancestor; light otherwise.
- */
+// Toolbox.astro — the home page's toolbox (docs/03 §4, spec 3.3), ported from the design package's
+// code/astro/toolbox/ and fitted to the build (D23): the board's classes from spatial-base.css in place of
+// the component's own styles, and the proof worked out from the content (fix 20, toolbox() in
+// src/lib/spatial/home.ts) in place of tools.ts.
+//
+//   <Toolbox tools={toolbox(…)} />
+//
+// A tool with proof is a button with its count, in the toolbox's order, and the first one starts chosen; its
+// proof shows on tinted glass under the window: the featured projects, then the hats. A tool with none is a
+// plain pill under "Also in the kit". With no proof at all the proof layer is not drawn and the heading drops
+// "Pick one…" (spec 3.3). Without scripts every proof list shows, stacked (spec 3.9, home.css). "Open the
+// project" and "See this hat" keep their hrefs and fire sp:pick (spec 3.10). The listeners are bound once on
+// document (KB decision D31); a new list changes the panel's height, so they fire sp:layout.
 import ToolMark from './ToolMark.astro';
-import { tools as allTools, type EvidenceKind, type Tool } from './tools';
+import type { ToolProof } from '../../lib/spatial/home';
 
 interface Props {
-  tools?: Tool[];
-  id?: string;
+  tools: ToolProof[];
 }
-
-const { tools = allTools, id = 'toolbox' } = Astro.props;
+const { tools } = Astro.props;
 const proven = tools.filter((tool) => tool.evidence.length > 0);
 const kit = tools.filter((tool) => tool.evidence.length === 0);
-const hasProof = proven.length > 0;
-
-const kindLabel: Record<EvidenceKind, string> = { project: 'Project', service: 'Service', role: 'Role', post: 'Post' };
-const kindIcon: Record<EvidenceKind, string> = {
-  project: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5',
-  service: 'M5.5 7.5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM9 7.5V5.5h6v2',
-  role: 'M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5',
-  post: 'M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3',
-};
 const places = (n: number) => `${n} ${n === 1 ? 'place' : 'places'}`;
+// the board's marks for the two kinds of proof: a package for a project, a briefcase for a hat
+const ICONS = {
+  project: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path>',
+  hat: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"></rect><path d="M9 7.5V5.5h6v2"></path>'
+};
 ---
-
-<section id={id} class="toolbox" aria-labelledby={`${id}-title`} data-toolbox>
-  <header class="toolbox__head">
-    <p class="toolbox__kicker">Toolbox</p>
-    <h2 id={`${id}-title`} class="toolbox__title">
-      {hasProof ? 'Tools I reach for. Pick one to see where it shows up.' : 'Tools I reach for.'}
-    </h2>
-  </header>
-
-  <div class="toolbox__stage">
-    <div class="toolbox__window">
-      {
-        hasProof && (
-          <div class="toolbox__proven" role="group" aria-label="Tools with proof">
-            {proven.map((tool, i) => (
-              <button
-                type="button"
-                class="tool"
-                data-tool={tool.slug}
-                aria-pressed={i === 0 ? 'true' : 'false'}
-                aria-controls={`${id}-proof-${tool.slug}`}
-                aria-label={`${tool.name}, shows up in ${places(tool.evidence.length)}`}
-              >
-                <ToolMark slug={tool.slug} />
-                <span class="tool__name">{tool.name}</span>
-                <span class="tool__count" aria-hidden="true">{tool.evidence.length}</span>
-              </button>
-            ))}
-          </div>
-        )
-      }
-      {
-        kit.length > 0 && (
-          <div class="toolbox__kit">
-            {hasProof && <p class="toolbox__divider">Also in the kit</p>}
-            <ul class="toolbox__kit-list" aria-label={hasProof ? 'Also in the kit' : 'Tools'}>
-              {kit.map((tool) => (
-                <li class="kit-item">
-                  <ToolMark slug={tool.slug} size="sm" />
-                  {tool.name}
+<section id="toolbox" aria-labelledby="tools-h" class="sp-reveal" data-toolbox style="display: flex; flex-direction: column; gap: 1.5rem;">
+  <div class="sp-sectitle"><p class="sp-kick">Toolbox</p><h2 id="tools-h" class="sp-h2">{proven.length > 0 ? 'Tools I reach for. Pick one to see where it shows up.' : 'Tools I reach for.'}</h2></div>
+  <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
+    <div class="sp-win" style="width: 100%; padding: 2.2rem 2rem 3.6rem; display: flex; flex-direction: column; align-items: center; gap: 1.8rem;">
+      {proven.length > 0 && (
+        <div role="group" aria-label="Tools with proof" class="tb-proven" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1.1rem 0.9rem; margin: 0 auto;">
+          {proven.map((tool, i) => (
+            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${tool.name}, shows up in ${places(tool.evidence.length)}`} aria-controls={`tb-proof-${i}`} class:list={['sp-ico', { on: i === 0, long: tool.name.length > 8 }]} data-tool={tool.name}><ToolMark name={tool.name} /><span class="sp-ico-name">{tool.name}</span><span class="sp-badge" aria-hidden="true">{tool.evidence.length}</span></button>
+          ))}
+        </div>
+      )}
+      {kit.length > 0 && (
+        <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.8rem;">
+          {proven.length > 0 && <p class="sp-label" style="width: 100%; display: flex; align-items: center; gap: 1rem;"><span aria-hidden="true" style="flex: 1 1 0; height: 1px; background: rgba(var(--sp-rgb), 0.14);"></span>Also in the kit<span aria-hidden="true" style="flex: 1 1 0; height: 1px; background: rgba(var(--sp-rgb), 0.14);"></span></p>}
+          <ul aria-label={proven.length > 0 ? 'Also in the kit' : 'Tools'} style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem;">
+            {kit.map((tool) => <li class="sp-kit" data-kit={tool.name}><ToolMark name={tool.name} size="sm" />{tool.name}</li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+    {proven.length > 0 && (
+      <div class="tb-proofs" aria-live="polite">
+        {proven.map((tool, i) => (
+          <div id={`tb-proof-${i}`} class:list={['sp-orn', 'sp-proof', 'sw-a', { on: i === 0 }]} data-proof={tool.name} style="display: flex; flex-direction: column; align-items: stretch; gap: 0.1rem; box-sizing: border-box; padding: 1.1rem 1.4rem 0.6rem; border-radius: 26px;">
+            <p style="margin: 0 0 0.2rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem;"><span style="display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 1.2rem; font-weight: 600; color: var(--sp-acc);"><ToolMark name={tool.name} size="md" />{tool.name}</span><span class="sp-label">shows up in</span></p>
+            <ul style="margin: 0; padding: 0; list-style: none;">
+              {tool.evidence.map((item, k) => (
+                <li class="sp-ev" data-ev>
+                  <span class="sp-ev-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" style="fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;" set:html={ICONS[item.kind]}></svg></span>
+                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem;"><span style="font-size: var(--fs-caption); color: var(--sp-ink-2);">{item.kind === 'project' ? 'Project' : 'Service'} · {item.meta}</span><span id={`tb-ev-${i}-${k}`} style="font-weight: 600; color: var(--sp-ink);">{item.label}</span></span>
+                  {item.kind === 'project'
+                    ? <a href="#built" class="sp-chiplink" data-pick={`ring:${item.id}`} aria-describedby={`tb-ev-${i}-${k}`}>Open the project<span aria-hidden="true"> ›</span></a>
+                    : <a href="#hats" class="sp-chiplink" data-pick={`hat:${item.id}`} aria-describedby={`tb-ev-${i}-${k}`}>See this hat<span aria-hidden="true"> ›</span></a>}
                 </li>
               ))}
             </ul>
           </div>
-        )
-      }
-    </div>
-
-    {
-      hasProof && (
-        <div class="toolbox__proofs" aria-live="polite">
-          {proven.map((tool) => (
-            <div class="proof" id={`${id}-proof-${tool.slug}`} data-proof={tool.slug}>
-              <p class="proof__title">
-                <ToolMark slug={tool.slug} size="md" />
-                <span class="proof__name">{tool.name}</span>
-                <span class="proof__label">shows up in</span>
-              </p>
-              <ul class="proof__list">
-                {tool.evidence.map((item) => (
-                  <li class="evidence">
-                    <span class="evidence__icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" focusable="false">
-                        <path d={kindIcon[item.kind]} />
-                      </svg>
-                    </span>
-                    <span class="evidence__text">
-                      <span class="evidence__meta">
-                        {kindLabel[item.kind]}
-                        {item.meta ? ` · ${item.meta}` : ''}
-                      </span>
-                      <span class="evidence__label">{item.label}</span>
-                    </span>
-                    <a class="evidence__link" href={item.href}>
-                      {item.cta} <span aria-hidden="true">›</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      )
-    }
+        ))}
+      </div>
+    )}
   </div>
 </section>
 
 <script>
-  function initToolbox(root: HTMLElement) {
-    if (root.dataset.ready !== undefined) return;
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-tool]')];
-    const panels = [...root.querySelectorAll<HTMLElement>('[data-proof]')];
-    if (!buttons.length) return;
-    root.dataset.ready = '';
-    const select = (slug: string) => {
-      for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.tool === slug));
-      for (const panel of panels) panel.hidden = panel.dataset.proof !== slug;
+  // Listeners on document, bound when this script first runs (KB decision D31).
+  const state = window as Window & { __spToolboxWired?: boolean };
+  if (!state.__spToolboxWired) {
+    state.__spToolboxWired = true;
+
+    // A tool is chosen: its button pressed, its proof list shown (docs/03 §4)
+    const choose = (button: HTMLElement): void => {
+      const box = button.closest('[data-toolbox]');
+      if (!box) return;
+      box.querySelectorAll<HTMLElement>('[data-tool]').forEach((other) => {
+        other.classList.toggle('on', other === button);
+        other.setAttribute('aria-pressed', String(other === button));
+      });
+      box.querySelectorAll<HTMLElement>('[data-proof]').forEach((proof) => proof.classList.toggle('on', proof.dataset.proof === button.dataset.tool));
+      // the panel's height changes, and the text under it moves (spec 3.10)
+      document.dispatchEvent(new Event('sp:layout'));
     };
-    for (const button of buttons) button.addEventListener('click', () => select(button.dataset.tool ?? ''));
-    root.classList.add('is-enhanced');
-    const current = buttons.find((button) => button.getAttribute('aria-pressed') === 'true') ?? buttons[0];
-    select(current.dataset.tool ?? '');
-  }
 
-  const run = () => document.querySelectorAll<HTMLElement>('[data-toolbox]').forEach(initToolbox);
-  run();
-  // Runs again after client-side navigation when the site uses <ClientRouter />.
-  document.addEventListener('astro:page-load', run);
+    document.addEventListener('click', (event) => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-toolbox] [data-tool]') : null;
+      if (button) choose(button);
+    });
+
+    // a hat's tool chip chooses that tool (sp:pick, spec 3.10)
+    document.addEventListener('sp:pick', (event) => {
+      const { component, id } = (event as CustomEvent<{ component: string; id: string }>).detail;
+      const button = component === 'tool' ? document.querySelector<HTMLElement>(`[data-toolbox] [data-tool="${CSS.escape(id)}"]`) : null;
+      if (button) choose(button);
+    });
+  }
 </script>
-
-<style>
-  .toolbox {
-    --tb-ink: var(--text-strong, #241b14);
-    --tb-ink-2: #5e4e41;
-    --tb-accent: #6e4718;
-    --tb-mark: var(--caramel-bright, #c68a45);
-    --tb-line: rgb(58 40 30 / 0.12);
-    --tb-window: linear-gradient(180deg, rgb(255 255 255 / 0.72), rgb(255 253 246 / 0.56));
-    --tb-edge: rgb(255 255 255 / 0.85);
-    --tb-shadow: 0 50px 90px -50px rgb(58 40 30 / 0.45), 0 0 0 1px rgb(58 40 30 / 0.06);
-    --tb-ornament: rgb(255 253 246 / 0.7);
-    --tb-proof: rgb(255 253 246 / 0.88);
-    --tb-chip: radial-gradient(circle at 35% 25%, #fff, #f1e6cc 72%);
-    --tb-chip-edge: rgb(58 40 30 / 0.12);
-    --tb-chip-shadow: 6px 6px 14px rgb(58 40 30 / 0.16), -6px -6px 14px rgb(255 255 255 / 0.85);
-    --tb-chip-on: inset 3px 3px 8px rgb(58 40 30 / 0.14), inset -3px -3px 8px rgb(255 255 255 / 0.8),
-      0 0 0 6px rgb(198 138 69 / 0.16);
-    --tb-solid: #fffdf6;
-    --tb-focus: var(--focus-ring, #41507a);
-    --tb-spring: var(--spring-pop, cubic-bezier(0.34, 1.56, 0.64, 1));
-    --tb-dur: var(--dur-pop, 600ms);
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    color: var(--tb-ink);
-  }
-  :global(.theme-dark) .toolbox,
-  :global([data-theme='dark']) .toolbox {
-    --tb-ink: #f3ead2;
-    --tb-ink-2: #c9bfa6;
-    --tb-accent: #c68a45;
-    --tb-line: rgb(243 234 210 / 0.12);
-    --tb-window: linear-gradient(180deg, rgb(243 234 210 / 0.1), rgb(243 234 210 / 0.04)), rgb(24 32 58 / 0.55);
-    --tb-edge: rgb(243 234 210 / 0.16);
-    --tb-shadow: 0 60px 100px -45px rgb(0 0 0 / 0.8);
-    --tb-ornament: rgb(38 46 74 / 0.86);
-    /* tinted glass under the proof panel: caramel text on it measures 4.8:1 over the warm light */
-    --tb-proof: linear-gradient(180deg, rgb(243 234 210 / 0.07), rgb(243 234 210 / 0.03)), rgb(20 26 46 / 0.84);
-    --tb-chip: radial-gradient(circle at 35% 25%, rgb(255 253 246 / 0.2), rgb(243 234 210 / 0.05) 62%);
-    --tb-chip-edge: rgb(243 234 210 / 0.2);
-    --tb-chip-shadow: 0 18px 30px -16px rgb(0 0 0 / 0.75), inset 0 1px 0 rgb(255 253 246 / 0.2);
-    --tb-chip-on: 0 0 34px rgb(198 138 69 / 0.45), 0 18px 30px -16px rgb(0 0 0 / 0.75);
-    --tb-solid: #232a44;
-    --tb-focus: #c68a45;
-  }
-
-  .toolbox__kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin: 0;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--tb-ink-2);
-  }
-  .toolbox__kicker::before {
-    content: '';
-    inline-size: 1.4rem;
-    block-size: 2px;
-    border-radius: 2px;
-    background: var(--tb-mark);
-  }
-  .toolbox__title {
-    margin: 0.5rem 0 0;
-    font-family: var(--font-display, Georgia, serif);
-    font-weight: 600;
-    font-size: clamp(1.8rem, 2.6vw, 2.4rem);
-    line-height: 1.15;
-    text-wrap: balance;
-  }
-
-  .toolbox__stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .toolbox__window {
-    box-sizing: border-box;
-    inline-size: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.8rem;
-    padding: 2.2rem 2rem 3.6rem;
-    border-radius: 34px;
-    background: var(--tb-window);
-    border: 1px solid var(--tb-edge);
-    box-shadow: var(--tb-shadow);
-    -webkit-backdrop-filter: blur(30px) saturate(160%);
-    backdrop-filter: blur(30px) saturate(160%);
-  }
-
-  .toolbox__proven {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1.1rem 0.9rem;
-    /* at most six per row: twelve tools make two even rows */
-    max-inline-size: 42rem;
-    margin-inline: auto;
-  }
-  .tool {
-    position: relative;
-    inline-size: 88px;
-    block-size: 88px;
-    padding: 0;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    border-radius: 50%;
-    border: 1px solid var(--tb-chip-edge);
-    background: var(--tb-chip);
-    box-shadow: var(--tb-chip-shadow);
-    color: var(--tb-ink);
-    font: 500 0.72rem/1.1 var(--font-mono, ui-monospace, monospace);
-    cursor: pointer;
-    transition: transform var(--tb-dur) var(--tb-spring);
-  }
-  .tool:hover {
-    transform: translateY(-3px) scale(1.04);
-  }
-  .tool[aria-pressed='true'] {
-    border: 2px solid var(--tb-mark);
-    box-shadow: var(--tb-chip-on);
-    transform: scale(1.08);
-  }
-  .toolbox:not(.is-enhanced) .tool {
-    cursor: default;
-  }
-  .tool__name {
-    max-inline-size: 76px;
-    overflow-wrap: anywhere;
-  }
-  .tool__count {
-    position: absolute;
-    inset-block-start: 4px;
-    inset-inline-end: 4px;
-    box-sizing: border-box;
-    min-inline-size: 22px;
-    block-size: 22px;
-    padding: 0 6px;
-    display: inline-grid;
-    place-items: center;
-    border-radius: 999px;
-    background: #c68a45;
-    color: #241b14;
-    font: 700 0.75rem/1 var(--font-sans, system-ui, sans-serif);
-    box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.6);
-  }
-
-  .toolbox__kit {
-    inline-size: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.8rem;
-  }
-  .toolbox__divider {
-    inline-size: 100%;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin: 0;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--tb-ink-2);
-  }
-  .toolbox__divider::before,
-  .toolbox__divider::after {
-    content: '';
-    flex: 1 1 0;
-    block-size: 1px;
-    background: var(--tb-line);
-  }
-  .toolbox__kit-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-  }
-  .kit-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-block-size: 36px;
-    padding: 0 0.9rem 0 0.45rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--tb-ink) 5%, transparent);
-    border: 1px solid var(--tb-line);
-    font: 0.8125rem var(--font-mono, ui-monospace, monospace);
-    color: var(--tb-ink-2);
-  }
-
-  .toolbox__proofs {
-    position: relative;
-    z-index: 1;
-    margin-block-start: -2rem;
-    inline-size: min(100%, 42rem);
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  .proof {
-    box-sizing: border-box;
-    padding: 1.1rem 1.4rem 0.6rem;
-    border-radius: 26px;
-    background: var(--tb-proof);
-    border: 1px solid var(--tb-edge);
-    box-shadow: 0 24px 50px -26px rgb(20 14 10 / 0.5);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
-    backdrop-filter: blur(24px) saturate(160%);
-  }
-  .is-enhanced .proof:not([hidden]) {
-    animation: proof-in var(--tb-dur) var(--tb-spring) both;
-  }
-  @keyframes proof-in {
-    from {
-      opacity: 0;
-      transform: translateY(16px) scale(0.94);
-    }
-  }
-  .proof__title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
-    margin: 0 0 0.2rem;
-  }
-  .proof__name {
-    font: 600 1.2rem var(--font-mono, ui-monospace, monospace);
-    color: var(--tb-accent);
-  }
-  .proof__label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--tb-ink-2);
-  }
-  .proof__list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .evidence {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    padding: 0.6rem 0;
-    border-block-start: 1px solid var(--tb-line);
-  }
-  .evidence:first-child {
-    border-block-start: 0;
-  }
-  .evidence__icon {
-    flex: 0 0 36px;
-    block-size: 36px;
-    display: inline-grid;
-    place-items: center;
-    border-radius: 11px;
-    background: rgb(198 138 69 / 0.16);
-    color: var(--tb-accent);
-  }
-  .evidence__icon svg {
-    inline-size: 20px;
-    block-size: 20px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .evidence__text {
-    flex: 1 1 auto;
-    min-inline-size: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-  }
-  .evidence__meta {
-    font-size: 0.8125rem;
-    color: var(--tb-ink-2);
-  }
-  .evidence__label {
-    font-weight: 600;
-  }
-  .evidence__link {
-    min-block-size: 44px;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--tb-accent);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .evidence__link:hover {
-    color: var(--tb-ink);
-  }
-  .tool:focus-visible,
-  .evidence__link:focus-visible {
-    outline: 2px solid var(--tb-focus);
-    outline-offset: 3px;
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .toolbox__window,
-    .proof {
-      background: var(--tb-solid);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .toolbox__window,
-    .proof {
-      background: var(--tb-solid);
-    }
-  }
-  @media (prefers-contrast: more) {
-    .toolbox__window,
-    .proof {
-      border-width: 2px;
-      border-color: color-mix(in srgb, var(--tb-ink) 60%, transparent);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .tool {
-      transition: none;
-    }
-    .is-enhanced .proof:not([hidden]) {
-      animation: none;
-    }
-  }
-  @media (max-width: 720px) {
-    .toolbox__window {
-      padding: 1.6rem 1rem 3.2rem;
-    }
-    .tool {
-      inline-size: 80px;
-      block-size: 80px;
-    }
-  }
-  /* Phones: the link moves under the text, so the meta line keeps the width
-     ("Project · v4.9.0 · in production · Flutter, Firebase" wrapped to four lines beside it). */
-  @media (max-width: 520px) {
-    .evidence {
-      display: grid;
-      grid-template-columns: 36px minmax(0, 1fr);
-      column-gap: 0.85rem;
-      row-gap: 0;
-    }
-    .evidence__link {
-      grid-column: 2;
-      justify-self: start;
-      margin-block-start: -0.35rem;
-    }
-  }
-</style>
