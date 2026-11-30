@@ -6,7 +6,7 @@
  * Self-contained on purpose: it imports nothing but node:fs, so `node --test`
  * can load it without a bundler. See buildCheck.test.mjs.
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 /**
  * Routes the site serves today. Losing one breaks inbound links, so it fails
@@ -237,6 +237,57 @@ const CARD = new RegExp(`<li\\b[^>]*${withClass('ab-role')}[^>]*>`, 'g');
 const SUB = new RegExp(`<text\\b[^>]*${withClass('cm-sub')}[^>]*>([^<]*)</text>`);
 const roleCount = (n: number): string => `${n} ${n === 1 ? 'role' : 'roles'}`;
 
+/** A row of a career list, as careerProblems reads it: a role card on About, a role row on home. */
+interface CareerRow {
+  place?: string;
+  start: number;
+}
+
+/**
+ * The place control, the summary and the map of a career section, against the rows of its list, on About and
+ * on home (spec 3.2, 3.6). The summary and the "All places" option read "N roles · P places · since Y" for
+ * every row; each other option offers a place the rows are in and counts its rows; the map draws exactly those
+ * places away from home, and its line for a place counts its rows when it has more than one. `home` says
+ * whether a place is home. Markup the check cannot read is a problem too.
+ */
+function careerProblems(html: string, rows: readonly CareerRow[], home: (place: string) => boolean, say: (text: string) => void): void {
+  const since = Math.min(...rows.map((row) => row.start || Infinity));
+  const places = [...new Set(rows.map((row) => row.place))];
+  const inPlace = (place?: string): number => rows.filter((row) => row.place === place).length;
+  const all = `${roleCount(rows.length)} · ${places.length} ${places.length === 1 ? 'place' : 'places'} · since ${since}`;
+  const line = /\sdata-place-summary[^>]*>([^<]*)</.exec(html)?.[1];
+  if (line !== all) say(`the career summary reads "${line ?? 'nothing'}", and the rows make it "${all}"`);
+  const control = /\sdata-seg="place"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1];
+  const options = [...(control ?? '').matchAll(/<button\b[^>]*>/g)].map(([tag]) => ({
+    value: /\sdata-value="([^"]*)"/.exec(tag)?.[1],
+    summary: /\sdata-summary="([^"]*)"/.exec(tag)?.[1] ?? ''
+  }));
+  if (options.length === 0 || options.some((option) => !option.value || !option.summary)) {
+    say('a place control the check cannot read');
+  } else {
+    const offered = options.map((option) => option.value).filter((value) => value !== 'all');
+    if ([...offered].sort().join() !== [...places].sort().join()) say(`the place control offers ${offered.join(', ')}, and the rows are in ${places.join(', ')}`);
+    for (const { value, summary } of options) {
+      const wanted = value === 'all' ? all : ` · ${roleCount(inPlace(value))}`;
+      if (value === 'all' ? summary !== wanted : !summary.endsWith(wanted)) say(`the option "${value}" says "${summary}", and the rows make it "${value === 'all' ? '' : '…'}${wanted}"`);
+    }
+  }
+  const markers = [...html.matchAll(/<g\b[^>]*\sdata-place="([^"]*)"[^>]*>([\s\S]*?)<\/g>/g)];
+  if (markers.length === 0) say('the check finds no place on the map');
+  for (const [tag, place, inner] of markers) {
+    if (/\sdata-home[\s>=]/.test(tag)) continue;
+    const sub = SUB.exec(inner)?.[1];
+    const said = sub === undefined ? undefined : /· (\d+) roles$/.exec(sub)?.[1];
+    const n = inPlace(place);
+    if (sub === undefined) say(`the map's line for "${place}" cannot be read`);
+    else if (n > 1 ? Number(said) !== n : said !== undefined) say(`the map says "${sub}" for "${place}", which has ${roleCount(n)}`);
+  }
+  // the map draws exactly the places the rows are in away from home, as the place control offers them
+  const drawn = markers.filter(([tag]) => !/\sdata-home[\s>=]/.test(tag)).map(([, place]) => place);
+  const away = places.filter((place) => !(place && home(place)));
+  if ([...drawn].sort().join() !== [...away].sort().join()) say(`the map draws ${drawn.join(', ') || 'no place'} away from home, and the rows are away from home in ${away.join(', ')}`);
+}
+
 /**
  * The About page, against the content it comes from (spec 2.8, D22).
  * - Each experience has exactly one role card, and each card is an experience.
@@ -245,9 +296,8 @@ const roleCount = (n: number): string => `${n} ${n === 1 ? 'role' : 'roles'}`;
  * - At a glance: the roles, the countries outside home, the hats and the degree
  *   year match the content; "since" on it and on the career kicker is the year
  *   the first role started (spec 3.2).
- * - The place control offers exactly the places the cards are in, and each
- *   option's summary counts that place's cards; the map draws exactly those
- *   places away from home, and its line for each counts them too.
+ * - The place control, the summary and the map count the cards, as
+ *   careerProblems checks them on About and home alike.
  * Markup the check cannot read is a problem too, so a change to it fails the
  * build instead of passing unchecked.
  */
@@ -319,42 +369,35 @@ export function aboutProblems(pages: ReadonlyMap<string, string>, content: About
     if (!text?.endsWith(`since ${since}`)) say(`${label} reads "${text ?? 'nothing'}", and the first role started in ${since}`);
   }
 
-  // the place control and the map count each place's cards
-  const places = [...new Set(cards.map((card) => card.place))];
-  const inPlace = (place?: string): number => cards.filter((card) => card.place === place).length;
-  const control = /\sdata-seg="place"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1];
-  const options = [...(control ?? '').matchAll(/<button\b[^>]*>/g)].map(([tag]) => ({
-    value: /\sdata-value="([^"]*)"/.exec(tag)?.[1],
-    summary: /\sdata-summary="([^"]*)"/.exec(tag)?.[1] ?? ''
-  }));
-  if (options.length === 0 || options.some((option) => !option.value || !option.summary)) {
-    say('a place control the check cannot read');
-  } else {
-    const offered = options.map((option) => option.value).filter((value) => value !== 'all');
-    if ([...offered].sort().join() !== [...places].sort().join()) say(`the place control offers ${offered.join(', ')}, and the cards are in ${places.join(', ')}`);
-    for (const { value, summary } of options) {
-      const wanted = value === 'all'
-        ? `${roleCount(cards.length)} · ${places.length} ${places.length === 1 ? 'place' : 'places'} · since ${since}`
-        : ` · ${roleCount(inPlace(value))}`;
-      if (value === 'all' ? summary !== wanted : !summary.endsWith(wanted)) say(`the option "${value}" says "${summary}", and the cards make it "…${wanted}"`);
-    }
-  }
-  const pins = [...html.matchAll(/<g\b[^>]*\sdata-place="([^"]*)"[^>]*>([\s\S]*?)<\/g>/g)];
-  if (pins.length === 0) say('the check finds no place on the map');
-  for (const [tag, place, inner] of pins) {
-    if (/\sdata-home[\s>=]/.test(tag)) continue;
-    const sub = SUB.exec(inner)?.[1];
-    const said = sub === undefined ? undefined : /· (\d+) roles$/.exec(sub)?.[1];
-    const n = inPlace(place);
-    if (sub === undefined) say(`the map's line for "${place}" cannot be read`);
-    else if (n > 1 ? Number(said) !== n : said !== undefined) say(`the map says "${sub}" for "${place}", which has ${roleCount(n)}`);
-  }
-  // the map draws exactly the places the cards are in away from home, as the place control offers them
-  const drawn = pins.filter(([tag]) => !/\sdata-home[\s>=]/.test(tag)).map(([, place]) => place);
-  const away = places.filter((place) => !(place && content.places[place]?.home));
-  if ([...drawn].sort().join() !== [...away].sort().join()) say(`the map draws ${drawn.join(', ') || 'no place'} away from home, and the cards are away from home in ${away.join(', ')}`);
+  // the place control, the summary and the map count each place's cards, as on home
+  careerProblems(html, cards, (place) => !!content.places[place]?.home, say);
   return problems;
 }
+
+/** The frontmatter of every .md file in src/content/<folder>/ under `root`, with its file name. */
+const entriesOf = (root: URL, folder: string): { slug: string; front: string }[] => readdirSync(new URL(`src/content/${folder}/`, root))
+  .filter((name) => name.endsWith('.md'))
+  .map((name) => ({
+    slug: name.replace(/\.md$/, ''),
+    front: /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(new URL(`src/content/${folder}/${name}`, root), 'utf8'))?.[1] ?? ''
+  }));
+/** A frontmatter field written on one line, its quotes taken off; undefined when there is none. */
+const fieldOf = (front: string, name: string): string | undefined =>
+  new RegExp(`^${name}:[ \\t]*["']?([^"'\\r\\n]*?)["']?[ \\t]*$`, 'm').exec(front)?.[1];
+/**
+ * A frontmatter list written on one line in JSON's form, ["a", "b"]; an empty list when there is none.
+ * A list it cannot read comes back as one entry that matches nothing, and the check reports it.
+ */
+const listOf = (front: string, name: string): string[] => {
+  const text = new RegExp(`^${name}:[ \\t]*(\\[.*\\])[ \\t]*$`, 'm').exec(front)?.[1];
+  if (text === undefined) return new RegExp(`^${name}:`, 'm').test(front) ? [`(unreadable ${name})`] : [];
+  try {
+    const list: unknown = JSON.parse(text);
+    return Array.isArray(list) ? list.map(String) : [`(unreadable ${name})`];
+  } catch {
+    return [`(unreadable ${name})`];
+  }
+};
 
 /**
  * Reads, under `root`, the facts aboutProblems checks the About page against: the
@@ -363,26 +406,206 @@ export function aboutProblems(pages: ReadonlyMap<string, string>, content: About
  * that no card can match it, and the check reports it.
  */
 export function readAboutContent(root: URL): AboutContent {
-  const entries = (folder: string) => readdirSync(new URL(`src/content/${folder}/`, root))
-    .filter((name) => name.endsWith('.md'))
-    .map((name) => ({
-      slug: name.replace(/\.md$/, ''),
-      front: /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(new URL(`src/content/${folder}/${name}`, root), 'utf8'))?.[1] ?? ''
-    }));
-  const field = (front: string, name: string): string | undefined =>
-    new RegExp(`^${name}:[ \\t]*["']?([^"'\\r\\n]*?)["']?[ \\t]*$`, 'm').exec(front)?.[1];
   return {
-    roles: entries('experiences').map(({ slug, front }) => ({ id: field(front, 'id') ?? `(no id in ${slug})`, place: field(front, 'place') ?? '(no place)' })),
-    recommendations: entries('recommendations').map(({ slug, front }) => ({ slug, pinToRole: field(front, 'pinToRole') })),
-    hats: entries('majorskills').length,
-    degreeYear: Math.max(...entries('education').map(({ front }) => Number(field(front, 'endDate')?.slice(0, 4)))),
+    roles: entriesOf(root, 'experiences').map(({ slug, front }) => ({ id: fieldOf(front, 'id') ?? `(no id in ${slug})`, place: fieldOf(front, 'place') ?? '(no place)' })),
+    recommendations: entriesOf(root, 'recommendations').map(({ slug, front }) => ({ slug, pinToRole: fieldOf(front, 'pinToRole') })),
+    hats: entriesOf(root, 'majorskills').length,
+    degreeYear: Math.max(...entriesOf(root, 'education').map(({ front }) => Number(fieldOf(front, 'endDate')?.slice(0, 4)))),
     places: JSON.parse(readFileSync(new URL('src/data/spatial/career.json', root), 'utf8')).places
+  };
+}
+
+/** What the home page is checked against, read from the content by readHomeContent. */
+export interface HomeContent {
+  /** Each experience's id field and place. */
+  roles: { id: string; place: string }[];
+  /** The places of src/data/spatial/career.json. */
+  places: Record<string, { home?: boolean }>;
+  /** Each hat's file name, in their order, with the roles and the tools it names. */
+  hats: { slug: string; roles: string[]; tools: string[] }[];
+  /** Each project's id field, whether it is featured, and its tags. */
+  projects: { id: string; featured: boolean; tags: string[] }[];
+  /** The toolbox's tools in their order, and the alias map from tags to tools (src/data/spatial/tools.json). */
+  tools: string[];
+  aliases: Record<string, string[]>;
+  /** Each recommendation's file name, in id order. */
+  recommendations: string[];
+  /** The number of interests. */
+  interests: number;
+  /** Illustrations missing from src/assets/spatial/illustrations/, as "projects/<id field>" or "hats/<file name>". */
+  missing: string[];
+}
+
+// Counts in words, as the page writes them (spec 3.2). Written again here, apart from home.ts, so the check stays its own.
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const inWords = (n: number): string => WORDS[n] ?? String(n);
+const literal = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const CARD3D = new RegExp(`<div\\b[^>]*${withClass('sp-card3d')}[^>]*>`, 'g');
+const CARDBTN = new RegExp(`<button\\b[^>]*${withClass('sp-cardbtn')}[^>]*>`);
+
+/**
+ * The home page, against the content it comes from (spec 2.8, D22).
+ * - The career list holds each experience once; its place control, summary and map count the rows as on
+ *   About (careerProblems); the heading's year is the first role's.
+ * - One tab and one window per hat, in their order, each naming the roles and tools its file names, under a
+ *   heading that counts the hats in words.
+ * - The toolbox (spec 3.3): a tool shows up in the featured projects whose tags map to it, and in the hats
+ *   that list it. Those with proof are buttons, in the toolbox's order, whose badge, name and proof list agree
+ *   with that count; the rest are kit pills, in order; "Pick one…" only when a tool has proof; a hat's item
+ *   counts the hats in words.
+ * - The featured row holds each featured project once, the first card in front and only it, named "… 1 of n",
+ *   with a dot per card.
+ * - Kind words show every recommendation once, in id order; Field notes link to the four newest posts as the
+ *   Writing page lists them; "When I'm not shipping" names every interest.
+ * - Every project and every hat has its illustration file (spec 2.4).
+ * Markup the check cannot read is a problem too, so a change to it fails the build instead of passing unchecked.
+ */
+export function homeProblems(pages: ReadonlyMap<string, string>, content: HomeContent): string[] {
+  const html = pages.get('/');
+  if (html === undefined) return [];
+  if (!isSpatialPage(html)) return ['/: not built on SpatialLayout, so its invariants cannot be checked'];
+  const problems: string[] = [];
+  const say = (text: string): void => {
+    problems.push(`/: ${text}`);
+  };
+  const same = (a: readonly string[], b: readonly string[]): boolean => a.join('\n') === b.join('\n');
+  const list = (items: readonly string[]): string => items.join(', ') || 'none';
+
+  // the career list: each experience once, counted as on About (spec 3.2, 3.6)
+  const rows = [...html.matchAll(/<li\b[^>]*\sdata-role="([^"]*)"[^>]*\sdata-place="([^"]*)"[^>]*>([\s\S]*?)<\/li>/g)]
+    .map(([, id, place, inner]) => ({ id, place, start: Number(/<time datetime="(\d{4})-\d{2}"/.exec(inner)?.[1]) }));
+  if (rows.length === 0) say('the check finds no row in the career list');
+  else if (rows.some((row) => !row.start)) say('a career row the check cannot read');
+  for (const role of content.roles) {
+    const n = rows.filter((row) => row.id === role.id).length;
+    if (n !== 1) say(`the role "${role.id}" has ${n} row(s) in the career list, and needs exactly one`);
+  }
+  for (const id of new Set(rows.map((row) => row.id))) {
+    if (!content.roles.some((role) => role.id === id)) say(`a career row for "${id}", which no experience has`);
+  }
+  careerProblems(html, rows, (place) => !!content.places[place]?.home, say);
+  const since = Math.min(...rows.map((row) => row.start || Infinity));
+  if (!html.includes(`have been since ${since}.`)) say(`the career heading does not give ${since}, the year the first role started`);
+
+  // the hats (D13): one tab and one window per hat, in order, each naming what its file names
+  const slugs = content.hats.map((hat) => hat.slug);
+  const heading = /\sid="hats-h"[^>]*>([^<]*)</.exec(html)?.[1] ?? '';
+  if (!heading.toLowerCase().startsWith(`${inWords(slugs.length)} hats`)) say(`the hats' heading reads "${heading}", and the content has ${slugs.length} hats`);
+  const tabs = [...html.matchAll(/<button\b[^>]*\srole="tab"[^>]*\sdata-value="([^"]*)"/g)].map(([, value]) => value);
+  if (!same(tabs, slugs)) say(`the hat tabs are ${list(tabs)}, and the hats, in order, ${list(slugs)}`);
+  const windows = [...html.matchAll(/<div\b[^>]*\sdata-hat="([^"]*)"[^>]*>/g)];
+  if (!same(windows.map(([, slug]) => slug), slugs)) say(`the hat windows are ${list(windows.map(([, slug]) => slug))}, and the hats, in order, ${list(slugs)}`);
+  windows.forEach(({ 1: slug, index }, i) => {
+    const hat = content.hats.find((each) => each.slug === slug);
+    const end = i + 1 < windows.length ? windows[i + 1].index : html.indexOf('</section>', index);
+    const inner = html.slice(index, end < 0 ? html.length : end);
+    const roles = [...inner.matchAll(/\sdata-hat-role="([^"]*)"/g)].map(([, id]) => id);
+    const tools = [...inner.matchAll(/\sdata-pick="tool:([^"]*)"/g)].map(([, name]) => name);
+    if (hat && !same(roles, hat.roles)) say(`the hat "${slug}" names the roles ${list(roles)}, and its file ${list(hat.roles)}`);
+    if (hat && !same(tools, hat.tools)) say(`the hat "${slug}" names the tools ${list(tools)}, and its file ${list(hat.tools)}`);
+  });
+
+  // the toolbox (spec 3.3, A1): a tool shows up in the featured projects whose tags map to it, then in the hats that list it
+  const shows = (tool: string): number =>
+    content.projects.filter((project) => project.featured && project.tags.some((tag) => Object.hasOwn(content.aliases, tag) && content.aliases[tag][1] === tool)).length +
+    content.hats.filter((hat) => hat.tools.includes(tool)).length;
+  const proven = content.tools.filter((tool) => shows(tool) > 0);
+  const kit = content.tools.filter((tool) => shows(tool) === 0);
+  const buttons = [...html.matchAll(/<button\b[^>]*\sdata-tool="([^"]*)"[^>]*>[\s\S]*?<\/button>/g)];
+  if (!same(buttons.map(([, name]) => name), proven)) say(`the toolbox's tools with proof are ${list(buttons.map(([, name]) => name))}, and the content gives proof to ${list(proven)}`);
+  for (const [button, name] of buttons) {
+    const n = shows(name);
+    const badge = /<span class="sp-badge"[^>]*>(\d+)<\/span>/.exec(button)?.[1];
+    const label = /\saria-label="[^"]*, shows up in (\d+) place/.exec(button)?.[1];
+    const proof = new RegExp(`\\sdata-proof="${literal(name)}"[^>]*>([\\s\\S]*?)</ul>`).exec(html)?.[1];
+    const items = (proof?.match(/\sdata-ev[\s>=]/g) ?? []).length;
+    if (Number(badge) !== n || Number(label) !== n || proof === undefined || items !== n) {
+      say(`"${name}" shows ${badge ?? 'no'} on its badge, ${label ?? 'no'} in its name and ${proof === undefined ? 'no proof list' : `${items} item(s)`}, and shows up in ${n} place(s)`);
+    }
+  }
+  const pills = [...html.matchAll(/\sdata-kit="([^"]*)"/g)].map(([, name]) => name);
+  if (!same(pills, kit)) say(`the kit holds ${list(pills)}, and the tools without proof are ${list(kit)}`);
+  if (html.includes('Pick one to see where it shows up.') !== proven.length > 0) {
+    say(proven.length > 0 ? 'the toolbox\'s heading leaves out "Pick one", and tools have proof' : 'the toolbox\'s heading says "Pick one", and no tool has proof');
+  }
+  for (const [said, words] of html.matchAll(/One of my (\S+) hats/g)) {
+    if (words !== inWords(slugs.length)) say(`a proof item reads "${said}", and the content has ${slugs.length} hats`);
+  }
+
+  // the featured row (spec 3.5): each featured project once, the first in front and only it, a dot per card
+  const featured = content.projects.filter((project) => project.featured).map((project) => project.id);
+  const cards = [...html.matchAll(CARD3D)];
+  const shown = cards.map(([tag]) => /\sdata-project="([^"]*)"/.exec(tag)?.[1] ?? '(none)');
+  if ([...shown].sort().join() !== [...featured].sort().join() || new Set(shown).size !== shown.length) {
+    say(`the featured row shows ${list(shown)}, and the featured projects are ${list(featured)}, once each`);
+  }
+  if (cards.length > 0) {
+    const fronts = cards.map(([tag]) => /\sclass="(?:[^"]*\s)?front(?:\s[^"]*)?"/.test(tag));
+    if (!fronts[0] || fronts.filter(Boolean).length !== 1) say('the featured row does not start with its first card in front, and only that one');
+    const first = html.slice(cards[0].index, cards.length > 1 ? cards[1].index : html.length);
+    const name = /\saria-label="([^"]*)"/.exec(CARDBTN.exec(first)?.[0] ?? '')?.[1];
+    if (!name?.endsWith(` 1 of ${cards.length}`)) say(`the front card is named "${name ?? 'nothing'}", and its name ends with "1 of ${cards.length}"`);
+  }
+  const dots = (html.match(/\sdata-ring-dot="/g) ?? []).length;
+  if (dots !== cards.length) say(`the featured row has ${dots} dot(s) and ${cards.length} card(s)`);
+
+  // Kind words: every recommendation once, in id order (spec 3.7)
+  const recs = [...html.matchAll(/\sdata-rec="([^"]*)"/g)].map(([, slug]) => slug);
+  if (!same(recs, content.recommendations)) say(`Kind words show ${list(recs)}, and the recommendations, in id order, are ${list(content.recommendations)}`);
+
+  // Field notes: the four newest posts, as the Writing page lists them
+  const newest = (pages.get('/posts')?.match(ROW) ?? []).slice(0, 4).map((row) => /\shref="([^"]*)"/.exec(row)?.[1] ?? '(no href)');
+  const notes = (html.match(/<a\b(?=[^>]*\sdata-note[\s>=])[^>]*>/g) ?? []).map((tag) => /\shref="([^"]*)"/.exec(tag)?.[1] ?? '(no href)');
+  if (newest.length === 0) say('the check finds no post on the Writing page to compare Field notes with');
+  else if (!same(notes, newest)) say(`Field notes link to ${list(notes)}, and the newest posts are ${list(newest)}`);
+
+  // "When I'm not shipping": every interest
+  const off = /<section\b[^>]*\sid="off"[^>]*>([\s\S]*?)<\/section>/.exec(html)?.[1];
+  const named = (off?.match(/<dt[\s>]/g) ?? []).length;
+  if (named !== content.interests) say(`"When I'm not shipping" names ${named} interest(s), and the content has ${content.interests}`);
+
+  // every project and every hat has its illustration (spec 2.4)
+  for (const path of content.missing) say(`there is no src/assets/spatial/illustrations/${path}.svg`);
+  return problems;
+}
+
+/**
+ * Reads, under `root`, the facts homeProblems checks the home page against: the frontmatter of the
+ * experiences, the hats, the projects, the recommendations and the interests; the tools and the alias map of
+ * src/data/spatial/tools.json; the places of src/data/spatial/career.json; and which project covers and hat
+ * scenes are missing. A field it cannot find is written so that nothing on the page can match it.
+ */
+export function readHomeContent(root: URL): HomeContent {
+  const tools = JSON.parse(readFileSync(new URL('src/data/spatial/tools.json', root), 'utf8'));
+  const hats = entriesOf(root, 'majorskills')
+    .map(({ slug, front }) => ({ slug, order: Number(fieldOf(front, 'order')), roles: listOf(front, 'roles'), tools: listOf(front, 'tools') }))
+    .sort((a, b) => a.order - b.order)
+    .map(({ slug, roles, tools: names }) => ({ slug, roles, tools: names }));
+  const projects = entriesOf(root, 'projects').map(({ slug, front }) => ({
+    id: fieldOf(front, 'id') ?? `(no id in ${slug})`,
+    featured: fieldOf(front, 'isFeatured') === 'true',
+    tags: listOf(front, 'tags')
+  }));
+  const drawn = (path: string): boolean => existsSync(new URL(`src/assets/spatial/illustrations/${path}.svg`, root));
+  return {
+    roles: entriesOf(root, 'experiences').map(({ slug, front }) => ({ id: fieldOf(front, 'id') ?? `(no id in ${slug})`, place: fieldOf(front, 'place') ?? '(no place)' })),
+    places: JSON.parse(readFileSync(new URL('src/data/spatial/career.json', root), 'utf8')).places,
+    hats,
+    projects,
+    tools: tools.tools.map((tool: { name: string }) => tool.name),
+    aliases: tools.aliases,
+    recommendations: entriesOf(root, 'recommendations')
+      .sort((a, b) => Number(fieldOf(a.front, 'id')) - Number(fieldOf(b.front, 'id')))
+      .map(({ slug }) => slug),
+    interests: entriesOf(root, 'interests').length,
+    missing: [...projects.map(({ id }) => `projects/${id}`), ...hats.map(({ slug }) => `hats/${slug}`)].filter((path) => !drawn(path))
   };
 }
 
 /**
  * Reads the output directory and throws, naming every problem, if any invariant is broken.
- * `root` is the project's folder: the About page is checked against the content it comes from.
+ * `root` is the project's folder: About and home are checked against the content they come from.
  */
 export function assertSpatialPages(distDir: URL, root: URL): void {
   const files = readdirSync(distDir, { recursive: true })
@@ -396,7 +619,8 @@ export function assertSpatialPages(distDir: URL, root: URL): void {
     ...[...pages].flatMap(([path, html]) => pageProblems(path, html)),
     ...countProblems(pages),
     ...postProblems(pages),
-    ...aboutProblems(pages, readAboutContent(root))
+    ...aboutProblems(pages, readAboutContent(root)),
+    ...homeProblems(pages, readHomeContent(root))
   ];
 
   if (problems.length > 0) {
