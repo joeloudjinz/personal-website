@@ -1,0 +1,195 @@
+---
+// ProjectRing.astro — the featured projects as a row that turns (docs/03 §5, spec 3.5, fix 19), on home and,
+// from step 7, on Projects (one component). The cards stand in PROJECT_ORDER and the first starts in front;
+// a card's place from the front one is ((i − f + n + h) mod n) − h with h = floor(n / 2), so the row wraps.
+//
+//   <ProjectRing projects={featured} />
+//
+// The front card shows its cover, version, title and short description (D5); side cards show their title and
+// "Bring forward" under a scrim. A card is not a button: below 720px, and without scripts, it is a link to its
+// project, and a link is never nested in a button. Each card holds both, stretched over it, and the stylesheet
+// shows one (spatial-base.css). The row's button is a toggle: the front card's is pressed and named
+// "<name>. <description> 1 of 3"; a side card's reads "Bring <name> forward" and is not a tab stop. The left and
+// right arrow keys turn the row and move focus to the new front card; a side card, the arrows and the dots turn
+// it too. A card that wraps from one side to the other keeps its side's depth, so it slides behind the front
+// card. "Open <name>" leads to the front project's lead link (projectLead). The toolbox's "Open the project"
+// brings that project forward (sp:pick). Listeners are bound once on document (KB decision D31).
+import type { CollectionEntry } from 'astro:content';
+import { projectLead } from '../../utils/projects';
+import { ringOffset, ringPose } from '../../lib/spatial/home';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+const { projects } = Astro.props;
+const n = projects.length;
+const covers = import.meta.glob<string>('/src/assets/spatial/illustrations/projects/*.svg', { eager: true, query: '?raw', import: 'default' });
+const cards = projects.map((project, i) => {
+  const { id, name, version, kind, shortDescription = '' } = project.data;
+  const cover = covers[`/src/assets/spatial/illustrations/projects/${id}.svg`];
+  if (!cover) throw new Error(`[featured row] the project "${id}" has no cover: src/assets/spatial/illustrations/projects/${id}.svg (spec 2.4)`);
+  const offset = ringOffset(i, 0, n);
+  return {
+    i, id, name, cover, offset,
+    pose: ringPose(offset),
+    lead: projectLead(project),
+    desc: shortDescription,
+    ver: [version && `v${version}`, kind === 'app' && 'in production'].filter(Boolean).join(' · '),
+    label: `${name}. ${shortDescription} ${i + 1} of ${n}`
+  };
+});
+---
+{n > 0 && (
+  <div data-ring>
+    <div class="sp-stage" role="group" aria-label="Projects. Use the left and right arrow keys to turn the row.">
+      {cards.map((card) => (
+        <div class:list={['sp-win', 'sp-tint', 'sp-card3d', card.offset === 0 ? 'front' : 'back', { 'is-left': card.offset < 0, 'is-right': card.offset > 0, 'is-far': Math.abs(card.offset) > 1 }]}
+             data-i={card.i} data-project={card.id} data-name={card.name} data-label={card.label}
+             data-href={card.lead.href} data-target={card.lead.target} data-rel={card.lead.rel}
+             style={`transform: ${card.pose.transform}; opacity: ${card.pose.opacity}; z-index: ${card.pose.z};`}>
+          <span class="sp-pv" set:html={card.cover}></span>
+          {card.ver && <span class="sp-ver" style="padding: 0 0.5rem; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--sp-acc);">{card.ver}</span>}
+          <span id={`ring-t-${card.id}`} class="sp-title" style="padding: 0 0.5rem; font-family: var(--font-display); font-weight: 600; font-size: 1.45rem; line-height: 1.2; color: var(--sp-ink);">{card.name}</span>
+          <span class="sp-desc" style="padding: 0 0.5rem; line-height: 1.55; color: var(--sp-ink-2);">{card.desc}</span>
+          <a href={card.lead.href} target={card.lead.target} rel={card.lead.rel} class="sp-cardopen" aria-describedby={`ring-t-${card.id}`}>Open project<span aria-hidden="true"> ›</span>{card.lead.target && <span class="sp-vh"> (opens in a new tab)</span>}</a>
+          <span class="sp-bring" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>Bring forward</span>
+          <button type="button" class="sp-cardbtn" aria-pressed={card.offset === 0 ? 'true' : 'false'} aria-label={card.offset === 0 ? card.label : `Bring ${card.name} forward`} tabindex={card.offset === 0 ? 0 : -1}></button>
+        </div>
+      ))}
+    </div>
+    <div class="sp-stagectl" style="display: flex; justify-content: center;">
+      <div class="sp-orn" style="align-items: center; gap: 0.25rem; padding: 0.35rem 0.5rem;">
+        <button type="button" class="sp-iconbtn" aria-label="Previous project" data-ring-step="-1" style="border: 0; background: none;"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;"><path d="M15 5l-7 7 7 7"></path></svg></button>
+        {cards.map((card) => <button type="button" class:list={['sp-dot', { on: card.offset === 0 }]} aria-label={`Show ${card.name}`} aria-current={card.offset === 0 ? 'true' : 'false'} data-ring-dot={card.i}></button>)}
+        <button type="button" class="sp-iconbtn" aria-label="Next project" data-ring-step="1" style="border: 0; background: none;"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;"><path d="M9 5l7 7-7 7"></path></svg></button>
+        <a href={cards[0].lead.href} target={cards[0].lead.target} rel={cards[0].lead.rel} class="sp-btn sp-pri" data-ring-open style="min-height: 44px; margin-left: 0.5rem;">Open <span data-ring-name>{cards[0].name}</span><span class="sp-vh" data-ring-tab hidden={!cards[0].lead.target}> (opens in a new tab)</span></a>
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  import { ringOffset, ringPose } from '../../lib/spatial/home';
+
+  // Listeners on document, bound when this script first runs (KB decision D31).
+  const state = window as Window & { __spRingWired?: boolean };
+  if (!state.__spRingWired) {
+    state.__spRingWired = true;
+
+    // Bring card f to the front: each card takes the pose of its place and its button the state, the dots
+    // follow, and "Open …" leads to the front project. A card that wraps from one side to the other keeps its
+    // side's depth on the way, so it passes behind the front card (fix 19).
+    // A card that crosses from one side to the other glides under every other card (z 0), so it passes behind both the
+    // departing and the incoming front card, then takes its place's z once the glide ends (Calls 11). One pending settle per
+    // ring: a new turn settles it first, so fast presses never leave a card at z 0, and leaving the page clears it
+    const pending = new Map<HTMLElement, { timer: number; settle: () => void }>();
+    const settle = (ring: HTMLElement): void => {
+      const job = pending.get(ring);
+      if (!job) return;
+      clearTimeout(job.timer);
+      pending.delete(ring);
+      job.settle();
+    };
+    // the glide's length, read from the card's own transform transition: 0 under reduced motion, where it is none
+    const glideMs = (card: HTMLElement): number => {
+      const style = getComputedStyle(card);
+      const at = style.transitionProperty.split(',').map((p) => p.trim()).findIndex((p) => p === 'transform' || p === 'all');
+      if (at < 0) return 0;
+      const ms = (list: string): number => {
+        const items = list.split(',').map((t) => t.trim());
+        const t = items[at % items.length] ?? '0s';
+        return (parseFloat(t) || 0) * (t.endsWith('ms') ? 1 : 1000);
+      };
+      return ms(style.transitionDuration) + ms(style.transitionDelay);
+    };
+
+    const turn = (ring: HTMLElement, f: number, focus: boolean): void => {
+      const cards = Array.from(ring.querySelectorAll<HTMLElement>('.sp-card3d'));
+      const n = cards.length;
+      const front = ((f % n) + n) % n;
+      settle(ring);
+      const from = frontOf(ring);
+      const crossing: Array<[HTMLElement, number]> = [];
+      cards.forEach((card, i) => {
+        const offset = ringOffset(i, front, n);
+        const pose = ringPose(offset);
+        card.style.transform = pose.transform;
+        card.style.opacity = pose.opacity;
+        const crosses = ringOffset(i, from, n) * offset < 0;
+        card.style.zIndex = crosses ? '0' : String(pose.z);
+        if (crosses) crossing.push([card, pose.z]);
+        card.classList.toggle('front', offset === 0);
+        card.classList.toggle('back', offset !== 0);
+        card.classList.toggle('is-left', offset < 0);
+        card.classList.toggle('is-right', offset > 0);
+        card.classList.toggle('is-far', Math.abs(offset) > 1);
+        const button = card.querySelector<HTMLButtonElement>('.sp-cardbtn');
+        if (!button) return;
+        button.setAttribute('aria-pressed', String(offset === 0));
+        button.setAttribute('aria-label', offset === 0 ? card.dataset.label ?? '' : `Bring ${card.dataset.name} forward`);
+        button.tabIndex = offset === 0 ? 0 : -1;
+        if (offset === 0 && focus) button.focus();
+      });
+      if (crossing.length) {
+        const done = (): void => crossing.forEach(([card, z]) => { card.style.zIndex = String(z); });
+        const ms = glideMs(crossing[0][0]);
+        if (ms > 0) pending.set(ring, { timer: window.setTimeout(() => { pending.delete(ring); done(); }, ms), settle: done });
+        else done();
+      }
+      ring.querySelectorAll<HTMLElement>('[data-ring-dot]').forEach((dot) => {
+        const on = Number(dot.dataset.ringDot) === front;
+        dot.classList.toggle('on', on);
+        dot.setAttribute('aria-current', String(on));
+      });
+      const open = ring.querySelector<HTMLAnchorElement>('[data-ring-open]');
+      const lead = cards[front]?.dataset;
+      if (!open || !lead) return;
+      open.href = lead.href ?? '';
+      if (lead.target) open.target = lead.target; else open.removeAttribute('target');
+      if (lead.rel) open.rel = lead.rel; else open.removeAttribute('rel');
+      const name = open.querySelector('[data-ring-name]');
+      if (name) name.textContent = lead.name ?? '';
+      const tab = open.querySelector<HTMLElement>('[data-ring-tab]');
+      if (tab) tab.hidden = !lead.target;
+    };
+    const frontOf = (ring: HTMLElement): number => Number(ring.querySelector<HTMLElement>('.sp-card3d.front')?.dataset.i ?? 0);
+
+    // a side card, the arrows and the dots turn the row; focus stays where it is
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const ring = target?.closest<HTMLElement>('[data-ring]');
+      if (!target || !ring) return;
+      const card = target.closest('.sp-cardbtn')?.closest<HTMLElement>('.sp-card3d');
+      const step = target.closest<HTMLElement>('[data-ring-step]')?.dataset.ringStep;
+      const dot = target.closest<HTMLElement>('[data-ring-dot]')?.dataset.ringDot;
+      if (card) turn(ring, Number(card.dataset.i), false);
+      else if (step) turn(ring, frontOf(ring) + Number(step), false);
+      else if (dot) turn(ring, Number(dot), false);
+    });
+
+    // the left and right arrow keys turn the row and move focus to the new front card (spec 3.5)
+    document.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return; // leave Alt/Cmd+Arrow to the browser (Back, Forward)
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      const ring = event.target instanceof Element ? event.target.closest('.sp-stage')?.closest<HTMLElement>('[data-ring]') : null;
+      if (!ring) return;
+      event.preventDefault();
+      turn(ring, frontOf(ring) + (event.key === 'ArrowRight' ? 1 : -1), true);
+    });
+
+    // the toolbox's "Open the project" brings that project forward (sp:pick, spec 3.10)
+    document.addEventListener('sp:pick', (event) => {
+      const { component, id } = (event as CustomEvent<{ component: string; id: string }>).detail;
+      if (component !== 'ring') return;
+      const card = document.querySelector<HTMLElement>(`[data-ring] [data-project="${CSS.escape(id)}"]`);
+      const ring = card?.closest<HTMLElement>('[data-ring]');
+      if (card && ring) turn(ring, Number(card.dataset.i), false);
+    });
+
+    // leaving the page drops any pending settle, with the ring it belonged to
+    document.addEventListener('astro:before-swap', () => {
+      pending.forEach((job) => clearTimeout(job.timer));
+      pending.clear();
+    });
+  }
+</script>
