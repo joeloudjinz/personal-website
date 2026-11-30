@@ -68,6 +68,7 @@ const { name, label, options, role = 'filter', class: className } = Astro.props;
 
     // In a tab list the arrow keys, Home and End move to a tab and choose it; the arrows wrap (docs/11)
     document.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return; // leave Alt/Cmd+Arrow to the browser (Back, Forward)
       const tab = event.target instanceof Element ? event.target.closest<HTMLElement>('.sp-seg [role="tab"]') : null;
       if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       const all = Array.from(tab.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]') ?? []);
