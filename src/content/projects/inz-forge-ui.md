@@ -4,6 +4,7 @@ demoLink: "https://github.com/joeloudjinz/inz-forge-ui"
 isUnderConstruction: true
 isFeatured: false
 kind: package
+categories: ["ts", "ui"]
 version: "0.0.1"
 tags: [ "Portable Components", "Nx", "Typescript", "Angular", "VueJS", "Cypress", "Playwright" ]
 id: "inz-foge-ui-library"

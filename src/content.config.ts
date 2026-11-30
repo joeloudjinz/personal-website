@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders'; // Not available with legacy API
 import { PROJECT_PAGES_BASE, PROJECT_PAGES_PATTERN } from './utils/projectPagesSource';
 import { WASH_BUDGET_PX, washFits, washWidthAtFloor } from './utils/washFit';
 import { TOPIC_IDS } from './lib/spatial/writing';
+import { CATEGORY_IDS } from './lib/spatial/projects';
 import career from './data/spatial/career.json';
 import tools from './data/spatial/tools.json';
 
@@ -166,6 +167,11 @@ const projects = defineCollection({
     // What the project is: an app in production, a package, or a sample. The home
     // page's toolbox says "in production" for an app and "open source" for the others
     kind: z.enum(['app', 'package', 'sample']),
+    // The stacks the Projects page lists this project under, one or more of the ids in
+    // src/lib/spatial/projects.ts, which also holds their labels (docs/05, KB decision D24)
+    categories: z.array(z.enum(CATEGORY_IDS)).nonempty(),
+    // An older project: its card on the Projects page carries the "Older" pill (KB decisions D12, D24)
+    isOlder: z.boolean().default(false),
     // The design's short copy for a featured project's card on the home page (KB
     // decision D5). A featured project needs one: see the check below
     shortDescription: z.string().optional(),
