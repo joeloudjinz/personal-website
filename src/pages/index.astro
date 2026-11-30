@@ -192,12 +192,15 @@ const interests = (await getCollection('interests')).sort((a, b) => a.id.localeC
 
     // A link that selects something in another section says so (spec 3.10): a hat's tool chip, and the
     // toolbox's "Open the project" and "See this hat". data-pick is "<component>:<id>", the component tool, ring
-    // or hat. The link's href still scrolls to the section, with or without scripts.
+    // or hat. The link's href still scrolls to the section, with or without scripts; focus goes back to the link
+    // after that jump, which Chrome otherwise leaves on <body> when the target cannot take focus.
     document.addEventListener('click', (event) => {
-      const pick = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-pick]')?.dataset.pick : undefined;
-      if (!pick) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-pick]') : null;
+      const pick = link?.dataset.pick;
+      if (!link || !pick) return;
       const at = pick.indexOf(':');
       document.dispatchEvent(new CustomEvent('sp:pick', { detail: { component: pick.slice(0, at), id: pick.slice(at + 1) } }));
+      requestAnimationFrame(() => link.focus({ preventScroll: true }));
     });
 
     // Replay intro: the two classes run the same keyframes, so the hero's entrance plays again (docs/03 §1)
