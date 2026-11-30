@@ -24,3 +24,13 @@
 .pj-links{margin:0;display:flex;flex-wrap:wrap;gap:0 1.2rem}
 .pj-note{margin:0;align-self:stretch;box-sizing:border-box;min-height:7rem;display:flex;align-items:center;justify-content:center;padding:1.6rem;border-radius:28px;border:1.5px dashed rgba(var(--sp-rgb),.22);text-align:center;font-family:var(--font-display);font-style:italic;font-size:1.1rem;line-height:1.45;color:var(--sp-ink-2);text-wrap:balance}
 @media (max-width:720px){.pj-filter{max-width:100%}}
+/* Fitted to the build (step 7). The live description is the entry's own Markdown (spec 3.1, KB decision D5): its
+   paragraphs and its links, drawn as About's role stories draw theirs. Under forced colours a pill keeps an edge. */
+.pj-desc p{margin:0}
+.pj-desc p+p{margin-top:.75em}
+.pj-desc a{color:var(--sp-acc);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.pj-desc a:hover{color:var(--sp-ink)}
+.pj-desc a:focus-visible{outline:2px solid var(--sp-focus);outline-offset:2px;border-radius:3px}
+@media (forced-colors:active){.pj-status{border:1px solid CanvasText}}
+/* A column never wider than the grid, so a card fits a 320px screen, where the frame leaves 272px (coordinator's call) */
+.pj-grid{grid-template-columns:repeat(auto-fill,minmax(min(19rem,100%),1fr))}
