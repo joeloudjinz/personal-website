@@ -238,6 +238,7 @@ const interests = (await getCollection('interests')).sort((a, b) => a.id.localeC
       lean(round(((event.clientX - box.left) / box.width) * 2 - 1), round(((event.clientY - box.top) / box.height) * 2 - 1));
     }, { passive: true });
     document.addEventListener('sp:pause', () => lean(0, 0));
+    document.addEventListener('pointerleave', (event) => { if (event.target instanceof Element && event.target.id === 'hello') lean(0, 0); }, true); // leaving the hero, the window included, rests it (pointerleave does not bubble)
     document.addEventListener('astro:page-load', () => { tilt = [0, 0]; });
   }
 </script>
