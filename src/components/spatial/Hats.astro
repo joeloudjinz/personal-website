@@ -103,6 +103,7 @@ const count = numberWord(hats.length);
     document.addEventListener('click', (event) => {
       const tab = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-seg="hat"] [role="tab"]') : null;
       if (!tab) return;
+      if (document.querySelector<HTMLElement>('[data-hat].on')?.dataset.hat === tab.dataset.value) return; // the hat already chosen: nothing changes (call 20)
       document.querySelectorAll<HTMLElement>('[data-hat]').forEach((panel) => panel.classList.toggle('on', panel.dataset.hat === tab.dataset.value));
       reveal(tab, false);
       // text has moved, so the background field measures its quiet zones again (spec 3.10)
