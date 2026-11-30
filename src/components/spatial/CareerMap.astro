@@ -57,7 +57,8 @@ const options = placeOptions(roles, places);
           {place.home && <circle cx={x} cy={y} r="18" style="fill: none; stroke: var(--accent); stroke-width: 2;"></circle>}
           <circle class="cm-dot" cx={x} cy={y} r="7" style={`fill: ${place.home ? 'var(--accent)' : 'var(--text-strong)'}; stroke: var(--surface); stroke-width: 3;`}></circle>
           <text class="cm-lg cm-n" x={labels.name[0]} y={labels.name[1]} text-anchor={labels.anchor} style={`fill: var(--text-strong); font-family: var(--font-sans); font-size: 16px; font-weight: ${place.home ? 700 : 600};`}>{place.name}</text>
-          <text class="cm-lg cm-sub" x={labels.sub[0]} y={labels.sub[1]} text-anchor={labels.anchor} style="fill: var(--text-muted); font-family: var(--font-mono); font-size: 13px;">{sub}</text>
+          {/* the 8px halo lifts the date line to 4.5:1 against the background within 2px of its glyphs, at the widest and the narrowest (721px) map (filled vs transparent renders tell glyph from background); no halo can clear the box-wide worst pixel, which sits in the blank band above and below the lower-case letters */}
+          <text class="cm-lg cm-sub" x={labels.sub[0]} y={labels.sub[1]} text-anchor={labels.anchor} style="fill: var(--text-muted); font-family: var(--font-mono); font-size: 13px; paint-order: stroke; stroke: var(--surface); stroke-width: 8px; stroke-linejoin: round;">{sub}</text>
           <text class="cm-sm" x={labels.short[0]} y={labels.short[1]} text-anchor={labels.anchor} style="fill: var(--text-strong); font-family: var(--font-sans); font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 10px; stroke-linejoin: round;">{place.short}</text>
         </g>
       ))}
