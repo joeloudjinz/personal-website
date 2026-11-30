@@ -432,4 +432,4 @@ html{scroll-padding-bottom:0}
 /* fix 17: one name for reveal mode. The engine sets .fx-reveal on the field itself, an earlier sibling of the frame; nothing ever set .fx-show. Review only: no page ships in this mode. */
 .fx-reveal~.sp-frame .sp-kick,.fx-reveal~.sp-frame .sp-h2{outline:1px dashed rgba(var(--sp-rgb),.4);outline-offset:12px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){.fx-ear{transition:none}}
-@media print{.sp-reveal{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}.sp-drift,.fx,.sp-glow{display:none!important}}
+@media print{.sp-reveal{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}.sp-drift,.fx,.sp-glow,.sp-nav{display:none!important}}
