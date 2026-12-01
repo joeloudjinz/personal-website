@@ -6,6 +6,13 @@
 .ps-h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(2.2rem,4vw,3.4rem);line-height:1.08;letter-spacing:var(--ls-display);color:var(--sp-ink);text-wrap:balance}
 .ps-stand{margin:0;max-width:44rem;font-size:1.25rem;line-height:1.55;color:var(--sp-ink-2)}
 .ps-tags{margin:0;display:flex;flex-wrap:wrap;gap:.4rem}
+/* F4 (KB D72): 44px of hit area for the breadcrumb (one 14px line) and the tag pills (28px high), by a ::after, with no change to how they look.
+   A pill's ::after reaches as far as its neighbours allow: 8px above and below its border and half the gap (.2rem) to each side; the 1px in each inset is the pill's border, which the insets are measured inside of. The tags are a stacking context and each ::after sits under it (z-index:-1), so every pill's own box is above every pill's ::after: a press on a pill always goes to that pill, and where the tags wrap only the strip between two rows is shared */
+.ps-crumb,.ps-tags .wr-tag{position:relative}
+.ps-crumb::after{content:"";position:absolute;inset:-15px 0}
+.ps-crumb{z-index:1} /* above the h1 below it: its transition name makes it a layer of its own, and its first line box rises 12px into the gap, over the breadcrumb's ::after */
+.ps-tags{position:relative;z-index:0}
+.ps-tags .wr-tag::after{content:"";position:absolute;inset:-9px calc(-.2rem - 1px);z-index:-1}
 .ps-author{align-self:flex-start;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:.7rem 1.4rem .7rem .7rem;border-radius:999px}
 .ps-av{flex:0 0 46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;letter-spacing:.04em;background:rgba(198,138,69,.24);color:var(--sp-ink)}
 .ps-who{display:flex;flex-direction:column}

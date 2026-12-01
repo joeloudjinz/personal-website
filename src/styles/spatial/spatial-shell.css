@@ -36,6 +36,9 @@
 .sp-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .sp-brand{display:flex;align-items:center;gap:.75rem;text-decoration:none;font-weight:600;color:var(--sp-ink)}
 .sp-brand svg{flex-shrink:0}
+/* F4 (KB D72): the brand link is 32px high. A ::after gives it 44px of hit area and changes nothing of how it looks, as the tool chips do */
+.sp-brand{position:relative}
+.sp-brand::after{content:"";position:absolute;inset:-6px 0}
 .sp-top-r{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.6rem}
 .sp-status{margin:0;display:inline-flex;align-items:flex-start;gap:.6rem;padding:.45rem .95rem;border-radius:18px;line-height:1.4;font-size:var(--fs-caption);color:var(--sp-ink-2)}
 /* D51: over the warm lights the dark pill's muted ink reads under 4.5:1, so its text takes the full ink there */
