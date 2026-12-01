@@ -2,6 +2,7 @@ import { defineConfig, envField } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwind from "@astrojs/tailwind";
+import { rehypeHeadingIds } from '@astrojs/markdown-remark';
 import { autoNewTabExternalLinks } from './src/autoNewTabExternalLinks';
 import {
   assertForeignCanonicalsNotAdvertised,
@@ -102,7 +103,9 @@ export default defineConfig({
       },
       defaultColor: false
     },
-    rehypePlugins: [[autoNewTabExternalLinks, {
+    // Astro's heading ids come first: it would otherwise take a heading's id and its contents label after the
+    // link plugin, with the plugin's hidden "(opens in a new tab)" in both.
+    rehypePlugins: [rehypeHeadingIds, [autoNewTabExternalLinks, {
       domain: 'localhost:4321'
     }]]
   },

@@ -8,7 +8,10 @@ interface Options {
 export const autoNewTabExternalLinks: RehypePlugin = (options?: Options) => {
 	const siteDomain = options?.domain ?? '';
 
-	return (tree: unknown) => {
+	return (tree: unknown, file: { path?: string }) => {
+		// A post's own links say they open a new tab (spec 3.11); the project pages' chapters are left as they are.
+		const say = String(file.path ?? '').replace(/\\/g, '/').includes('/src/content/blog/');
+
 		visit(tree, (node: any) => {
 			if (node.type != 'element') {
 				return;
@@ -25,6 +28,7 @@ export const autoNewTabExternalLinks: RehypePlugin = (options?: Options) => {
 			if (isExternal(url, siteDomain)) {
 				element.properties!['target'] = '_blank';
 				element.properties!['rel'] = 'noopener';
+				if (say) element.children.push({ type: 'element', tagName: 'span', properties: { className: ['sp-vh'] }, children: [{ type: 'text', value: ' (opens in a new tab)' }] });
 			}
 		});
 	};
