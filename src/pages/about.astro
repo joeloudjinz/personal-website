@@ -86,10 +86,10 @@ const g = glance(roles, places, (await getCollection('majorSkills')).length, edu
       <button type="button" class="sp-replay" data-place-all hidden>Show all places</button>
       <Segmented name="order" label="Order of the timeline" options={[{ id: 'latest', label: 'Latest first' }, { id: 'story', label: 'Story order' }]} class="ab-order" />
     </div>
-    <ol class="ab-tl sw-a" data-place-list data-stagger="40">
+    <ol role="list" class="ab-tl sw-a" data-place-list data-stagger="40">
       {items.map((item, index) => item.kind === 'role'
         ? <RoleCard entry={item.role.entry} index={index} where={whereLine(item.role.workType, places[item.role.place].name)} chips={chipsOf(item.role.entry.data.tags, tools.aliases)} quote={pinned.get(item.role.id)?.rec} />
-        : <li class="ab-gap sp-li" data-i={index} style={`animation-delay: ${index * 40}ms;`}><p class="ab-when"><span><time datetime={item.from}>{formatExperienceDate(item.from)}</time> → <time datetime={item.to}>{formatExperienceDate(item.to)}</time></span></p><p class="ab-gap-t">{career.gap.title}</p><p class="ab-gap-n">{career.gap.note}</p></li>)}
+        : <li class="ab-gap sp-li" data-i={index} style={`animation-delay: ${index * 40}ms;`}><p class="ab-when"><span><time datetime={item.from}>{formatExperienceDate(item.from)}</time> <span aria-hidden="true">→</span><span class="sp-vh">to&nbsp;</span> <time datetime={item.to}>{formatExperienceDate(item.to)}</time></span></p><p class="ab-gap-t">{career.gap.title}</p><p class="ab-gap-n">{career.gap.note}</p></li>)}
     </ol>
   </section>
 
@@ -98,7 +98,7 @@ const g = glance(roles, places, (await getCollection('majorSkills')).length, edu
     <div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 1.5rem;">
       {education.map(({ data, body }) => (
         <article class="sp-win sp-tint ab-edu">
-          <p class="ab-when"><span><time datetime={data.startDate}>{formatExperienceDate(data.startDate)}</time> → <time datetime={data.endDate}>{formatExperienceDate(data.endDate)}</time></span></p>
+          <p class="ab-when"><span><time datetime={data.startDate}>{formatExperienceDate(data.startDate)}</time> <span aria-hidden="true">→</span><span class="sp-vh">to&nbsp;</span> <time datetime={data.endDate}>{formatExperienceDate(data.endDate)}</time></span></p>
           <h3 class="ab-title">{data.title}</h3>
           <p class="ab-org">
             {data.universityUrl ? <a href={data.universityUrl} {...linkAttrs(data.universityUrl)}>{data.universityName}<span class="sp-vh"> (opens in a new tab)</span></a> : data.universityName}

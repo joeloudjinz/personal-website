@@ -110,10 +110,10 @@ const interests = (await getCollection('interests')).sort((a, b) => a.id.localeC
           <p class="sp-label" aria-live="polite" data-place-summary>{careerSummary(roles)}</p>
           <button type="button" class="sp-replay" data-place-all hidden>Show all places</button>
         </div>
-        <ol class:list={['sw-a', { 'one-col': roles.length <= 3 }]} data-place-list data-stagger="45" style="margin: 0; padding: 0; list-style: none; columns: 2 22rem; column-gap: 3rem;">
+        <ol role="list" class:list={['sw-a', { 'one-col': roles.length <= 3 }]} data-place-list data-stagger="45" style="margin: 0; padding: 0; list-style: none; columns: 2 22rem; column-gap: 3rem;">
           {roles.map((role, i) => (
             <li class="sp-li" data-i={i} data-role={role.id} data-place={role.place} style={`break-inside: avoid; padding: 0.6rem 0; border-top: 1px solid rgba(var(--sp-rgb), 0.12); display: flex; flex-direction: column; gap: 0.2rem; animation-delay: ${i * 45}ms;`}>
-              <span style="display: flex; justify-content: space-between; gap: 1rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--sp-ink-2);"><span><time datetime={role.start}>{formatExperienceDate(role.start)}</time> → {isCurrentRole(role.entry) ? formatExperienceDate(role.end) : <time datetime={role.end}>{formatExperienceDate(role.end)}</time>}</span><span>{places[role.place].name}</span></span>
+              <span style="display: flex; justify-content: space-between; gap: 1rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--sp-ink-2);"><span><time datetime={role.start}>{formatExperienceDate(role.start)}</time> <span aria-hidden="true">→</span><span class="sp-vh">to&nbsp;</span> {isCurrentRole(role.entry) ? formatExperienceDate(role.end) : <time datetime={role.end}>{formatExperienceDate(role.end)}</time>}</span><span>{places[role.place].name}</span></span>
               <span style="font-weight: 600; color: var(--sp-ink);">{role.entry.data.roleName} · {role.entry.data.companyName}</span>
             </li>
           ))}

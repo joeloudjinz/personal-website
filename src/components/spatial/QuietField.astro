@@ -22,7 +22,7 @@ const sigs = Array.from({ length: fieldConfig.pools.signals });
 const dots = Array.from({ length: fieldConfig.pools.dots });
 const rings = Array.from({ length: fieldConfig.pools.rings });
 ---
-<div class:list={['fx', `fx-${mode}`]} aria-hidden="true" data-fx data-config={JSON.stringify(CONFIG)} data-mode={mode}>
+<div class:list={['fx', `fx-${mode}`]} aria-hidden="true" inert data-fx data-config={JSON.stringify(CONFIG)} data-mode={mode}>
   <div class="fx-lat"></div>
   <div class="fx-ear"></div>
   <span class="fx-ripple"></span>
