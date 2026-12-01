@@ -4,16 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Personal portfolio and blog site for Abdellah Addoun, built with Astro 5, TypeScript, Tailwind CSS, and MDX. Deployed to Firebase Hosting at https://abdellahaddoun.com.
+Personal portfolio and blog site for Abdellah Addoun, built with Astro 5, TypeScript, plain CSS and MDX in the Spatial v2 design. Tailwind CSS styles only the three project showcase pages. Deployed to Firebase Hosting at https://abdellahaddoun.com.
 
 ## Commands
 
 - `npm run dev` — Start dev server (localhost:4321)
 - `npm run build` — Production build (outputs to `dist/`)
-- `npm run check:build` — TypeScript check + build
+- `npm run check:build` — Tests, `astro check`, then the build: the validation step (see below)
 - `npm run preview` — Preview production build locally
 
-No test framework is configured — `npm run check:build` is the primary validation step for any change.
+No test framework is configured. `npm run check:build` is the validation step for any change: `node --test` over `src/lib/spatial/*.test.mjs`, then `astro check`, then the build, whose `astro:build:done` hook (in `astro.config.mjs`, calling `src/lib/spatial/buildCheck.ts`) checks the built HTML and fails on a broken invariant. After renaming a topic id, or after changing the code of a Markdown plugin (`src/autoNewTabExternalLinks.ts`), build once with `astro build --force`: the content store keeps each unchanged post's parsed entry (its frontmatter and rendered HTML) and sees neither change.
 
 ## Git Workflow & Deployment
 
@@ -28,12 +28,12 @@ No test framework is configured — `npm run check:build` is the primary validat
 
 All site content lives in `src/content/` as Markdown files managed by Astro's content collections (defined in `src/content.config.ts` with Zod schemas). Nine collections exist:
 
-- **blog/** — Posts in `date-slug/index.md` format. Schema: title, description, pubDate (required); seoTitle, updatedDate, tags, coverImage (optional).
-- **experiences/** — Work history entries sorted by numeric ID prefix (e.g. `01-dubai-backend.md`).
+- **blog/** — Posts in `date-slug/index.md` (or `.mdx`) format. Schema: title, description, pubDate (required; a calendar day, kept in UTC); seoTitle, updatedDate, tags, coverImage, topic (optional; the Writing page's topics, ids in `src/lib/spatial/writing.ts`).
+- **experiences/** — Work history entries sorted by numeric ID prefix (e.g. `01-dubai-backend.md`), each with a `place` (a key of `places` in `src/data/spatial/career.json`) and a condensed `summary`.
 - **education/** — Degree entries with university/faculty metadata.
-- **projects/** — Open-source projects with version, tags, demo links. Custom sort order in `pages/projects/index.astro`.
-- **majorskills/** — Skill areas sorted by `order` field.
-- **recommendations/** — Professional testimonials with LinkedIn links.
+- **projects/** — Projects with version, tags, links, `kind` (app, package, sample), `categories` (the Projects filter's stacks, ids in `src/lib/spatial/projects.ts`), `isOlder`, and an optional `shortDescription` for the featured row. Order: `PROJECT_ORDER` in `src/utils/projects.ts`; each cover is `src/assets/spatial/illustrations/projects/<id>.svg`.
+- **majorskills/** — The four hats on home, sorted by `order`, each with `short` and `line`, and as it needs them `roles`, `project`, `tools` and `quoteFrom`.
+- **recommendations/** — Professional testimonials with LinkedIn links: `pullQuote`, `shortTitle` and `shortRelation` (required), `pinToRole` (optional, a role's id).
 - **interests/** — Short personal interests with cover images.
 - **projectpages/** — One frontmatter-only entry per project showcase page, rendered by the band, pinboard or longform template (`src/components/projectpage/`) and deployed to its own subdomain. Schema has a `template` discriminator; slug and subdomain must also appear in `firebase.json` and `scripts/subdomain/targets.mjs`.
 - **projectpages/<slug>/chapters/** — MDX chapter bodies for a longform page, one file per chapter, paired to the entry's `chapters` spine by build-time guards in `src/utils/longformChapters.ts`. Outside the Tailwind scan.
@@ -47,23 +47,24 @@ All site content lives in `src/content/` as Markdown files managed by Astro's co
 
 ### Layout & Components
 
-`src/layouts/BaseLayout.astro` wraps all pages (per-page `gradient` prop picks the background family: `glow`/`subtle`/`warm`); its building blocks (`BaseHead`, `Header`, `Footer`) live in `src/layouts/components/`. Reusable components live in `src/components/` — card components for each content type, `StackLine` (dotted tag lines), `Byline`, `ContactBlock`, `ToolboxMarquee`, plus `Prose.astro` for article typography. Blog posts include `TableOfContent` (H2 rows, scroll-synced) and `PublisherCard` sidebar widgets from `src/components/widgets/`, plus a reading-progress bar.
+Two layouts. `src/layouts/SpatialLayout.astro` wraps every main-site page (home, About, Projects, Writing, the posts, the tag pages, the 404). Its parts and the pages' components live in `src/components/spatial/` (each with its client script inline), the logic those scripts and the pages import, with its tests, in `src/lib/spatial/`, their data in `src/data/spatial/`, their CSS in `src/styles/spatial/` (the design system's tokens, `spatial-base.css`, `spatial-shell.css`, one stylesheet per page; Writing and the tag pages share one). `src/layouts/BaseLayout.astro` is kept for the three project showcase pages only, with `Header`, `Footer`, `global.css`, Tailwind, `Prose`, `Byline`, `SocialLinks` and the templates in `src/components/projectpage/`. Both layouts render the head with `src/layouts/components/BaseHead.astro` and analytics with `Analytics.astro`.
 
 ### Key Patterns
 
-- **Design system**: "Joe Inz" brand — semantic CSS custom properties in `src/styles/global.css` (cream/chocolate/caramel light, navy dark), mapped into Tailwind via `tailwind.config.mjs`. Fraunces (display) + Inter (UI/body) from Google Fonts. Shared classes: `.shell`, `.kicker`, `.cardx`, `.chip`, `.btn-*`, `.marker-wash`, `.stack-line`.
+- **Design system**: "Joe Inz" brand. Spatial pages read the design system's tokens from `src/styles/spatial/joeinz-ds/`; the showcase pages read the same values from `src/styles/global.css`, mapped into Tailwind via `tailwind.config.mjs` (two identical copies until the showcase follow-up, KB D23). `BaseHead` loads the fonts from Google Fonts.
 - **Path alias**: `@src/*` maps to `src/*` (configured in tsconfig.json).
-- **Dark mode**: `.theme-dark` class on `<html>` flips the semantic tokens (Tailwind `darkMode: ['selector', '.theme-dark']`), persisted in localStorage (checked before OS preference), re-applied on Astro View Transitions via `astro:after-swap`. Giscus comments sync theme via script.
-- **View transitions**: Astro `ClientRouter` in `BaseLayout`; per-page inline scripts bind via `astro:page-load` with window guards.
-- **External links**: Custom rehype plugin `src/autoNewTabExternalLinks.ts` opens external links in new tabs (excludes localhost:4321).
-- **Analytics**: Google Analytics 4 via inline gtag scripts in `BaseLayout.astro`. `PUBLIC_GTAG_MEASUREMENT_ID` is declared in the `env.schema` of `astro.config.mjs` (client/public).
-- **Comments**: Giscus integration in `[...slug].astro`, conditional on `GISCUS_*` env vars read via Vite's `loadEnv`.
+- **Dark mode**: the `theme` key in localStorage; with nothing stored the theme follows the system, light when it gives no preference. On Spatial pages the key is written only when the visitor presses the theme button, and `ThemeScript.astro` applies it before first paint (`sp-night theme-dark` or `sp-day`, plus `data-theme`, on `<html>`) and puts the light theme on while a page prints. On the showcase pages `BaseLayout.astro`'s head script stores the theme it resolves on every load and toggles `.theme-dark`, which drives Tailwind's dark mode there. The post page sends the theme to the Giscus frame.
+- **View transitions**: Astro `ClientRouter` in both layouts. Spatial scripts start per-page work on `astro:page-load`; a control's click or key listener may be bound once on `document` (KB D31). Components talk through `sp:pause`, `sp:layout` and, on home, `sp:pick`.
+- **External links**: `linkAttrs()` (`src/utils/links.ts`) in components, and the rehype plugin `src/autoNewTabExternalLinks.ts` inside Markdown (excludes localhost:4321), open external links in new tabs. Links drawn by Spatial components and links in post bodies say "(opens in a new tab)" to screen readers; other Markdown bodies (role stories, project bodies, the showcase chapters) do not yet.
+- **Analytics**: Google Analytics 4 through `src/layouts/components/Analytics.astro`, used by both layouts; Spatial pages send `content_group: main-site`. `PUBLIC_GTAG_MEASUREMENT_ID` is declared in the `env.schema` of `astro.config.mjs` (client/public).
+- **Comments**: Giscus in `[...slug].astro`, drawn only when all four `GISCUS_*` env vars are set (read via Vite's `loadEnv`), and loaded after the page.
 - **Site constants**: `src/consts.ts` holds name, title, tagline, social URLs.
-- **Utilities**: `src/utils.ts` has `slugify()`. `src/utils/posts.ts` provides `getSortedPosts()` and `getTagSlugMap()`; `src/utils/projects.ts` provides `getAllProjects()`.
+- **Utilities**: `src/utils.ts` has `slugify()`. `src/utils/posts.ts` provides `getSortedPosts()` and `getTagSlugMap()`; `src/utils/projects.ts` provides `getOrderedProjects()`, `PROJECT_ORDER` and `projectLead()`; `src/utils/experiences.ts` the roles; `src/utils/links.ts` `linkAttrs()`.
+- **Tailwind never scans Spatial files** (KB spec 3.14): `tailwind.config.mjs` excludes `src/components/spatial/`, `src/layouts/SpatialLayout.astro` and each Spatial page (the tag pages by their folder). A word in a scanned file can add a rule to the showcase pages' stylesheet.
 
 ### Styling
 
-Tailwind CSS with `@tailwindcss/typography` plugin. All colors flow through the semantic tokens in `src/styles/global.css` — never hard-code palette values in components. Page backgrounds are gradients + a grain overlay (see `.page-grad-*` and `.grain-overlay`). Motion respects `prefers-reduced-motion`; content shell is 1440px with 96px side padding at desktop (`.shell`).
+Main site: plain CSS in `src/styles/spatial/` over the design system's tokens; never hard-code palette values in components. It honours reduced motion, reduced transparency, more contrast and forced colours; a pause button stops every loop; every page is complete without JavaScript (enhanced styles hang off `html.js`). Showcase pages: Tailwind CSS with `@tailwindcss/typography` over the tokens in `src/styles/global.css`, a grain overlay (`.grain-overlay`), and a 1440px shell with 96px side padding at desktop (`.shell`). The `.page-grad-*` background rules in `global.css` do not reach the built stylesheet today: `BaseLayout` builds the class name at run time, so Tailwind drops them and the pages paint the flat `--surface` colour (a showcase follow-up).
 
 ## Environment Variables
 
