@@ -96,7 +96,7 @@ html.vt-theme .ps-h1{view-transition-name:none}
 /* with more contrast the header's tag links get the rim every control gets (D34, D38) */
 @media (prefers-contrast:more){.ps-tags .wr-tag{border:2px solid rgba(var(--sp-rgb),.6)}}
 /* forced colours remove fills: the lit contents item loses its tint and its bar, and a "don't" card and a code fence lose their edge */
-@media (forced-colors:active){.ps-ti.on{font-weight:700;text-decoration:underline}.ps-dont,.ps-article pre{border:1px solid CanvasText}}
+@media (forced-colors:active){.ps-ti.on{font-weight:700;text-decoration:underline}.ps-dont,.ps-article pre,.ps-article :not(pre)>code,.ps-track{border:1px solid CanvasText}.ps-bar{forced-color-adjust:none;background:Highlight}}
 /* print, beyond the package's rules: no comments; the brand line in black; code, tables and rules readable on paper; a long code line wraps instead of being cut off */
 @media print{
   .ps-comments{display:none!important}
