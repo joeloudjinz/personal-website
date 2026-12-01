@@ -104,7 +104,8 @@ html.vt-theme .ps-h1{view-transition-name:none}
   .ps-comments{display:none!important}
   .sp-brand{color:#000!important}
   .ps-article pre,.ps-article :not(pre)>code{background:#fff!important;border:1px solid #999!important}
-  .ps-article pre{white-space:pre-wrap;overflow:visible}
+  .ps-article pre{white-space:pre-wrap;overflow:visible!important}
+  .ps-tags .wr-tag{color:#000!important;background:none!important;border:1px solid #999!important}
   .ps-article th,.ps-article td,.ps-article hr,.ps-article .ps-credit{border-color:#999!important}
 }
 /* code colours, moved here from global.css (spec 2.3, D2). Shiki writes both themes onto every token as custom properties (astro.config.mjs: defaultColor false), and these pick the pair for the theme on <html>. The fence sits on the design system's own code background, not on the syntax theme's plain white */
