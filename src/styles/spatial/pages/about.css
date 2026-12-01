@@ -70,3 +70,5 @@ html:not(.js) .ab-toggle{display:none}
 .ab-story a:focus-visible,.ab-org a:focus-visible{outline:2px solid var(--sp-focus);outline-offset:2px;border-radius:3px}
 /* forced colours take fills away: the glance tiles get an edge, and the timeline's line and dots are drawn in the text colour */
 @media (forced-colors:active){.ab-stat{border:1px solid CanvasText}.ab-tl::before,.ab-role::before{background:CanvasText}}
+/* print: every role is printed as it stands without scripts, its story open and whole with every chip, and no "Read the story" toggle; the two-line brief and the "+N more" pill are for the folded card only (KB D72, F6) */
+@media print{.ab-toggle,.ab-role .ab-brief,.ab-role .ab-plus{display:none!important}.ab-role .ab-story{display:block!important}.ab-role .ab-extra{display:inline-flex!important}}
