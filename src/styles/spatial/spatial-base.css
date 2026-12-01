@@ -177,6 +177,8 @@ html:not(.js) .sp-card3d{position:relative;left:auto;width:auto;transform:none!i
 html:not(.js) .sp-card3d::after{opacity:0}
 html:not(.js) .sp-card3d .sp-desc,html:not(.js) .sp-card3d .sp-ver{opacity:1}
 html:not(.js) .sp-card3d.is-right{text-align:start}
+/* without scripts, above the phone layout, the stacked cards keep a readable width, so a cover is not drawn 600px tall (KB D60, D65) */
+@media (min-width:721px){html:not(.js) .sp-stage{align-items:center}html:not(.js) .sp-card3d{width:100%;max-width:36rem}}
 html:not(.js) .sp-card3d.is-right .sp-title{margin-left:0;max-width:none}
 html:not(.js) .sp-cardopen{display:inline-flex;align-items:center;min-height:44px}
 /* forced colours take fills away, and a dot is only a fill: the dots keep theirs, in the system's colours */
