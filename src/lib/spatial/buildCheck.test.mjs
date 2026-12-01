@@ -326,3 +326,13 @@ test('the Projects grid ends with one closing note, and its featured row is chec
   assert.deepEqual(projectsProblems(new Map([['/projects', plain('<h1>t</h1>')]]), PROJECTS), ['/projects: not built on SpatialLayout, so its invariants cannot be checked']);
   assert.deepEqual(projectsProblems(new Map([['/about', projectsPage]]), PROJECTS), []);
 });
+
+test('every light code colour on a Spatial page reads 4.5:1 on the fence; code the check cannot read is a problem', () => {
+  const code = (...hexes) => spatial(`<h1>t</h1><pre class="astro-code" style="--shiki-light:#0E1116"><code>${
+    hexes.map((hex) => `<span style="--shiki-light:${hex};--shiki-dark:#FFFFFF">x</span>`).join('')}</code></pre>`);
+  assert.deepEqual(pageProblems('/p', code('#A0111F', '#024C1A')), []);
+  assert.equal(pageProblems('/p', code('#D73A49', '#d73a49', '#22863A')).length, 2);
+  assert.equal(pageProblems('/p', code('#66707B')).length, 1);
+  assert.equal(pageProblems('/p', spatial('<h1>t</h1><pre class="astro-code"><code>x</code></pre>')).length, 1);
+  assert.deepEqual(pageProblems('/p', plain('<pre class="astro-code" style="--shiki-light:#D73A49"></pre>')), []);
+});

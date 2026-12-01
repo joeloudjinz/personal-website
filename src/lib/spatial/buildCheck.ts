@@ -71,6 +71,18 @@ export function distPath(file: string): string {
     .replace(/^\/+|\/+$/g, '');
 }
 
+/** The light theme's code fence, `--cream-deep` (post.css). Every light code colour must read 4.5:1 on it (KB D48). */
+const FENCE = '#EEE2C6';
+const luminance = (hex: string): number => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string): number => {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+};
+
 /** A page on SpatialLayout carries `data-sp-root` on its root element. */
 export function isSpatialPage(html: string): boolean {
   return /<html[^>]*\sdata-sp-root[\s>=]/.test(html);
@@ -85,6 +97,13 @@ export function pageProblems(path: string, html: string): string[] {
   if (isSpatialPage(html)) {
     const count = (html.match(/<h1[\s>]/gi) ?? []).length;
     if (count !== 1) problems.push(`${path}: ${count} <h1> elements, and a page needs exactly one`);
+
+    const light = new Set([...html.matchAll(/--shiki-light:(#[0-9a-fA-F]{6})\b/g)].map(([, hex]) => hex.toUpperCase()));
+    if (html.includes('class="astro-code') && light.size === 0) problems.push(`${path}: a code block whose light colours the check cannot read`);
+    for (const hex of light) {
+      const ratio = contrast(hex, FENCE);
+      if (ratio < 4.5) problems.push(`${path}: the light code colour ${hex} reads ${ratio.toFixed(2)}:1 on the fence ${FENCE}, and code needs 4.5:1 (KB D48)`);
+    }
   }
   return problems;
 }
