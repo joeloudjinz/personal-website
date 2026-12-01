@@ -144,7 +144,9 @@ const relLinks = (html: string, token: string): string[] =>
  * - The tag index: the number on a pill is the number of rows on that tag's page.
  * A topic control or a tag pill the check cannot read is a problem too, so a
  * change to their markup fails the build instead of passing unchecked.
- * Only Spatial pages are read, and a page that shows none of these raises nothing.
+ * Only Spatial pages are read. `/posts` must show the kicker, and the topic control
+ * when a row carries a topic; `/tags` must hold one pill per built tag page. Any
+ * other page that shows none of these raises nothing.
  */
 export function countProblems(pages: ReadonlyMap<string, string>): string[] {
   const rowsOf = (html: string): string[] => html.match(ROW) ?? [];
@@ -171,6 +173,17 @@ export function countProblems(pages: ReadonlyMap<string, string>): string[] {
         const listed = id === 'all' ? rows.length : rows.filter((row) => row.includes(` data-topic="${id}"`)).length;
         if (shown !== listed) problems.push(`${path}: the option "${text.trim()}" does not match the ${listed} row(s) it would show`);
       }
+    }
+    // keyed on the route, so a reworded kicker or a renamed control fails instead of passing unread.
+    // No control is right only when no row carries a topic (spec rule 3.4)
+    const topical = rows.some((row) => row.includes(' data-topic="'));
+    if (path === '/posts' && (!kicker || (control === undefined && topical))) {
+      problems.push('/posts: the check cannot read the kicker ("… posts and counting") or the topic control (data-seg="topic")');
+    }
+    if (path === '/tags') {
+      const routes = [...pages.keys()].filter((route) => /^\/tags\/[^/]+$/.test(route)).length;
+      const pills = html.match(PILL)?.length ?? 0;
+      if (pills !== routes) problems.push(`/tags: ${pills} tag pill(s), and ${routes} tag page(s) are built`);
     }
 
     for (const { 0: pill, index } of html.matchAll(PILL)) {

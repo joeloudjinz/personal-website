@@ -67,7 +67,8 @@ test('a tag pill shows the number of posts on that tag page', () => {
   const page = spatial(`<h1>t</h1>${row()}${row()}`);
   assert.deepEqual(countProblems(new Map([['/tags', index(2)], ['/tags/ai', page]])), []);
   assert.equal(countProblems(new Map([['/tags', index(3)], ['/tags/ai', page]])).length, 1);
-  assert.equal(countProblems(new Map([['/tags', index(2)]])).length, 1);
+  // the pill's page is missing: its count is wrong, and the index has a pill for a page that is not built
+  assert.equal(countProblems(new Map([['/tags', index(2)]])).length, 2);
   // markup drift: a pill is found by its class token, and one the check cannot read is a problem
   const drifted = (html) => countProblems(new Map([['/tags', html], ['/tags/ai', page]])).length;
   assert.equal(drifted(index(3).replace('class="tg-pill"', 'class="tg-pill sp-li"')), 1);
@@ -349,4 +350,17 @@ test('an id is used once on a Spatial page; scripts, styles, comments and text a
   assert.deepEqual(pageProblems('/x', spatial(quiet + '<h1 data-id="main" id="a">t</h1><main id="main"></main>' + quiet)), []);
   assert.deepEqual(pageProblems('/x', spatial(quiet + '<h1>t</h1><main id="main"></main><h2 id="main">Main</h2><h3 id="main"></h3><p id="b"></p><p title="a > b" id="b"></p>' + quiet)), ['/x: an id used more than once: main, b']);
   assert.deepEqual(pageProblems('/x', plain('<p id="a"></p><p id="a"></p>')), []);
+});
+
+test('the Writing page shows its kicker and topic control, and the tag index one pill per built tag page', () => {
+  const writing = spatial(`<h1>t</h1><p class="sp-kick">Field notes · 1 posts and counting</p>${control(['all', 'All · 1'], ['design', 'System design · 1'])}${row('design')}`);
+  assert.deepEqual(countProblems(new Map([['/posts', writing]])), []);
+  assert.equal(countProblems(new Map([['/posts', writing.replace('1 posts and counting', '1 post, and counting')]])).length, 1);
+  assert.equal(countProblems(new Map([['/posts', writing.replace('data-seg="topic"', 'data-seg="subject"')]])).length, 1);
+  // no post carries a topic: the page draws no control (spec rule 3.4), and that is not a problem
+  assert.deepEqual(countProblems(new Map([['/posts', spatial(`<h1>t</h1><p class="sp-kick">Field notes · 1 posts and counting</p>${row()}`)]])), []);
+  const pill = (slug) => `<a class="tg-pill" href="/tags/${slug}/">${slug}<span class="tg-n">1</span></a>`;
+  const page = spatial(`<h1>t</h1>${row()}`);
+  assert.deepEqual(countProblems(new Map([['/tags', spatial(`<h1>t</h1>${pill('a')}${pill('b')}`)], ['/tags/a', page], ['/tags/b', page]])), []);
+  assert.equal(countProblems(new Map([['/tags', spatial(`<h1>t</h1>${pill('a')}`)], ['/tags/a', page], ['/tags/b', page]])).length, 1);
 });
