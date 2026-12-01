@@ -38,3 +38,27 @@ export function contentsOf(headings: readonly { depth: number; slug: string; tex
     .filter((heading) => heading.depth === 2 && heading.slug !== 'footnote-label')
     .map((heading) => ({ id: heading.slug, label: heading.text }));
 }
+
+/** The contents panel's band: a heading in the top 45% of the viewport counts as being read. In percent, so the observer's margin is written from it. */
+export const READING_BAND = 45;
+
+/**
+ * The contents panel's lit item: the index of the heading being read, worked out from every heading's
+ * box (top to bottom, as getBoundingClientRect gives them) and the viewport's height. The one nearest
+ * the top among those in the band; with none in it, the last one above the viewport; and at the very
+ * top, with none in the band and none above, the first one.
+ */
+export function readingIndex(boxes: readonly { top: number; bottom: number }[], viewport: number): number {
+  const line = (viewport * READING_BAND) / 100;
+  let inBand = -1;
+  let above = -1;
+  boxes.forEach((box, i) => {
+    if (box.bottom > 0 && box.top < line) {
+      if (inBand < 0 || box.top < boxes[inBand].top) inBand = i;
+    } else if (box.bottom <= 0) {
+      above = i;
+    }
+  });
+  if (inBand >= 0) return inBand;
+  return above >= 0 ? above : 0;
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { contentsOf, neighbours, postDate, readingMinutes } from './post.ts';
+import { READING_BAND, contentsOf, neighbours, postDate, readingIndex, readingMinutes } from './post.ts';
 // Run in a zone west of Greenwich: a UTC-midnight date falls on the previous local day there, so a local-time read fails the date test.
 process.env.TZ = 'America/Los_Angeles';
 
@@ -37,4 +37,27 @@ test('the contents list holds the h2s, in order, and nothing deeper or higher', 
 
 test('the contents list leaves out the hidden footnotes heading that GFM adds', () => {
   assert.deepEqual(contentsOf([{ depth: 2, slug: 'a', text: 'A' }, { depth: 2, slug: 'footnote-label', text: 'Footnotes' }]), [{ id: 'a', label: 'A' }]);
+});
+
+test('the contents panel lights the heading being read, worked out from every heading', () => {
+  // headings 40px high at these tops, in a viewport 1000px high: the band is its top 450px
+  const lit = (...tops) => readingIndex(tops.map((top) => ({ top, bottom: top + 40 })), 1000);
+  assert.equal(READING_BAND, 45);
+  // one heading in the band
+  assert.equal(lit(100, 900, 1700), 0);
+  assert.equal(lit(-700, 100, 900), 1);
+  // two short sections in the band: the one nearest the top, so the lit item does not switch when a scroll stops
+  assert.equal(lit(100, 400, 1700), 0);
+  assert.equal(lit(-700, 60, 300), 1);
+  // a heading cut by the top edge is still in the band; the band ends at its line
+  assert.equal(lit(-20, 400, 1700), 0);
+  assert.equal(lit(-500, 449), 1);
+  assert.equal(lit(-500, 450), 0);
+  // none in the band: the last one above the viewport
+  assert.equal(lit(-900, -300, 700), 1);
+  // a jump to the page's end carries every heading above the viewport: the last one
+  assert.equal(lit(-2600, -1800, -1000), 2);
+  // a jump to the very top: none in the band and none above, so the first one, not a stale item
+  assert.equal(lit(600, 1400, 2200), 0);
+  assert.equal(readingIndex([{ top: 600, bottom: 640 }], 1000), 0);
 });
