@@ -343,3 +343,10 @@ test('every light code colour on a Spatial page reads 4.5:1 on the fence; code t
   assert.equal(pageProblems('/p', spatial('<h1>t</h1><pre class="astro-code"><code>x</code></pre>')).length, 1);
   assert.deepEqual(pageProblems('/p', plain('<pre class="astro-code" style="--shiki-light:#D73A49"></pre>')), []);
 });
+
+test('an id is used once on a Spatial page; scripts, styles, comments and text are left out', () => {
+  const quiet = '<style>/* <p id="a"> */</style><script>const s = \'<p id="a">\';</script><!--<p id="a">--><code>&#x3C;p id="a"></code>';
+  assert.deepEqual(pageProblems('/x', spatial(quiet + '<h1 data-id="main" id="a">t</h1><main id="main"></main>' + quiet)), []);
+  assert.deepEqual(pageProblems('/x', spatial(quiet + '<h1>t</h1><main id="main"></main><h2 id="main">Main</h2><h3 id="main"></h3><p id="b"></p><p title="a > b" id="b"></p>' + quiet)), ['/x: an id used more than once: main, b']);
+  assert.deepEqual(pageProblems('/x', plain('<p id="a"></p><p id="a"></p>')), []);
+});

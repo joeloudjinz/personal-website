@@ -49,7 +49,11 @@ export const REQUIRED_ROUTES = [
   '/tags/system-design',
   '/tags/system-prompts',
   '/tags/testing',
-  '/tags/web-frontend'
+  '/tags/web-frontend',
+  // the three showcase pages, built here and deployed to their own subdomains (scripts/subdomain/)
+  '/inzsh',
+  '/joeinz-ds',
+  '/hanotna-app'
 ];
 
 /** Board review notes and data placeholders from the design package. None may reach a visitor. */
@@ -97,6 +101,12 @@ export function pageProblems(path: string, html: string): string[] {
   if (isSpatialPage(html)) {
     const count = (html.match(/<h1[\s>]/gi) ?? []).length;
     if (count !== 1) problems.push(`${path}: ${count} <h1> elements, and a page needs exactly one`);
+
+    // an h2 titled "Contact" or "Main" would take #contact or #main from the contact card or the skip link
+    // ids are read inside tags only, with comments, scripts and styles set aside: a post that shows id="…" in a code sample has no second element
+    const ids = [...html.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>/g, '').matchAll(/<\w(?:[^>"']|"[^"]*"|'[^']*')*?\sid="([^"]*)"/g)].map(([, id]) => id);
+    const twice = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+    if (twice.length > 0) problems.push(`${path}: an id used more than once: ${twice.join(', ')}`);
 
     const light = new Set([...html.matchAll(/--shiki-light:(#[0-9a-fA-F]{6})\b/g)].map(([, hex]) => hex.toUpperCase()));
     if (html.includes('class="astro-code') && light.size === 0) problems.push(`${path}: a code block whose light colours the check cannot read`);
