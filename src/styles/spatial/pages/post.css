@@ -109,6 +109,7 @@ html.vt-theme .ps-h1{view-transition-name:none}
 /* print, beyond the package's rules: no comments; the brand line in black; code, tables and rules readable on paper; a long code line wraps instead of being cut off */
 @media print{
   .ps-comments{display:none!important}
+  .ps-article{break-inside:auto!important}
   .sp-brand{color:#000!important}
   .ps-article pre,.ps-article :not(pre)>code{background:#fff!important;border:1px solid #999!important}
   .ps-article pre{white-space:pre-wrap;overflow:visible!important}
