@@ -39,7 +39,7 @@ const titleId = `pj-${id}`;
 <article class="sp-win sp-tint pj-card sp-li" aria-labelledby={titleId} data-pj={id} data-cats={categories.join(' ')}>
   <span class="sp-pv" set:html={cover}></span>
   {(meta.version || meta.status) && (
-    <p class="pj-meta">{meta.version && <span class="pj-ver">{meta.version}</span>}{meta.status && <span class:list={['pj-status', meta.status.className]}>{meta.status.label}</span>}</p>
+    <p class="pj-meta">{meta.version && <span class="pj-ver">{meta.version}</span>}{meta.version && meta.status && ' '}{meta.status && <span class:list={['pj-status', meta.status.className]}>{meta.status.label}</span>}</p>
   )}
   <h3 id={titleId} class="pj-name">{name}</h3>
   <div class="pj-desc"><Content /></div>
