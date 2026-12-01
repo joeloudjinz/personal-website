@@ -10,6 +10,8 @@ test('reading time is the word count at 200 a minute, rounded up, and never unde
   assert.equal(readingMinutes(words(200)), 1);
   assert.equal(readingMinutes(words(201)), 2);
   assert.equal(readingMinutes(words(1000)), 5);
+  // new lines and tabs part words too
+  assert.equal(readingMinutes(`${words(200).replaceAll(' ', '\n')}\n\tword`), 2);
 });
 
 test('a post date reads "Jan 03, 2026": the calendar day, kept in UTC', () => {
@@ -31,4 +33,8 @@ test('the contents list holds the h2s, in order, and nothing deeper or higher', 
     { depth: 2, slug: 'the-main-takeaway', text: 'The Main Takeaway' }
   ]), [{ id: 'introduction', label: 'Introduction' }, { id: 'the-main-takeaway', label: 'The Main Takeaway' }]);
   assert.deepEqual(contentsOf([{ depth: 1, slug: 'title', text: 'Title' }]), []);
+});
+
+test('the contents list leaves out the hidden footnotes heading that GFM adds', () => {
+  assert.deepEqual(contentsOf([{ depth: 2, slug: 'a', text: 'A' }, { depth: 2, slug: 'footnote-label', text: 'Footnotes' }]), [{ id: 'a', label: 'A' }]);
 });

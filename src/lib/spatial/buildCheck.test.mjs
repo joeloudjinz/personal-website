@@ -123,6 +123,13 @@ test('the contents panel links to the body\'s h2s, in order, and is drawn only f
   assert.equal(check(postPage().replace('class="sp-win sp-tint ps-article fx-zone"', 'class="sp-win sp-tint"')).length, 1);
   assert.equal(check(postPage().replace('class="sp-orn ps-toc"', 'class="sp-orn"')).length, 1);
   assert.deepEqual(check(postPage().replace('class="sp-orn ps-toc"', 'class="ps-toc sp-orn"')), []);
+  // the body ends where its window closes: an aside or a section inside a post stays in it; GFM's footnotes heading is left out
+  const inside = (extra) => postPage().replace('<p>x</p></div>', `<p>x</p>${extra}</div>`);
+  const three = '<a href="#two" class="ps-ti">two</a><a href="#three" class="ps-ti">three</a>';
+  assert.deepEqual(check(inside('<aside><h2 id="three">three</h2></aside>').replace('<a href="#two" class="ps-ti">two</a>', three)), []);
+  assert.equal(check(inside('<aside><h2 id="three">three</h2></aside>')).length, 1);
+  assert.deepEqual(check(inside('<section data-footnotes><h2 id="footnote-label">Footnotes</h2><div><p>n</p></div></section>')), []);
+  assert.equal(check(postPage().replaceAll('</div>', '')).length, 1);
 });
 
 // The About page cut down to what aboutProblems reads, and the content it is checked against.

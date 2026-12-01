@@ -224,10 +224,23 @@ export function postProblems(pages: ReadonlyMap<string, string>): string[] {
       problems.push(`${path}: the check cannot find the post's body`);
       return;
     }
-    // the body runs to the first aside, nav or section after it: the panel, or what follows the article
+    // the body is the article window's own content: it ends where that <div> closes, counted by depth, so an aside
+    // or a section inside a post stays in it. GFM's hidden footnotes heading is not a section (see contentsOf).
     const rest = html.slice(body.index + body[0].length);
-    const end = rest.search(/<(?:aside|nav|section)\b/);
-    const heads = (end < 0 ? rest : rest.slice(0, end)).match(/<h2\b[^>]*>/g) ?? [];
+    let depth = 1;
+    let end = -1;
+    for (const tag of rest.matchAll(/<(\/?)div\b[^>]*>/g)) {
+      depth += tag[1] ? -1 : 1;
+      if (depth === 0) {
+        end = tag.index;
+        break;
+      }
+    }
+    if (end < 0) {
+      problems.push(`${path}: the check cannot find where the post's body ends`);
+      return;
+    }
+    const heads = (rest.slice(0, end).match(/<h2\b[^>]*>/g) ?? []).filter((head) => !/\sid="footnote-label"/.test(head));
     const ids = heads.length < 2 ? [] : heads.map((head) => /\sid="([^"]+)"/.exec(head)?.[1] ?? '(no id)');
     const toc = TOC.exec(html)?.[1];
     const listed = toc === undefined ? [] : [...toc.matchAll(/<a\b[^>]*\shref="#([^"]*)"/g)].map(([, id]) => id);

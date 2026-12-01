@@ -29,7 +29,12 @@ export function neighbours<T>(posts: readonly T[], index: number): { older: T | 
   return { older: posts[index + 1] ?? null, newer: posts[index - 1] ?? null };
 }
 
-/** The contents panel's links: the body's h2s, in order. The panel is drawn only for two or more (spec rule 3.4). */
+/**
+ * The contents panel's links: the body's h2s, in order. The panel is drawn only for two or more (spec rule 3.4).
+ * GFM footnotes add a hidden h2, "footnote-label", to the headings Astro reports: it is not a section of the post.
+ */
 export function contentsOf(headings: readonly { depth: number; slug: string; text: string }[]): { id: string; label: string }[] {
-  return headings.filter((heading) => heading.depth === 2).map((heading) => ({ id: heading.slug, label: heading.text }));
+  return headings
+    .filter((heading) => heading.depth === 2 && heading.slug !== 'footnote-label')
+    .map((heading) => ({ id: heading.slug, label: heading.text }));
 }
