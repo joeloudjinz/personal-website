@@ -11,10 +11,10 @@ body{margin:0;font-family:var(--font-sans)}
 a{color:var(--sp-ink)}a:hover{color:var(--sp-acc)}
 /* fix 13: a class that sets display must never beat the hidden attribute (filtered cards and rows) */
 [hidden]{display:none!important}
-.sp-win{box-sizing:border-box;border-radius:34px;background:rgba(var(--sp-rgb),.07);border:1px solid rgba(var(--sp-rgb),.16);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);box-shadow:0 60px 100px -45px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,253,246,.16)}
+.sp-win{box-sizing:border-box;border-radius:34px;background:rgba(var(--sp-rgb),.07);border:1px solid rgba(var(--sp-rgb),.16);/* autoprefixer: ignore next */-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);box-shadow:0 60px 100px -45px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,253,246,.16)}
 .sp-back{background:rgba(var(--sp-rgb),.045);border-color:rgba(var(--sp-rgb),.11);box-shadow:0 40px 80px -40px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,253,246,.1)}
 .sp-grab{width:64px;height:6px;margin:.85rem auto 0;border-radius:999px;background:rgba(var(--sp-rgb),.28)}
-.sp-orn{display:inline-flex;flex-wrap:nowrap;gap:.25rem;padding:.35rem;border-radius:999px;background:rgba(38,46,74,.78);border:1px solid rgba(var(--sp-rgb),.18);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 24px 50px -22px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,253,246,.14)}
+.sp-orn{display:inline-flex;flex-wrap:nowrap;gap:.25rem;padding:.35rem;border-radius:999px;background:rgba(38,46,74,.78);border:1px solid rgba(var(--sp-rgb),.18);/* autoprefixer: ignore next */-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 24px 50px -22px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,253,246,.14)}
 .sp-tab{min-height:44px;padding:0 1.15rem;border:0;border-radius:999px;background:transparent;color:var(--sp-ink-2);font-family:var(--font-sans);font-size:.9375rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:transform .5s linear(0,.18,.56,.94,1.12,1.08,1.01,.99,1),background .25s ease,color .25s ease}
 .sp-tab:hover{color:var(--sp-ink);background:rgba(var(--sp-rgb),.08)}
 .sp-tab.on{color:var(--sp-ink);background:rgba(var(--sp-rgb),.2);box-shadow:inset 0 1px 0 rgba(255,253,246,.25),0 8px 18px -10px rgba(0,0,0,.7)}
@@ -29,7 +29,7 @@ a{color:var(--sp-ink)}a:hover{color:var(--sp-acc)}
 .sp-pri:hover{color:var(--choc-ink)}
 .sp-sec{background:rgba(var(--sp-rgb),.12);border:1px solid rgba(var(--sp-rgb),.26);color:var(--sp-ink);box-shadow:inset 0 1px 0 rgba(255,253,246,.18)}
 .sp-well{margin:0;padding:1.1rem 1.25rem;border-radius:22px;background:rgba(10,13,26,.32);box-shadow:inset 0 2px 10px rgba(0,0,0,.4),inset 0 -1px 0 rgba(255,253,246,.06)}
-.sp-nav{position:sticky;top:2rem;z-index:5;flex:0 0 auto;margin-top:5.5rem;display:flex;flex-direction:column;gap:.5rem;padding:.6rem;border-radius:999px;background:rgba(var(--sp-rgb),.08);border:1px solid rgba(var(--sp-rgb),.18);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);box-shadow:0 30px 60px -30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,253,246,.14)}
+.sp-nav{position:sticky;top:2rem;z-index:5;flex:0 0 auto;margin-top:5.5rem;display:flex;flex-direction:column;gap:.5rem;padding:.6rem;border-radius:999px;background:rgba(var(--sp-rgb),.08);border:1px solid rgba(var(--sp-rgb),.18);/* autoprefixer: ignore next */-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);box-shadow:0 30px 60px -30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,253,246,.14)}
 .sp-tilt-l{transform:rotateY(10deg) scale(.96);transform-origin:right center}
 .sp-tilt-r{transform:rotateY(-10deg) scale(.96);transform-origin:left center}
 @media (prefers-reduced-motion:reduce){.sp-tab,.sp-ico{transition:none}.sp-ico:hover,.sp-ico.on{transform:none}}
@@ -148,7 +148,7 @@ html.js .cmap .cm-pin{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.sp-mat,.sp-swap,.sp-proof,.sp-li,.sp-float,.sp-drift,.sp-glow{animation:none!important}.sp-par,.sp-card3d,.sp-pill,.sp-tab,.sp-dot::before,.sp-iconbtn{transition:none!important}}
 @media (max-width:720px){.sp-stage{height:auto;display:flex;flex-direction:column;gap:1rem;perspective:none}.sp-card3d{position:relative;left:auto;width:auto;transform:none!important;opacity:1!important;filter:none!important}}
 /* v2 · glass materials: clear (chrome) · regular (windows) · tinted (text-dense) */
-.sp-win{background:linear-gradient(180deg,rgba(var(--sp-rgb),.1),rgba(var(--sp-rgb),.04)),rgba(24,32,58,.55);border-color:rgba(var(--sp-rgb),.16);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%)}
+.sp-win{background:linear-gradient(180deg,rgba(var(--sp-rgb),.1),rgba(var(--sp-rgb),.04)),rgba(24,32,58,.55);border-color:rgba(var(--sp-rgb),.16);/* autoprefixer: ignore next */-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%)}
 .sp-tint{background:linear-gradient(180deg,rgba(var(--sp-rgb),.07),rgba(var(--sp-rgb),.03)),rgba(20,26,46,.84);border-color:rgba(var(--sp-rgb),.2)}
 .sp-kick{display:inline-flex;align-items:center;gap:.6rem;color:var(--sp-ink-2)}
 .sp-kick::before{content:"";width:1.4rem;height:2px;border-radius:2px;background:var(--caramel-bright)}
@@ -234,11 +234,11 @@ a.sp-toolchip::after{content:"";position:absolute;inset:-5px 0}
 /* focus you can see on glass */
 .sp-tab:focus-visible,.sp-ico:focus-visible,.sp-card3d:focus-visible,.sp-dot:focus-visible,.sp-btn:focus-visible,.sp-iconbtn:focus-visible,.sp-replay:focus-visible,.sp-chiplink:focus-visible,.sp-toolchip:focus-visible,.sp-textlink:focus-visible,.sp-avail:focus-visible,.sp-nav a:focus-visible{outline:2px solid var(--sp-focus);outline-offset:3px}
 /* less transparency, more contrast, no backdrop-filter */
-.glass-solid .sp-win,.glass-solid .sp-orn,.glass-solid .sp-nav{background:#232A44;-webkit-backdrop-filter:none;backdrop-filter:none}
+.glass-solid .sp-win,.glass-solid .sp-orn,.glass-solid .sp-nav{background:#232A44;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}
 .glass-solid .sp-tint{background:#1E2439}
 .glass-contrast{--cream-muted:#E4DCC8}
 .glass-contrast .sp-win,.glass-contrast .sp-orn,.glass-contrast .sp-nav{border:2px solid rgba(var(--sp-rgb),.6)}
-@media (prefers-reduced-transparency:reduce){.sp-win,.sp-orn,.sp-nav{background:#232A44;-webkit-backdrop-filter:none;backdrop-filter:none}.sp-tint{background:#1E2439}}
+@media (prefers-reduced-transparency:reduce){.sp-win,.sp-orn,.sp-nav{background:#232A44;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}.sp-tint{background:#1E2439}}
 @media (prefers-contrast:more){.sp-win,.sp-orn,.sp-nav,.sp-iconbtn{border:2px solid rgba(var(--sp-rgb),.6)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sp-win,.sp-orn,.sp-nav{background:#232A44}.sp-tint{background:#1E2439}}
 .still .sp-avail-dot{animation-play-state:paused}
@@ -253,7 +253,7 @@ a.sp-toolchip::after{content:"";position:absolute;inset:-5px 0}
 /* with more contrast the muted ink comes close to the ink, and in the light theme the pill barely differs from the capsule: the pressed option is underlined as well */
 @media (prefers-contrast:more){.sp-tab[aria-pressed="true"],.sp-tab[aria-selected="true"]{text-decoration:underline;text-underline-offset:.25em}}
 /* D45: the status pill is clear glass like the nav, with the nav's blur (docs/01, the clear material) */
-.sp-status{background:rgba(var(--sp-rgb),.08);border:1px solid rgba(var(--sp-rgb),.16);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%)}
+.sp-status{background:rgba(var(--sp-rgb),.08);border:1px solid rgba(var(--sp-rgb),.16);/* autoprefixer: ignore next */-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%)}
 /* D34: with more contrast the status pill gets the same rim as the windows, the ornaments and the nav, in both of its states.
    The pill sets its own border (.sp-status just above, .sp-avail under "status"), so its rim has to come after them. */
 @media (prefers-contrast:more){.sp-status,.sp-avail{border:2px solid rgba(var(--sp-rgb),.6)}}
@@ -272,8 +272,8 @@ a.sp-toolchip::after{content:"";position:absolute;inset:-5px 0}
 .sp-day .sp-kick{color:var(--choc)}
 .sp-day .sp-avail{background:rgba(198,138,69,.18);border-color:rgba(176,122,60,.5)}
 .sp-day .sp-glow{background:radial-gradient(circle at 80% 10%,rgba(198,138,69,.28),rgba(198,138,69,0) 55%)}
-.sp-day.glass-solid .sp-win,.sp-day.glass-solid .sp-tint,.sp-day.glass-solid .sp-orn,.sp-day.glass-solid .sp-nav,.sp-day.glass-solid .sp-status{background:#FFFDF6;-webkit-backdrop-filter:none;backdrop-filter:none}
-@media (prefers-reduced-transparency:reduce){.sp-day .sp-win,.sp-day .sp-tint,.sp-day .sp-orn,.sp-day .sp-nav,.sp-day .sp-status{background:#FFFDF6;-webkit-backdrop-filter:none;backdrop-filter:none}}
+.sp-day.glass-solid .sp-win,.sp-day.glass-solid .sp-tint,.sp-day.glass-solid .sp-orn,.sp-day.glass-solid .sp-nav,.sp-day.glass-solid .sp-status{background:#FFFDF6;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-reduced-transparency:reduce){.sp-day .sp-win,.sp-day .sp-tint,.sp-day .sp-orn,.sp-day .sp-nav,.sp-day .sp-status{background:#FFFDF6;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* the day glass resets border-color above, so the prefers-contrast rim is repeated for the light theme */
 @media (prefers-contrast:more){.sp-day .sp-win,.sp-day .sp-orn,.sp-day .sp-nav,.sp-day .sp-status,.sp-day .sp-avail,.sp-day .sp-iconbtn{border:2px solid rgba(var(--sp-rgb),.6)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sp-day .sp-win,.sp-day .sp-tint,.sp-day .sp-orn,.sp-day .sp-nav,.sp-day .sp-status{background:#FFFDF6}}
@@ -335,13 +335,13 @@ html.vt-theme::view-transition-new(root){animation:spReveal .9s var(--spring-gli
 /* round 2 · proof panel on tinted glass: caramel text on it measures 4.8:1 (4.2:1 on the clear ornament) */
 .sp-orn.sp-proof{background:linear-gradient(180deg,rgba(var(--sp-rgb),.07),rgba(var(--sp-rgb),.03)),var(--sp-tint-bg);border-color:rgba(var(--sp-rgb),.2)}
 .sp-day .sp-orn.sp-proof{background:var(--sp-tint-bg);border-color:rgba(255,255,255,.85)}
-.glass-solid .sp-orn.sp-proof{background:#1E2439;-webkit-backdrop-filter:none;backdrop-filter:none}
+.glass-solid .sp-orn.sp-proof{background:#1E2439;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}
 .sp-day.glass-solid .sp-orn.sp-proof{background:#FFFDF6}
-@media (prefers-reduced-transparency:reduce){.sp-orn.sp-proof{background:#1E2439;-webkit-backdrop-filter:none;backdrop-filter:none}.sp-day .sp-orn.sp-proof{background:#FFFDF6}}
+@media (prefers-reduced-transparency:reduce){.sp-orn.sp-proof{background:#1E2439;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}.sp-day .sp-orn.sp-proof{background:#FFFDF6}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sp-orn.sp-proof{background:#1E2439}.sp-day .sp-orn.sp-proof{background:#FFFDF6}}
 /* round 2 · reduced transparency: the status pill turns solid too (it stayed translucent in the dark theme) */
-.glass-solid .sp-status{background:#232A44;-webkit-backdrop-filter:none;backdrop-filter:none}
-@media (prefers-reduced-transparency:reduce){.sp-status{background:#232A44;-webkit-backdrop-filter:none;backdrop-filter:none}.sp-day .sp-status{background:#FFFDF6}}
+.glass-solid .sp-status{background:#232A44;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-reduced-transparency:reduce){.sp-status{background:#232A44;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}.sp-day .sp-status{background:#FFFDF6}}
 /* D45: with no blur to soften what passes behind it, the dark pill takes the solid material. It has to come after the pill's own rule, which has the same weight */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sp-status{background:#232A44}}
 /* round 2 · windows behind the focus show the title only: the version hides with the description */
@@ -392,7 +392,7 @@ html{scroll-padding-bottom:0}
 .sp-foot-in{padding-bottom:1rem!important}
 }
 /* fix 10: the bar's own fill and border come after the edge-state rules above, so those are repeated here */
-@media (max-width:720px) and (prefers-reduced-transparency:reduce){.sp-nav{background:#232A44;-webkit-backdrop-filter:none;backdrop-filter:none}.sp-day .sp-nav{background:#FFFDF6}}
+@media (max-width:720px) and (prefers-reduced-transparency:reduce){.sp-nav{background:#232A44;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}.sp-day .sp-nav{background:#FFFDF6}}
 @media (max-width:720px) and (prefers-contrast:more){.sp-nav,.sp-day .sp-nav{border:2px solid rgba(var(--sp-rgb),.6)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){@media (max-width:720px){.sp-nav{background:#232A44}.sp-day .sp-nav{background:#FFFDF6}}}
 /* quiet field */

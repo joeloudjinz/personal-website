@@ -48,7 +48,7 @@
   .fx,.fx-legend,.sp-drift,.sp-nav,.sp-iconbtn,.sp-status,.sp-avail,.ps-toc,.ps-next,.ps-author,#contact,footer{display:none!important}
   .voice-editorial{background:#fff!important;color:#000!important}
   .ps-layout{display:block}
-  .ps-article{padding:0!important;background:#fff!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .ps-article{padding:0!important;background:#fff!important;border:0!important;box-shadow:none!important;/* autoprefixer: ignore next */-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .ps-article *,.ps-head *{color:#000!important}
   .ps-do,.ps-dont,.ps-article blockquote{background:#fff!important;border:1px solid #999!important}
 }
