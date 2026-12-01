@@ -79,7 +79,7 @@
 /* code: the design system's developer layer gives the background, the ink and the inline look; the fence's shape is the design's. A long line scrolls inside the fence, which takes focus (Shiki gives it tabindex="0") and draws its ring outside itself, where nothing clips */
 .ps-article pre{margin:1.2rem 0;padding:1rem 1.2rem;border-radius:18px;overflow-x:auto;font-size:.875rem;line-height:1.6}
 .ps-article pre:focus-visible{outline:2px solid var(--sp-focus);outline-offset:3px}
-/* tables: full width, hairline rows, the header in the label style. On phones a table scrolls sideways inside itself, and the page never does */
+/* tables: full width, hairline rows, the header in the label style. Up to 980px a table scrolls sideways inside itself, and the page never does (the rule is further down) */
 .ps-article table{width:100%;margin:1.4rem 0;border-collapse:collapse;font-size:.9375rem;line-height:1.5}
 .ps-article th{padding:.6rem .8rem;text-align:left;vertical-align:bottom;font-size:var(--fs-label);font-weight:600;letter-spacing:var(--ls-kicker);text-transform:uppercase;color:var(--sp-ink-2);border-bottom:1px solid rgba(var(--sp-rgb),.2)}
 .ps-article td{padding:.6rem .8rem;vertical-align:top;border-top:1px solid rgba(var(--sp-rgb),.12)}
@@ -89,7 +89,9 @@
 /* comments (spec 2.3, D2): below the article, at its width, on tinted glass; the field keeps out of them as it does of the article. Without scripts Giscus cannot load, so the window is not drawn (spec 3.9) */
 .ps-comments{grid-column:1;padding:1.6rem 2rem;border-radius:34px}
 html:not(.js) .ps-comments{display:none}
-@media (max-width:620px){.ps-next>.ps-r:only-child{grid-column:auto}.ps-article table{display:block;max-width:100%;overflow-x:auto}.ps-comments{padding:1.2rem 1rem}}
+@media (max-width:620px){.ps-next>.ps-r:only-child{grid-column:auto}.ps-comments{padding:1.2rem 1rem}}
+/* a wide table scrolls inside itself while the article is one column, up to 980px. Known limit: beside the contents panel the column is narrower still (454px at 981, 638px from 1165 up), and there a table wider than the column leaves its window; today's widest needs 410px. When a post first holds such a table, wrap blog tables in a scrolling box (KB, step 8) */
+@media (max-width:980px){.ps-article table{display:block;max-width:100%;overflow-x:auto}}
 /* the title keeps its transition name (D2). In the theme switch it would be captured apart from the page and cross-fade instead of being revealed by the circle, so there it joins the page's own snapshot */
 html.vt-theme .ps-h1{view-transition-name:none}
 @media (prefers-reduced-motion:reduce){.ps-tags .wr-tag{transition:none}}

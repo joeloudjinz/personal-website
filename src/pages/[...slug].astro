@@ -83,11 +83,11 @@ const linkedin = linkAttrs(LINKEDIN_ACCOUNT);
 
     <div class="ps-layout">
       <div class="sp-win sp-tint ps-article fx-zone">
-        {coverImage && <Image class="ps-cover" src={coverImage} alt={title} loading="eager" />}
+        {coverImage && <Image class="ps-cover" src={coverImage} alt="" loading="eager" />}
         <Content />
       </div>
       {contents.length >= 2 && <PostToc items={contents} />}
-      {GISCUS_REPO && (
+      {GISCUS_REPO && GISCUS_REPO_ID && GISCUS_CATEGORY && GISCUS_CATEGORY_ID && (
         <section class="sp-win sp-tint ps-comments fx-zone" aria-label="Comments" data-ps-giscus
                  data-repo={GISCUS_REPO} data-repo-id={GISCUS_REPO_ID}
                  data-category={GISCUS_CATEGORY} data-category-id={GISCUS_CATEGORY_ID}>
