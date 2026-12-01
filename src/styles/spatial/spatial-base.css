@@ -143,6 +143,8 @@ html.js .cmap .cm-pin{cursor:pointer}
 .still .sp-mat,.still .sp-swap,.still .sp-proof,.still .sp-li,.still .cmap-arc{animation-delay:-3s!important}
 /* the map's dash marches and fades in: pause holds the march and ends the fade. Un-pausing during the first seconds plays the rest of the entrance, as for the other entrances (D43) */
 .still .cmap-dash{animation-play-state:paused,running!important;animation-delay:0s,-3s!important}
+/* a filter's pill jumps to the chosen option on a paused page, it does not glide */
+.still .sp-pill{transition:none}
 @media (prefers-reduced-motion:reduce){.sp-mat,.sp-swap,.sp-proof,.sp-li,.sp-float,.sp-drift,.sp-glow{animation:none!important}.sp-par,.sp-card3d,.sp-pill,.sp-tab,.sp-dot::before,.sp-iconbtn{transition:none!important}}
 @media (max-width:720px){.sp-stage{height:auto;display:flex;flex-direction:column;gap:1rem;perspective:none}.sp-card3d{position:relative;left:auto;width:auto;transform:none!important;opacity:1!important;filter:none!important}}
 /* v2 · glass materials: clear (chrome) · regular (windows) · tinted (text-dense) */
