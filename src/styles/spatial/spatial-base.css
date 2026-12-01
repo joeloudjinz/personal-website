@@ -159,6 +159,8 @@ html.js .cmap .cm-pin{cursor:pointer}
 .sp-kick::before{content:"";width:1.4rem;height:2px;border-radius:2px;background:var(--caramel-bright)}
 .sp-textlink{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;font-weight:600;color:var(--sp-ink);text-decoration:none}
 .sp-textlink::after{content:"›";color:var(--sp-acc);transition:transform var(--dur-snap) var(--spring-snap)}
+/* the chevron is drawn, not read: an empty alternative keeps it out of the link's name (KB D72, F2). In its own @supports, so a browser without the slash form keeps the plain chevron */
+@supports (content:"›" / ""){.sp-textlink::after{content:"›" / ""}}
 .sp-textlink:hover{color:var(--sp-ink)}.sp-textlink:hover::after{transform:translateX(3px)}
 .sp-footlink{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--sp-ink-2);text-decoration:none}
 .sp-footlink:hover{color:var(--sp-ink)}
