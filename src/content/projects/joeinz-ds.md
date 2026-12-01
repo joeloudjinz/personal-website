@@ -7,6 +7,7 @@ projectPageLink: "https://joeinz-ds.abdellahaddoun.com/"
 isUnderConstruction: false
 isFeatured: true
 kind: package
+categories: ["ui"]
 shortDescription: "A design system: one palette, a caramel accent, five typefaces across two scripts, and Arabic support."
 version: "1.1.0"
 tags: [ "Design System", "Design Tokens", "Typography", "Arabic", "RTL", "Accessibility" ]

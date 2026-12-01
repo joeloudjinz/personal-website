@@ -89,14 +89,12 @@ const count = numberWord(hats.length);
   if (!state.__spHatsWired) {
     state.__spHatsWired = true;
 
-    // a tab in the strip is brought into view sideways; the page itself does not scroll
-    const reveal = (tab: HTMLElement, centre: boolean): void => {
+    // "See this hat" centres the tab in its strip, sideways only, at once; it runs after tab.click(), whose smooth
+    // strip scroll (Segmented) it cancels; a plain press is brought into view by Segmented
+    const centre = (tab: HTMLElement): void => {
       const strip = tab.parentElement;
       if (!strip) return;
-      const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-      const left = tab.offsetLeft, right = left + tab.offsetWidth;
-      if (centre) strip.scrollTo({ left: left - (strip.clientWidth - tab.offsetWidth) / 2, behavior });
-      else if (left < strip.scrollLeft || right > strip.scrollLeft + strip.clientWidth) strip.scrollTo({ left: right > strip.scrollLeft + strip.clientWidth ? right - strip.clientWidth : left, behavior });
+      strip.scrollTo({ left: tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2, behavior: 'instant' });
     };
 
     // A hat's tab shows its window, which plays its entrance again as it is shown (docs/03 §2)
@@ -105,7 +103,6 @@ const count = numberWord(hats.length);
       if (!tab) return;
       if (document.querySelector<HTMLElement>('[data-hat].on')?.dataset.hat === tab.dataset.value) return; // the hat already chosen: nothing changes (call 20)
       document.querySelectorAll<HTMLElement>('[data-hat]').forEach((panel) => panel.classList.toggle('on', panel.dataset.hat === tab.dataset.value));
-      reveal(tab, false);
       // text has moved, so the background field measures its quiet zones again (spec 3.10)
       document.dispatchEvent(new Event('sp:layout'));
     });
@@ -117,7 +114,7 @@ const count = numberWord(hats.length);
       const tab = document.querySelector<HTMLElement>(`[data-seg="hat"] [role="tab"][data-value="${CSS.escape(id)}"]`);
       if (!tab) return;
       tab.click();
-      reveal(tab, true);
+      centre(tab);
     });
 
     // The scenes' SMIL timelines stop while the page is paused or motion is reduced (rule 3.8, docs/11). CSS cannot pause

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aboutProblems, countProblems, distPath, homeProblems, isSpatialPage, missingRoutes, pageProblems, postProblems, REQUIRED_ROUTES } from './buildCheck.ts';
+import { aboutProblems, countProblems, distPath, homeProblems, isSpatialPage, missingRoutes, pageProblems, postProblems, projectsProblems, REQUIRED_ROUTES } from './buildCheck.ts';
 
 const spatial = (body) => `<!doctype html><html lang="en" data-sp-root class="sp-day"><body>${body}</body></html>`;
 const plain = (body) => `<!doctype html><html lang="en"><body>${body}</body></html>`;
@@ -265,4 +265,64 @@ test('home\'s featured row holds each featured project once, the first in front;
   assert.ok(home(spatial('<h1>t</h1>')).includes('/: the check finds no row in the career list'));
   assert.deepEqual(homeProblems(new Map([['/', plain('<h1>t</h1>')]]), HOME), ['/: not built on SpatialLayout, so its invariants cannot be checked']);
   assert.deepEqual(homeProblems(new Map([['/about', homePage]]), HOME), []);
+});
+
+// Projects: three projects, two featured; their stacks, kind, and whether each has a public repository and a NuGet package
+const PROJECTS = {
+  projects: [
+    { id: 'app', featured: true, kind: 'app', open: false, nuget: false, categories: ['flutter'] },
+    { id: 'lib', featured: true, kind: 'package', open: true, nuget: true, categories: ['net', 'ts'] },
+    { id: 'old', featured: false, kind: 'package', open: true, nuget: false, categories: ['php'] }
+  ]
+};
+const stackOption = (value, summary, label) => `<button type="button" aria-pressed="false" class="sp-tab" data-value="${value}" data-summary="${summary}">${label}</button>`;
+const PHP = stackOption('php', '1 of 3 · PHP', 'PHP · 1');
+const pjCard = (id, cats) => `<article class="sp-win sp-tint pj-card sp-li" aria-labelledby="pj-${id}" data-pj="${id}" data-cats="${cats}"><h3 id="pj-${id}" class="pj-name">${id}</h3></article>`;
+const projectsPage = spatial('<section id="intro"><p class="sp-kick">3 projects · 1 in production · 1 on NuGet</p><h1>t</h1>' +
+  '<p>Projects I built or contributed to over time, two of them open source. Feel free to check them out.</p></section>' +
+  '<section id="featured"><div class="sp-stage">' + ringCard('app', true, 'App. A thing. 1 of 2') + ringCard('lib', false, 'Bring Lib forward') + '</div>' +
+  '<button class="sp-dot on" data-ring-dot="0"></button><button class="sp-dot" data-ring-dot="1"></button></section>' +
+  '<section id="all"><h2 id="all-h" class="sp-h2">All three, by stack.</h2>' +
+  '<div class="sp-orn sp-seg pj-filter" data-seg="stack"><div role="group" class="sp-segs">' +
+  stackOption('all', 'All 3 projects', 'All · 3') + stackOption('net', '1 of 3 · .NET', '.NET · 1') + stackOption('ts', '1 of 3 · TypeScript', 'TypeScript · 1') +
+  stackOption('flutter', '1 of 3 · Flutter', 'Flutter · 1') + PHP + '</div></div>' +
+  '<p class="sp-label" aria-live="polite" data-pj-summary>All 3 projects</p>' +
+  '<div class="pj-grid sw-a" data-pj-grid data-stack="all">' + pjCard('app', 'flutter') + pjCard('lib', 'net ts') + pjCard('old', 'php') +
+  '<p class="pj-note" data-pj-note>More</p></div></section>');
+const projects = (html, content = PROJECTS) => projectsProblems(new Map([['/projects', html]]), content);
+
+test('Projects holds every project once, under its stacks; the filter, the summary, the kicker, the heading and the intro count them', () => {
+  assert.deepEqual(projects(projectsPage), []);
+  // a fourth project in the content: the grid, the kicker, the heading and the intro's open-source count each disagree
+  assert.equal(projects(projectsPage, { projects: [...PROJECTS.projects, { id: 'new', featured: false, kind: 'sample', open: true, nuget: false, categories: ['net'] }] }).length, 4);
+  // a card twice: the grid, and that card's stacks
+  assert.equal(projects(projectsPage.replace('data-pj="old"', 'data-pj="lib"')).length, 2);
+  assert.equal(projects(projectsPage, { projects: PROJECTS.projects.map((project) => (project.id === 'old' ? { ...project, categories: ['php', 'ts'] } : project)) }).length, 1);
+  assert.equal(projects(projectsPage.replace('PHP · 1', 'PHP · 2')).length, 1);
+  assert.equal(projects(projectsPage.replace('1 of 3 · .NET', '2 of 3 · .NET')).length, 1);
+  assert.equal(projects(projectsPage.replace(PHP, '')).length, 1);
+  assert.equal(projects(projectsPage.replace('>All 3 projects</p>', '>All 2 projects</p>')).length, 1);
+  assert.equal(projects(projectsPage.replace('1 on NuGet', '2 on NuGet')).length, 1);
+  assert.equal(projects(projectsPage, { projects: PROJECTS.projects.map((project) => ({ ...project, open: true })) }).length, 1);
+  // All moved after the stacks; All's own summary and a stack's total each disagree with the content
+  const ALL = stackOption('all', 'All 3 projects', 'All · 3');
+  assert.equal(projects(projectsPage.replace(ALL, '').replace(PHP, PHP + ALL)).length, 1);
+  assert.equal(projects(projectsPage.replace('data-summary="All 3 projects"', 'data-summary="All 2 projects"')).length, 1);
+  assert.equal(projects(projectsPage.replace('1 of 3 · .NET', '1 of 4 · .NET')).length, 1);
+  // one more app, one more NuGet package in the content: the kicker's counts each disagree
+  assert.equal(projects(projectsPage, { projects: PROJECTS.projects.map((project) => (project.id === 'old' ? { ...project, kind: 'app' } : project)) }).length, 1);
+  assert.equal(projects(projectsPage, { projects: PROJECTS.projects.map((project) => (project.id === 'old' ? { ...project, nuget: true } : project)) }).length, 1);
+});
+
+test('the Projects grid ends with one closing note, and its featured row is checked as home\'s; markup the check cannot read is a problem', () => {
+  assert.equal(projects(projectsPage.replace('<p class="pj-note" data-pj-note>More</p>', '')).length, 1);
+  // the note before the last card, and written twice
+  const NOTE = '<p class="pj-note" data-pj-note>More</p>';
+  assert.equal(projects(projectsPage.replace(pjCard('old', 'php') + NOTE, NOTE + pjCard('old', 'php'))).length, 1);
+  assert.equal(projects(projectsPage.replace(NOTE, NOTE + NOTE)).length, 1);
+  assert.equal(projects(projectsPage.replace('sp-card3d front', 'sp-card3d back')).length, 1);
+  assert.equal(projects(projectsPage.replace('data-seg="stack"', 'data-seg="x"')).length, 1);
+  assert.ok(projects(spatial('<h1>t</h1>')).includes('/projects: the check finds no project card in the grid'));
+  assert.deepEqual(projectsProblems(new Map([['/projects', plain('<h1>t</h1>')]]), PROJECTS), ['/projects: not built on SpatialLayout, so its invariants cannot be checked']);
+  assert.deepEqual(projectsProblems(new Map([['/about', projectsPage]]), PROJECTS), []);
 });

@@ -1,51 +1,102 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import ProjectItem from '../../components/ProjectItem.astro';
-import {getOrderedProjects} from '../../utils/projects';
+// /projects/ — "Projects gallery." in the Spatial design (docs/05, prototypes/static/projects.*): the intro, the
+// featured projects in the ring home shows (one component, spec 3.5), then every project once in a masonry grid that
+// a filter narrows by stack, ending level with the closing note. What the KB settled (spec 2.3): the intro sentence of
+// D15, its count worked out; the featured row's title of D14; Laravel's "Older" pill (D12); the kicker's numbers
+// worked out; the live description on the grid's cards and shortDescription on the ring's (D5). The title is the old
+// page's (spec 2.1); the description drops "open source" as the intro does (spec 2.1, note 3).
+//
+// Every count is worked out from the content (spec 3.2). The script binds once on document (KB decision D31): a stack
+// shows its cards and hides the rest, plays their entrance, updates the summary and asks the masonry to pack the grid
+// again, which then fires sp:layout (spec 3.10). The masonry starts on astro:page-load and stops before a swap.
+// Without scripts the filter is hidden and every card shows, in the plain grid (spec 3.9).
+import SpatialLayout from '../../layouts/SpatialLayout.astro';
+import '../../styles/spatial/pages/projects.css';
+import ProjectCard from '../../components/spatial/ProjectCard.astro';
+import ProjectRing from '../../components/spatial/ProjectRing.astro';
+import Segmented from '../../components/spatial/Segmented.astro';
+import { getOrderedProjects } from '../../utils/projects';
+import { numberWord } from '../../lib/spatial/home';
+import { openSource, projectsKicker, stackOptions } from '../../lib/spatial/projects';
 
 const projects = await getOrderedProjects();
-const nugetCount = projects.filter((project) => project.data.publishedPackageLink).length;
-
-// Row-major masonry: odd positions fill the left column, even the right,
-// so items 1|2, 3|4… pair up while every card keeps its natural height.
-const masonryColumns = [
-    projects.filter((_, i) => i % 2 === 0),
-    projects.filter((_, i) => i % 2 === 1)
-];
+const data = projects.map((project) => project.data);
+const featured = projects.filter((project) => project.data.isFeatured);
+const stacks = stackOptions(data.map((project) => project.categories));
+const title = "Abdellah Addoun's Projects Gallery";
+const description = 'Find a humble list of projects I built or contributed to over time.';
 ---
+<SpatialLayout title={title} description={description} page="projects" current="projects">
+  <section id="intro" aria-labelledby="pj-h" class="st-intro" style="flex-direction: column; gap: 0.9rem; max-width: 52rem;">
+    <p class="sp-kick">{projectsKicker(data)}</p>
+    <h1 id="pj-h" class="st-h1">Projects gallery.</h1>
+    <p style="margin: 0; font-size: 1.125rem; line-height: 1.6; color: var(--sp-ink-2);">Projects I built or contributed to over time, {numberWord(openSource(data))} of them open source. Feel free to check them out. If you have any feedback, I'm happy to hear it.</p>
+  </section>
 
-<BaseLayout
-        title="Abdellah Addoun's Projects Gallery"
-        description='Find a humble list of open source projects I worked on or contributed to over time.'
-        gradient='subtle'>
-    <!-- Header -->
-    <section class='shell pt-16 pb-14 cascade'>
-        <p class='kicker mb-5'>Open source · {projects.length} projects, {nugetCount} on NuGet</p>
-        <h1 class='font-display text-4xl md:text-[56px] font-semibold text-strong tracking-[-0.015em] leading-tight mb-6'>
-            Projects gallery.
-        </h1>
-        <p class='text-[20px] text-muted leading-relaxed max-w-[760px]'>
-            Open source projects I worked on or contributed to over time. Feel free to check them out. If you have
-            any feedback, I'm happy to hear it.
-        </p>
+  {featured.length > 0 && (
+    <section id="featured" aria-labelledby="ft-h" class="sp-reveal" style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <div class="sp-sectitle"><p class="sp-kick">Featured</p><h2 id="ft-h" class="sp-h2">Open source, and one in daily use.</h2></div>
+      <ProjectRing projects={featured} />
     </section>
+  )}
 
-    <!-- Masonry grid -->
-    <section class='shell pb-[72px]'>
-        <!-- Mobile: single column in list order -->
-        <div class='flex flex-col gap-6 md:hidden reveal'>
-            {projects.map((project) => <ProjectItem project={project}/>)}
-        </div>
-        <!-- md+: two masonry columns paired row-major from the curated order -->
-        <div class='hidden md:grid md:grid-cols-2 gap-6 items-start reveal'>
-            {masonryColumns.map((column) => (
-                    <div class='flex flex-col gap-6'>
-                        {column.map((project) => <ProjectItem project={project}/>)}
-                    </div>
-            ))}
-        </div>
-        <p class='text-center font-display text-[20px] italic text-muted mt-14'>
-            More projects are yet to come, inchallah.
-        </p>
-    </section>
-</BaseLayout>
+  <section id="all" aria-labelledby="all-h" class="sp-reveal" style="display: flex; flex-direction: column; gap: 1.5rem;">
+    <div class="pj-bar">
+      <div class="sp-sectitle"><p class="sp-kick">Every project</p><h2 id="all-h" class="sp-h2">All {numberWord(projects.length)}, by stack.</h2></div>
+      {stacks.length > 0 && <Segmented name="stack" label="Filter projects by stack" options={stacks} class="pj-filter" />}
+    </div>
+    <p class="sp-label" aria-live="polite" data-pj-summary>All {projects.length} projects</p>
+    <div class="pj-grid sw-a" data-pj-grid data-stack="all">
+      {projects.map((project) => <ProjectCard project={project} />)}
+      <p class="pj-note" data-pj-note>More projects are yet to come, inchallah.</p>
+    </div>
+  </section>
+
+  <script>
+    import { masonry } from '../../lib/spatial/masonry.js';
+
+    // Bound when this script first runs (KB decision D31): the filter answers before the page has finished loading,
+    // and on every visit reached by navigation, from either layout. The masonry is per visit: it starts on
+    // astro:page-load and stops before the next swap.
+    const state = window as Window & { __spStacksWired?: boolean };
+    if (!state.__spStacksWired) {
+      state.__spStacksWired = true;
+      let packer: { refresh(): void; destroy(): void } | null = null;
+
+      document.addEventListener('astro:page-load', () => {
+        const grid = document.querySelector<HTMLElement>('[data-pj-grid]');
+        packer = grid ? masonry(grid) : null;
+      });
+      document.addEventListener('astro:before-swap', () => {
+        packer?.destroy();
+        packer = null;
+      });
+
+      // A stack shows its cards and hides the rest (docs/05). The control presses its own option and moves its pill
+      // (Segmented.astro); this decides which cards show. The grid keeps the chosen stack in data-stack.
+      document.addEventListener('click', (event) => {
+        const option = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-seg="stack"] .sp-tab') : null;
+        const grid = document.querySelector<HTMLElement>('[data-pj-grid]');
+        if (!option || !grid) return;
+        const stack = option.dataset.value ?? 'all';
+        if (grid.dataset.stack === stack) return; // the stack already chosen: nothing changes
+        grid.dataset.stack = stack;
+
+        let shown = 0;
+        grid.querySelectorAll<HTMLElement>('.pj-card').forEach((card) => {
+          card.hidden = stack !== 'all' && !(card.dataset.cats ?? '').split(' ').includes(stack);
+          if (!card.hidden) card.style.animationDelay = `${shown++ * 40}ms`;
+        });
+        // the cards enter again: the two classes run identical keyframes (docs/02, "Content swap pattern")
+        grid.classList.toggle('sw-a');
+        grid.classList.toggle('sw-b');
+
+        const summary = document.querySelector('[data-pj-summary]');
+        if (summary) summary.textContent = option.dataset.summary ?? '';
+
+        // the masonry packs the cards again, then fires sp:layout for the background field (spec 3.10)
+        packer?.refresh();
+      });
+    }
+  </script>
+</SpatialLayout>

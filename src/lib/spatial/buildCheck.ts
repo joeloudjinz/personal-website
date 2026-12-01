@@ -445,6 +445,28 @@ const CARD3D = new RegExp(`<div\\b[^>]*${withClass('sp-card3d')}[^>]*>`, 'g');
 const CARDBTN = new RegExp(`<button\\b[^>]*${withClass('sp-cardbtn')}[^>]*>`);
 
 /**
+ * The featured row (spec 3.5), on home and on Projects: each featured project once, the first card in front and only
+ * it, named "… 1 of n", with a dot per card. `featured` holds the featured projects' id fields.
+ */
+function ringProblems(html: string, featured: readonly string[], say: (text: string) => void): void {
+  const list = (items: readonly string[]): string => items.join(', ') || 'none';
+  const cards = [...html.matchAll(CARD3D)];
+  const shown = cards.map(([tag]) => /\sdata-project="([^"]*)"/.exec(tag)?.[1] ?? '(none)');
+  if ([...shown].sort().join() !== [...featured].sort().join() || new Set(shown).size !== shown.length) {
+    say(`the featured row shows ${list(shown)}, and the featured projects are ${list(featured)}, once each`);
+  }
+  if (cards.length > 0) {
+    const fronts = cards.map(([tag]) => /\sclass="(?:[^"]*\s)?front(?:\s[^"]*)?"/.test(tag));
+    if (!fronts[0] || fronts.filter(Boolean).length !== 1) say('the featured row does not start with its first card in front, and only that one');
+    const first = html.slice(cards[0].index, cards.length > 1 ? cards[1].index : html.length);
+    const name = /\saria-label="([^"]*)"/.exec(CARDBTN.exec(first)?.[0] ?? '')?.[1];
+    if (!name?.endsWith(` 1 of ${cards.length}`)) say(`the front card is named "${name ?? 'nothing'}", and its name ends with "1 of ${cards.length}"`);
+  }
+  const dots = (html.match(/\sdata-ring-dot="/g) ?? []).length;
+  if (dots !== cards.length) say(`the featured row has ${dots} dot(s) and ${cards.length} card(s)`);
+}
+
+/**
  * The home page, against the content it comes from (spec 2.8, D22).
  * - The career list holds each experience once; its place control, summary and map count the rows as on
  *   About (careerProblems); the heading's year is the first role's.
@@ -534,21 +556,7 @@ export function homeProblems(pages: ReadonlyMap<string, string>, content: HomeCo
   }
 
   // the featured row (spec 3.5): each featured project once, the first in front and only it, a dot per card
-  const featured = content.projects.filter((project) => project.featured).map((project) => project.id);
-  const cards = [...html.matchAll(CARD3D)];
-  const shown = cards.map(([tag]) => /\sdata-project="([^"]*)"/.exec(tag)?.[1] ?? '(none)');
-  if ([...shown].sort().join() !== [...featured].sort().join() || new Set(shown).size !== shown.length) {
-    say(`the featured row shows ${list(shown)}, and the featured projects are ${list(featured)}, once each`);
-  }
-  if (cards.length > 0) {
-    const fronts = cards.map(([tag]) => /\sclass="(?:[^"]*\s)?front(?:\s[^"]*)?"/.test(tag));
-    if (!fronts[0] || fronts.filter(Boolean).length !== 1) say('the featured row does not start with its first card in front, and only that one');
-    const first = html.slice(cards[0].index, cards.length > 1 ? cards[1].index : html.length);
-    const name = /\saria-label="([^"]*)"/.exec(CARDBTN.exec(first)?.[0] ?? '')?.[1];
-    if (!name?.endsWith(` 1 of ${cards.length}`)) say(`the front card is named "${name ?? 'nothing'}", and its name ends with "1 of ${cards.length}"`);
-  }
-  const dots = (html.match(/\sdata-ring-dot="/g) ?? []).length;
-  if (dots !== cards.length) say(`the featured row has ${dots} dot(s) and ${cards.length} card(s)`);
+  ringProblems(html, content.projects.filter((project) => project.featured).map((project) => project.id), say);
 
   // Kind words: every recommendation once, in id order (spec 3.7)
   const recs = [...html.matchAll(/\sdata-rec="([^"]*)"/g)].map(([, slug]) => slug);
@@ -603,6 +611,114 @@ export function readHomeContent(root: URL): HomeContent {
   };
 }
 
+/** What the Projects page is checked against, read from the content by readProjectsContent. */
+export interface ProjectsContent {
+  /**
+   * Each project's id field; whether it is featured; its kind; whether it has a public repository (a demoLink) and a
+   * package on nuget.org; and its categories.
+   */
+  projects: { id: string; featured: boolean; kind: string; open: boolean; nuget: boolean; categories: string[] }[];
+}
+
+const PJCARD = new RegExp(`<article\\b[^>]*${withClass('pj-card')}[^>]*>`, 'g');
+
+/**
+ * The Projects page, against the content it comes from (spec 2.8, D22).
+ * - The grid holds each project exactly once (spec 2.3), each card under the stacks its file names.
+ * - The filter offers All, then every stack a project sits under; each option's count is the number of cards it
+ *   would show, and its summary says so; the summary under the filter reads as All's.
+ * - The kicker counts the projects, the apps in production and the packages on NuGet; the grid's heading counts
+ *   the projects in words, and the intro the projects with a public repository (D15).
+ * - The closing note is there once, after the last card.
+ * - The featured row, as on home (ringProblems).
+ * Markup the check cannot read is a problem too, so a change to it fails the build instead of passing unchecked.
+ */
+export function projectsProblems(pages: ReadonlyMap<string, string>, content: ProjectsContent): string[] {
+  const html = pages.get('/projects');
+  if (html === undefined) return [];
+  if (!isSpatialPage(html)) return ['/projects: not built on SpatialLayout, so its invariants cannot be checked'];
+  const problems: string[] = [];
+  const say = (text: string): void => {
+    problems.push(`/projects: ${text}`);
+  };
+  const list = (items: readonly string[]): string => items.join(', ') || 'none';
+  const sorted = (items: readonly string[]): string => [...items].sort().join(' ');
+  const total = content.projects.length;
+
+  // the grid: each project once, under its stacks (spec 2.3, D24)
+  const cards = [...html.matchAll(PJCARD)].map(({ 0: tag, index }) => ({
+    id: /\sdata-pj="([^"]*)"/.exec(tag)?.[1] ?? '(none)',
+    cats: (/\sdata-cats="([^"]*)"/.exec(tag)?.[1] ?? '').split(' ').filter(Boolean),
+    index: index ?? 0
+  }));
+  if (cards.length === 0) {
+    say('the check finds no project card in the grid');
+    return problems;
+  }
+  const ids = cards.map((card) => card.id);
+  const known = content.projects.map((project) => project.id);
+  if (sorted(ids) !== sorted(known) || new Set(ids).size !== ids.length) say(`the grid shows ${list(ids)}, and the projects are ${list(known)}, once each`);
+  for (const card of cards) {
+    const project = content.projects.find((each) => each.id === card.id);
+    if (project && sorted(card.cats) !== sorted(project.categories)) say(`the card "${card.id}" sits under ${list(card.cats)}, and its file names ${list(project.categories)}`);
+  }
+
+  // the filter (spec 3.2, 3.4): All, then each stack a project sits under, counted from the cards
+  const control = /\sdata-seg="stack"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1];
+  if (control === undefined) {
+    say('the check finds no stack filter');
+  } else {
+    const options = [...control.matchAll(/<button\b[^>]*\sdata-value="([^"]*)"[^>]*\sdata-summary="([^"]*)"[^>]*>([^<]*)<\/button>/g)];
+    const buttons = control.match(/<button\b/g)?.length ?? 0;
+    if (options.length === 0 || options.length !== buttons) say(`the stack filter holds ${buttons} option(s), and the check can read ${options.length}`);
+    const used = [...new Set(content.projects.flatMap((project) => project.categories))];
+    const offered = options.map(([, id]) => id);
+    if (offered[0] !== 'all' || sorted(offered.slice(1)) !== sorted(used)) say(`the stack filter offers ${list(offered)}, and it offers all, then ${list(used)}`);
+    for (const [, id, summary, label] of options) {
+      const shown = id === 'all' ? cards.length : cards.filter((card) => card.cats.includes(id)).length;
+      if (Number(/· (\d+)\s*$/.exec(label)?.[1]) !== shown) say(`the option "${label.trim()}" does not match the ${shown} card(s) it would show`);
+      const right = id === 'all' ? summary === `All ${cards.length} projects` : summary.startsWith(`${shown} of ${cards.length} · `);
+      if (!right) say(`the option "${label.trim()}" says "${summary}" when pressed, for ${shown} of ${cards.length} card(s)`);
+    }
+  }
+  const summary = /<p\b[^>]*\sdata-pj-summary[^>]*>([^<]*)<\/p>/.exec(html)?.[1]?.trim();
+  if (summary !== `All ${cards.length} projects`) say(`the summary reads "${summary ?? 'nothing'}", and it reads "All ${cards.length} projects"`);
+
+  // the counts, in digits and in words (spec 2.3, 3.2, D15)
+  const live = content.projects.filter((project) => project.kind === 'app').length;
+  const nuget = content.projects.filter((project) => project.nuget).length;
+  const open = content.projects.filter((project) => project.open).length;
+  const kicker = `${total} projects · ${live} in production · ${nuget} on NuGet`;
+  if (!html.includes(kicker)) say(`the kicker does not read "${kicker}"`);
+  if (!html.includes(`All ${inWords(total)}, by stack.`)) say(`the grid's heading does not read "All ${inWords(total)}, by stack."`);
+  if (!html.includes(`, ${inWords(open)} of them open source.`)) say(`the intro does not say "${inWords(open)} of them open source", the projects with a public repository`);
+
+  // the closing note: once, after the last card (docs/05)
+  const notes = [...html.matchAll(/\sdata-pj-note[\s>=]/g)];
+  if (notes.length !== 1 || (notes[0].index ?? 0) < cards[cards.length - 1].index) say(`the closing note is there ${notes.length} time(s), and it is there once, after the last card`);
+
+  // the featured row, as on home (spec 3.5)
+  ringProblems(html, content.projects.filter((project) => project.featured).map((project) => project.id), say);
+  return problems;
+}
+
+/**
+ * Reads, under `root`, the facts projectsProblems checks the Projects page against: each project's frontmatter.
+ * A field it cannot find is written so that nothing on the page can match it.
+ */
+export function readProjectsContent(root: URL): ProjectsContent {
+  return {
+    projects: entriesOf(root, 'projects').map(({ slug, front }) => ({
+      id: fieldOf(front, 'id') ?? `(no id in ${slug})`,
+      featured: fieldOf(front, 'isFeatured') === 'true',
+      kind: fieldOf(front, 'kind') ?? '(no kind)',
+      open: Boolean(fieldOf(front, 'demoLink')?.trim()),
+      nuget: /^https:\/\/(www\.)?nuget\.org\//.test(fieldOf(front, 'publishedPackageLink') ?? ''),
+      categories: listOf(front, 'categories')
+    }))
+  };
+}
+
 /**
  * Reads the output directory and throws, naming every problem, if any invariant is broken.
  * `root` is the project's folder: About and home are checked against the content they come from.
@@ -620,7 +736,8 @@ export function assertSpatialPages(distDir: URL, root: URL): void {
     ...countProblems(pages),
     ...postProblems(pages),
     ...aboutProblems(pages, readAboutContent(root)),
-    ...homeProblems(pages, readHomeContent(root))
+    ...homeProblems(pages, readHomeContent(root)),
+    ...projectsProblems(pages, readProjectsContent(root))
   ];
 
   if (problems.length > 0) {

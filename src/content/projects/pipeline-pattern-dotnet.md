@@ -5,6 +5,7 @@ publishedPackageLink: "https://www.nuget.org/packages/InzSoftwares.NetPipeline"
 isUnderConstruction: false
 isFeatured: false
 kind: package
+categories: ["net"]
 version: "1.0.0"
 tags: [ "C#", ".NET 9", "Pipeline Pattern", "Resiliency", "Robustness", "OOP", "NuGet" ]
 id: "pipeline-pattern-dotnet"

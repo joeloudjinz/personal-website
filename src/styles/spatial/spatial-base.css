@@ -75,7 +75,8 @@ a{color:var(--sp-ink)}a:hover{color:var(--sp-acc)}
 @keyframes ilCur{0%{opacity:1}50%{opacity:0}}
 @keyframes ilMod{0%{transform:translateX(48px);opacity:0}14%{transform:none;opacity:1}82%{transform:none;opacity:1}94%,100%{transform:none;opacity:0}}
 @keyframes ilEnter{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
-.still .il *,.still .il{animation-play-state:paused!important}
+/* one-shot entrance parts keep running, so the pages' negative delay finishes them and un-pausing replays nothing; the loops stay paused */
+.still .il *:not(.plank):not(.sw):not(.late):not(.draw):not(.ring),.still .il{animation-play-state:paused!important}
 .still .il .smil{display:none}
 @media (prefers-reduced-motion:reduce){.il *,.il-enter{animation:none!important}.il .smil{display:none}.il .draw{stroke-dashoffset:0}.il .plank{transform:none}.il .mod{opacity:1;transform:none}}
 .cmap-dots{fill:none;stroke:var(--il-muted);stroke-width:4.2;stroke-linecap:round;opacity:.6}
@@ -142,6 +143,8 @@ html.js .cmap .cm-pin{cursor:pointer}
 .still .sp-mat,.still .sp-swap,.still .sp-proof,.still .sp-li,.still .cmap-arc{animation-delay:-3s!important}
 /* the map's dash marches and fades in: pause holds the march and ends the fade. Un-pausing during the first seconds plays the rest of the entrance, as for the other entrances (D43) */
 .still .cmap-dash{animation-play-state:paused,running!important;animation-delay:0s,-3s!important}
+/* a filter's pill jumps to the chosen option on a paused page, it does not glide */
+.still .sp-pill{transition:none}
 @media (prefers-reduced-motion:reduce){.sp-mat,.sp-swap,.sp-proof,.sp-li,.sp-float,.sp-drift,.sp-glow{animation:none!important}.sp-par,.sp-card3d,.sp-pill,.sp-tab,.sp-dot::before,.sp-iconbtn{transition:none!important}}
 @media (max-width:720px){.sp-stage{height:auto;display:flex;flex-direction:column;gap:1rem;perspective:none}.sp-card3d{position:relative;left:auto;width:auto;transform:none!important;opacity:1!important;filter:none!important}}
 /* v2 · glass materials: clear (chrome) · regular (windows) · tinted (text-dense) */
@@ -186,7 +189,7 @@ html:not(.js) .sp-seg{display:none}
 .sp-segs .sp-tab:focus-visible{outline-offset:-2px}
 /* over the pill the focus colour is too close to the pill itself in the dark theme (2.6:1), so the pressed option's ring takes the ink */
 .sp-segs .sp-tab[aria-pressed="true"]:focus-visible,.sp-segs .sp-tab[aria-selected="true"]:focus-visible{outline-color:var(--sp-ink)}
-.sp-segs{position:relative;display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;border-radius:999px}
+.sp-segs{position:relative;display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;border-radius:999px;scroll-padding-inline:28px}/* as wide as the fade (spSegFade, 28px), so a scrolled-to option ends clear of it */
 .sp-segs::-webkit-scrollbar{display:none}
 .sp-segs .sp-pill{top:0;left:0;box-shadow:inset 0 1px 0 rgba(255,253,246,.28)}
 @property --fl{syntax:'<length>';inherits:false;initial-value:0px}
@@ -431,4 +434,4 @@ html{scroll-padding-bottom:0}
 /* fix 17: one name for reveal mode. The engine sets .fx-reveal on the field itself, an earlier sibling of the frame; nothing ever set .fx-show. Review only: no page ships in this mode. */
 .fx-reveal~.sp-frame .sp-kick,.fx-reveal~.sp-frame .sp-h2{outline:1px dashed rgba(var(--sp-rgb),.4);outline-offset:12px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){.fx-ear{transition:none}}
-@media print{.sp-reveal{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}.sp-drift,.fx,.sp-glow{display:none!important}}
+@media print{.sp-reveal{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}.sp-drift,.fx,.sp-glow,.sp-nav{display:none!important}}

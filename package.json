@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
-    "check:build": "node --test src/lib/spatial/buildCheck.test.mjs src/lib/spatial/quiet-field.test.mjs src/lib/spatial/writing.test.mjs src/lib/spatial/post.test.mjs src/lib/spatial/career.test.mjs src/lib/spatial/home.test.mjs && astro check && astro build",
+    "check:build": "node --test src/lib/spatial/buildCheck.test.mjs src/lib/spatial/quiet-field.test.mjs src/lib/spatial/writing.test.mjs src/lib/spatial/post.test.mjs src/lib/spatial/career.test.mjs src/lib/spatial/home.test.mjs src/lib/spatial/masonry.test.mjs src/lib/spatial/projects.test.mjs && astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "subdomain": "node scripts/subdomain/cli.mjs",

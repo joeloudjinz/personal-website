@@ -9,6 +9,7 @@ isUnderConstruction: false
 # this project has no public repository.
 isFeatured: true
 kind: app
+categories: ["flutter"]
 shortDescription: "A point-of-sale app for one small Algerian store: the till, stock and ledgers in one phone, in English and Arabic."
 version: "4.9.0"
 tags: [ "Flutter", "Dart", "Firebase", "Point of sale", "Arabic", "RTL", "Algeria" ]
