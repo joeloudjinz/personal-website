@@ -35,7 +35,6 @@ const rings = Array.from({ length: fieldConfig.pools.rings });
 </div>
 
 <script>
-  import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
   import { FIELD_DEFAULTS, QuietField } from '../../lib/spatial/quiet-field.js';
 
   // <main> carries tabindex="-1" so the skip link can move focus into it. It is a container, not a
@@ -82,7 +81,7 @@ const rings = Array.from({ length: fieldConfig.pools.rings });
   // The root check matters while both layouts exist: this listener outlives a visit to a BaseLayout page.
   document.addEventListener('astro:before-swap', (e) => {
     field?.stop();
-    const event = e as TransitionBeforeSwapEvent;
+    const event = e;
     const swap = event.swap;
     event.swap = () => {
       swap();

@@ -1,8 +1,8 @@
-/* Spatial v2 — shared styles, exactly as used on the design boards (round 2).
+/* Spatial v2 — shared styles from the design boards (round 2), fitted to the build.
    Theme: put .sp-night (with .theme-dark) or .sp-day on the page root. Glass: .sp-win (regular), .sp-tint (reading), .sp-orn (chrome).
    Edge states: .glass-solid, .glass-contrast on the root; prefers-reduced-transparency and @supports fallbacks are included.
    Sections: springs and keyframes, illustrations (.il …), career map (.cmap …), toolbox, carousel, quiet field (.fx …).
-   Differences from the boards: one print rule at the very end (reveals fully visible, lights and field hidden).
+   Differences from the boards each carry a comment naming their fix (spec 2.6) or KB decision; the two print rules sit at the end.
    Page root must use overflow: clip (not hidden) so the sticky nav, the post's table of contents and the scroll reveals work.
    The "round 2" phone block keeps its !important: spatial-shell.css and the page stylesheets load after this file. */
 /* what Tailwind's preflight gives the old pages: no text inflation on phones, and a sans body for what sits outside .sp-room (the skip link) */
@@ -77,9 +77,12 @@ a{color:var(--sp-ink)}a:hover{color:var(--sp-acc)}
 @keyframes ilCur{0%{opacity:1}50%{opacity:0}}
 @keyframes ilMod{0%{transform:translateX(48px);opacity:0}14%{transform:none;opacity:1}82%{transform:none;opacity:1}94%,100%{transform:none;opacity:0}}
 @keyframes ilEnter{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
-/* one-shot entrance parts keep running, so the pages' negative delay finishes them and un-pausing replays nothing; the loops stay paused */
+/* one-shot entrance parts keep running, so the negative delay below finishes them and un-pausing replays nothing; the loops stay paused */
 .still .il *:not(.plank):not(.sw):not(.late):not(.draw):not(.ring),.still .il{animation-play-state:paused!important}
 .still .il .smil{display:none}
+/* pause finishes an illustration's entrance at once on any page that draws one (D43). Known limit: un-pausing within about 2 s of a load plays the rest */
+.still .il-enter{animation-delay:-3s!important}
+.still .il :is(.plank,.sw,.late,.draw,.ring,.dock,.fillx,.mod){animation-delay:-3s!important}
 @media (prefers-reduced-motion:reduce){.il *,.il-enter{animation:none!important}.il .smil{display:none}.il .draw{stroke-dashoffset:0}.il .plank{transform:none}.il .mod{opacity:1;transform:none}}
 .cmap-dots{fill:none;stroke:var(--il-muted);stroke-width:4.2;stroke-linecap:round;opacity:.6}
 .cmap-arc{fill:none;stroke:var(--accent);stroke-width:7;stroke-opacity:.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:ilDraw 1.4s var(--spring-glide) both}
@@ -145,8 +148,8 @@ html.js .cmap .cm-pin{cursor:pointer}
 .still .sp-mat,.still .sp-swap,.still .sp-proof,.still .sp-li,.still .cmap-arc{animation-delay:-3s!important}
 /* the map's dash marches and fades in: pause holds the march and ends the fade. Un-pausing during the first seconds plays the rest of the entrance, as for the other entrances (D43) */
 .still .cmap-dash{animation-play-state:paused,running!important;animation-delay:0s,-3s!important}
-/* a filter's pill jumps to the chosen option on a paused page, it does not glide */
-.still .sp-pill{transition:none}
+/* on a paused page no CSS transition a visitor sets off moves or resizes anything: the part jumps to where it ends. That holds a segmented control's pill (filters and tabs alike), the featured row's turn (its cards, their fades and its dots), the tilt, and the springs of the tabs, tool buttons, tiles, chips, icon buttons and link arrows; where one of these also fades a colour, that fade goes with it. Colour-only fades stay. Smooth scrolls, the theme switch's reveal and the page transitions are not CSS transitions and are not held here. A new transition that moves or resizes something must join this list. The featured row's script reads its glide from this transition, so it settles at once (KB D65, D69) */
+.still .sp-pill,.still .sp-card3d,.still .sp-card3d::after,.still .sp-card3d .sp-desc,.still .sp-card3d .sp-ver,.still .sp-bring,.still .sp-dot::before,.still .sp-par,.still .sp-tab,.still .sp-ico,.still .sp-ico .sp-glyph,.still .sp-tile,.still .sp-toolchip,.still .sp-iconbtn,.still .sp-textlink::after,.still .wr-go{transition:none}
 @media (prefers-reduced-motion:reduce){.sp-mat,.sp-swap,.sp-proof,.sp-li,.sp-float,.sp-drift,.sp-glow{animation:none!important}.sp-par,.sp-card3d,.sp-pill,.sp-tab,.sp-dot::before,.sp-iconbtn{transition:none!important}}
 @media (max-width:720px){.sp-stage{height:auto;display:flex;flex-direction:column;gap:1rem;perspective:none}.sp-card3d{position:relative;left:auto;width:auto;transform:none!important;opacity:1!important;filter:none!important}}
 /* v2 · glass materials: clear (chrome) · regular (windows) · tinted (text-dense) */

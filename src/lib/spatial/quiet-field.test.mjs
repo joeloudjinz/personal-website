@@ -33,7 +33,7 @@ test('a paused field starts no signal, and Save-Data holds the night owl', () =>
   assert.equal(field.nightOwl(), undefined);
 });
 
-test('the glass list still names the status pill that QuietField.astro takes out of it', () => {
+test('the glass list names the status pill, so signals pass behind it as behind any glass (KB D45)', () => {
   assert.ok(FIELD_DEFAULTS.glassSelector.split(',').includes('.sp-status'));
 });
 

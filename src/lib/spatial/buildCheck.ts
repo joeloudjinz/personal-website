@@ -776,7 +776,7 @@ export function readProjectsContent(root: URL): ProjectsContent {
 
 /**
  * Reads the output directory and throws, naming every problem, if any invariant is broken.
- * `root` is the project's folder: About and home are checked against the content they come from.
+ * `root` is the project's folder: About, home and Projects are checked against the content they come from.
  */
 export function assertSpatialPages(distDir: URL, root: URL): void {
   const files = readdirSync(distDir, { recursive: true })

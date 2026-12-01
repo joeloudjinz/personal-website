@@ -1,6 +1,6 @@
 /* Spatial v2 — page shell as classes.
    On the boards these were inline styles; the values are identical. Load after spatial-base.css.
-   Used by code/astro/layout/*.astro. */
+   Used by src/layouts/SpatialLayout.astro and the components in src/components/spatial/. */
 
 /* the room: page background, clips the lights; overflow:clip (not hidden) keeps sticky + scroll timelines working */
 .sp-room{position:relative;overflow:clip;min-height:100vh;color:var(--sp-ink);font-family:var(--font-sans);background:var(--sp-room)}
@@ -68,7 +68,7 @@ html:not(.sp-day) .sp-status{color:var(--sp-ink)}
 .sp-foot-r{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.25rem}
 .sp-foot-r p{margin:0}
 
-/* text for assistive technology only, such as "(opens in a new tab)" */
+/* text for assistive technology only, such as "(opens in a new tab)". A hidden word that must be read apart from the text after it ends in &nbsp; ("to&nbsp;", ",&nbsp;"): the box is absolutely positioned, and a plain space beside it is left out of the accessibility tree, so the words would join (step 8, Task 8a) */
 .sp-vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* fix 4: a background alone disappears with forced colours, so the current nav item also gets a border */

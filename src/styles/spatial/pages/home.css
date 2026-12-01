@@ -8,9 +8,6 @@ html:not(.js) [data-replay]{display:none}
 .hm-hats{display:flex;flex-direction:column;gap:1.5rem}
 html.js .hm-hat:not(.on){display:none!important}
 html:not(.js) .hm-hatwrap{padding-top:0!important}
-/* pause finishes an illustration's entrance at once, as the other one-shot entrances (D43) */
-.still .il-enter{animation-delay:-3s!important}
-.still .il :is(.plank,.sw,.late,.draw,.ring,.dock,.fillx,.mod){animation-delay:-3s!important}
 /* the toolbox: the tools with proof sit in rows of at most six. Written as six buttons and five gaps, so it holds at any text size (fix 20) */
 .tb-proven{max-width:calc(6 * 88px + 5 * .9rem)}
 /* the proof panel overlaps the window's bottom edge. With scripts it shows the chosen tool's list; without them every list shows, stacked (spec 3.9) */
