@@ -85,7 +85,7 @@ const options = placeOptions(roles, places);
       const option = control.querySelector<HTMLElement>(`.sp-tab[data-value="${pressed === pin.dataset.place ? 'all' : pin.dataset.place}"]`);
       if (!option) return;
       option.click();
-      option.scrollIntoView({ inline: 'center', block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      option.scrollIntoView({ inline: 'center', block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still') ? 'auto' : 'smooth' });
     });
 
     // The markers follow the control: the pressed place is larger, in the accent, with its pulse, and
@@ -117,7 +117,7 @@ const options = placeOptions(roles, places);
       const section = target?.closest('section');
       const list = section?.querySelector<HTMLElement>('[data-place-list]');
       if (!target || !section || !list) return;
-      const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still') ? 'auto' : 'smooth';
 
       // "Show all places" presses All places, which hides the button, so focus goes to that option
       if (target.closest('[data-place-all]')) {

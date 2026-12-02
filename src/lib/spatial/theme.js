@@ -40,7 +40,8 @@ export function toggleTheme(event) {
     try { localStorage.setItem(KEY, next); } catch (e) { /* ignore */ }
   };
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!document.startViewTransition || reduce) { swap(); return next; }
+  // no reveal on a paused page either: the theme changes at once, as under reduced motion (KB D71)
+  if (!document.startViewTransition || reduce || html.classList.contains('still')) { swap(); return next; }
   html.classList.add('vt-theme');
   const t = document.startViewTransition(swap);
   t.finished.finally(() => html.classList.remove('vt-theme'));

@@ -10,6 +10,9 @@
 .sp-light{position:absolute;border-radius:50%;pointer-events:none;transition:opacity 6s ease}
 .sp-light.warm{background:radial-gradient(circle,rgba(198,138,69,.3),rgba(198,138,69,0) 64%);opacity:var(--fx-dz,.72)}
 .sp-light.cool{background:radial-gradient(circle,rgba(143,155,196,.18),rgba(143,155,196,0) 64%);opacity:var(--fx-fl,.72)}
+/* J6 (KB D72): the lights fade to their strength for the hour over 6 s. On a paused page, and for a visitor who asked for less motion, they take it at once */
+.still .sp-light{transition:none}
+@media (prefers-reduced-motion:reduce){.sp-light{transition:none}}
 
 /* skip link */
 .sp-skip{position:absolute;left:1rem;top:-5rem;z-index:30}

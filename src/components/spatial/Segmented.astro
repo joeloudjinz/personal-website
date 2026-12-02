@@ -57,7 +57,7 @@ const { name, label, options, role = 'filter', class: className } = Astro.props;
       if (!strip) return;
       const pad = parseFloat(getComputedStyle(strip).scrollPaddingLeft) || 0;
       const to = option.offsetLeft - pad, from = Math.min(to, option.offsetLeft + option.offsetWidth + pad - strip.clientWidth);
-      if (strip.scrollLeft < from || strip.scrollLeft > to) strip.scrollTo({ left: strip.scrollLeft < from ? from : to, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      if (strip.scrollLeft < from || strip.scrollLeft > to) strip.scrollTo({ left: strip.scrollLeft < from ? from : to, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still') ? 'instant' : 'smooth' });
     };
 
     // An option is chosen: a filter's aria-pressed, or a tab's aria-selected and its place in the tab order;

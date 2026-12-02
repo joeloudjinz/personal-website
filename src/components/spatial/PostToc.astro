@@ -76,7 +76,7 @@ const { items } = Astro.props;
       event.preventDefault();
       head.setAttribute('tabindex', '-1');
       head.focus({ preventScroll: true });
-      head.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      head.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still') ? 'auto' : 'smooth', block: 'start' });
       history.replaceState(history.state, '', link.hash);
     }, true);
 
