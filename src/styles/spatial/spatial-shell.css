@@ -77,7 +77,8 @@ html:not(.sp-day) .sp-status{color:var(--sp-ink)}
 .sp-day .sp-foot-in,.sp-day .sp-footlink{color:var(--sp-ink)}
 
 /* text for assistive technology only, such as "(opens in a new tab)". A hidden word that must be read apart from the text after it ends in &nbsp; ("to&nbsp;", ",&nbsp;"): the box is absolutely positioned, and a plain space beside it is left out of the accessibility tree, so the words would join (step 8, Task 8a) */
-.sp-vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* GFM gives a footnotes heading the class sr-only, and the contents code counts on it being hidden (contentsOf in post.ts, the post check). Tailwind has that class on the showcase pages; Markdown on a Spatial page gets it from here (KB D71) */
+.sp-vh,.sp-room .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* fix 4: a background alone disappears with forced colours, so the current nav item also gets a border */
 @media (forced-colors:active){.sp-win,.sp-orn,.sp-nav,.sp-status{border:1px solid CanvasText}.sp-tab[aria-pressed="true"],.sp-tab[aria-selected="true"]{font-weight:800;text-decoration:underline}.sp-navlink[aria-current="page"]{box-sizing:border-box;border:2px solid CanvasText}}
