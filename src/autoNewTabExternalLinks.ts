@@ -9,8 +9,8 @@ export const autoNewTabExternalLinks: RehypePlugin = (options?: Options) => {
 	const siteDomain = options?.domain ?? '';
 
 	return (tree: unknown, file: { path?: string }) => {
-		// A post's own links say they open a new tab (spec 3.11); the project pages' chapters are left as they are.
-		const say = String(file.path ?? '').replace(/\\/g, '/').includes('/src/content/blog/');
+		// Links in posts, role stories and project bodies say they open a new tab (spec 3.11, KB D71); the project pages' chapters are left as they are.
+		const say = /\/src\/content\/(blog|experiences|projects)\//.test(String(file.path ?? '').replace(/\\/g, '/'));
 
 		visit(tree, (node: any) => {
 			if (node.type != 'element') {
