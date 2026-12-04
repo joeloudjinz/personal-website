@@ -46,7 +46,7 @@ const majorSkills = defineCollection({
     short: z.string(),
     // The one-liner its panel shows: the first sentence of its story (D5)
     line: z.string(),
-    // The roles that wore it: the id field of experiences, such as 06-teknika-backend-lead
+    // The roles that wore it, latest first as home lists them: the id field of experiences, such as 06-teknika-backend-lead
     roles: z.array(z.string()).default([]),
     // What it built: the id field of a project, such as dynamic-module-loader-dotnet
     project: z.string().optional(),

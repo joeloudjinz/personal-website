@@ -3,7 +3,7 @@ title: 'Backend & API Development'
 order: 1
 short: "Backend & API"
 line: "Every great application starts with a hidden engine."
-roles: ["01-dubai-backend", "03-retavo-back-lead", "06-teknika-backend-lead"]
+roles: ["06-teknika-backend-lead", "03-retavo-back-lead", "01-dubai-backend"]
 project: "dynamic-module-loader-dotnet"
 tools: [".NET", "C#", "NestJS", "NodeJS", "Postgres", "Redis", "Kafka"]
 quoteFrom: "bryan-walsh"
