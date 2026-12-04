@@ -1,7 +1,4 @@
 /* home page — on top of spatial-base.css (docs/03). The design package ships no stylesheet for home: the board's styles are in spatial-base.css and in its inline styles. These are the build's own rules */
-/* the hero: Replay intro needs the script, and with reduced motion there is no intro to play again (docs/03 §1) */
-html:not(.js) [data-replay]{display:none}
-@media (prefers-reduced-motion:reduce){[data-replay]{display:none}}
 /* the hats: the tab list overlaps the window's top edge (the board's inline style, as a class) */
 .hm-tabs{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:2}
 /* with scripts one window shows, the chosen hat's; without them all four stack, each under its name, and the tab list's room goes (spec 3.9) */

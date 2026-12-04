@@ -111,9 +111,8 @@ html.js .cmap .cm-pin{cursor:pointer}
 .sp-replay:hover{color:var(--sp-acc)}
 .sp-par{transition:transform .9s var(--spring-glide)}
 .sp-mat{animation-duration:var(--dur-glide);animation-timing-function:var(--spring-glide);animation-fill-mode:backwards}
-.in-a .sp-mat{animation-name:spMatA}.in-b .sp-mat{animation-name:spMatB}
+.in-a .sp-mat{animation-name:spMatA}
 @keyframes spMatA{from{opacity:0;filter:blur(14px);transform:translateY(22px) scale(.94)}to{opacity:1;filter:blur(0);transform:none}}
-@keyframes spMatB{from{opacity:0;filter:blur(14px);transform:translateY(22px) scale(.94)}to{opacity:1;filter:blur(0);transform:none}}
 .sp-float{animation:spFloat 8s ease-in-out infinite}
 @keyframes spFloat{0%,100%{transform:rotate(-8deg) translateY(-6%)}50%{transform:rotate(-5deg) translateY(-10%)}}
 .sp-drift{animation:spDrift 24s ease-in-out infinite alternate}

@@ -9,8 +9,8 @@
 //
 // Every count and label is worked out from the content (spec 3.2): the career's first year and home place, the
 // hats in words, the toolbox's proof. The page's own script binds once on document (KB decision D31): a link
-// marked data-pick fires sp:pick for the section it selects in (spec 3.10), the hero leans toward a mouse, and
-// Replay intro plays the hero's entrance again. Without scripts the page is complete (spec 3.9).
+// marked data-pick fires sp:pick for the section it selects in (spec 3.10), and the hero leans toward a mouse.
+// Without scripts the page is complete (spec 3.9).
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import SpatialLayout from '../layouts/SpatialLayout.astro';
@@ -88,15 +88,13 @@ const interests = (await getCollection('interests')).sort((a, b) => a.id.localeC
       <div class="sp-grab sp-mat" aria-hidden="true" style="animation-delay: 0.6s;"></div>
     </div>
     <div class="sp-bubble" style="position: relative; flex: 1 1 22rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
-      {/* The leaning box takes no pointer: its glow and shadow lie over "Replay intro" when it leans, and they must not take a press meant for the button (KB D72, F1). The picture takes the pointer back, because the field counts an img as taken space; without that a press on the bubble would count as empty background. */}
-      <div class="sp-par" data-tilt="bubble" style="position: relative; width: 100%; max-width: 22rem; aspect-ratio: 1 / 1; pointer-events: none;">
+      <div class="sp-par" data-tilt="bubble" style="position: relative; width: 100%; max-width: 22rem; aspect-ratio: 1 / 1;">
         <div class="sp-mat" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation-delay: 0.35s;">
           <div aria-hidden="true" style="position: absolute; inset: -8%; border-radius: 50%; background: radial-gradient(circle, rgba(198, 138, 69, 0.34), rgba(198, 138, 69, 0.08) 45%, rgba(198, 138, 69, 0) 70%);"></div>
           <div aria-hidden="true" style="position: absolute; left: 20%; right: 20%; bottom: -2%; height: 8%; border-radius: 50%; background: radial-gradient(ellipse, var(--sp-drop), transparent 70%);"></div>
-          <Image src={bubble} alt="" loading="eager" fetchpriority="high" class="sp-float" style="position: relative; width: 82%; height: auto; pointer-events: auto; filter: drop-shadow(0 40px 36px var(--sp-drop)) drop-shadow(0 0 30px rgba(198, 138, 69, 0.25));" />
+          <Image src={bubble} alt="" loading="eager" fetchpriority="high" class="sp-float" style="position: relative; width: 82%; height: auto; filter: drop-shadow(0 40px 36px var(--sp-drop)) drop-shadow(0 0 30px rgba(198, 138, 69, 0.25));" />
         </div>
       </div>
-      <button type="button" class="sp-replay" data-replay><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;"><path d="M4 12a8 8 0 1 0 2.4-5.7"></path><path d="M4 4v4.5h4.5"></path></svg>Replay intro</button>
     </div>
   </section>
 
@@ -215,14 +213,6 @@ const interests = (await getCollection('interests')).sort((a, b) => a.id.localeC
         const below = picked ? picked.getBoundingClientRect().bottom + picked.offsetHeight / 20 - (innerHeight - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0)) : 0;
         if (below > 0) scrollBy(0, below);
       });
-    });
-
-    // Replay intro: the two classes run the same keyframes, so the hero's entrance plays again (docs/03 §1)
-    document.addEventListener('click', (event) => {
-      const hello = event.target instanceof Element ? event.target.closest('[data-replay]')?.closest('#hello') : null;
-      if (!hello) return;
-      hello.classList.toggle('in-a');
-      hello.classList.toggle('in-b');
     });
 
     // The hero leans toward a mouse (docs/03 §1): the window, the bubble and the warm light each by their own
