@@ -5,7 +5,7 @@ short: "Backend & API"
 line: "Every great application starts with a hidden engine."
 roles: ["06-teknika-backend-lead", "03-retavo-back-lead", "01-dubai-backend"]
 project: "dynamic-module-loader-dotnet"
-tools: [".NET", "C#", "NestJS", "NodeJS", "Postgres", "Redis", "Kafka"]
+tools: [".NET", "C#", "NestJS", "NodeJS", "MySQL", "Postgres", "Redis", "Firebase"]
 quoteFrom: "bryan-walsh"
 ---
 
