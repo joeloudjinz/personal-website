@@ -37,7 +37,7 @@ const key = entry.id;
       <h3 id={`ab-t-${key}`} class="ab-title">{roleName}</h3>
       <p class="ab-org">{companyUrl ? <a href={companyUrl} {...linkAttrs(companyUrl)}>{companyName}<span class="sp-vh"> (opens in a new tab)</span></a> : companyName}</p>
     </div>
-    <p class="ab-when"><span id={`ab-p-${key}`}><time datetime={startDate}>{formatExperienceDate(startDate)}</time> → {isCurrentRole(entry) ? formatExperienceDate(endDate) : <time datetime={endDate}>{formatExperienceDate(endDate)}</time>}</span><span>{where}</span></p>
+    <p class="ab-when"><span id={`ab-p-${key}`}><time datetime={startDate}>{formatExperienceDate(startDate)}</time> <span aria-hidden="true">→</span><span class="sp-vh">to&nbsp;</span> {isCurrentRole(entry) ? formatExperienceDate(endDate) : <time datetime={endDate}>{formatExperienceDate(endDate)}</time>}</span><span>{where}</span></p>
   </div>
   <p class="ab-sum ab-brief">{summary}</p>
   <div id={`ab-story-${key}`} class="ab-sum open ab-story"><Content /></div>

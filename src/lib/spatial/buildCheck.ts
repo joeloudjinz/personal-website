@@ -49,7 +49,11 @@ export const REQUIRED_ROUTES = [
   '/tags/system-design',
   '/tags/system-prompts',
   '/tags/testing',
-  '/tags/web-frontend'
+  '/tags/web-frontend',
+  // the three showcase pages, built here and deployed to their own subdomains (scripts/subdomain/)
+  '/inzsh',
+  '/joeinz-ds',
+  '/hanotna-app'
 ];
 
 /** Board review notes and data placeholders from the design package. None may reach a visitor. */
@@ -71,6 +75,18 @@ export function distPath(file: string): string {
     .replace(/^\/+|\/+$/g, '');
 }
 
+/** The light theme's code fence, `--cream-deep` (post.css). Every light code colour must read 4.5:1 on it (KB D48). */
+const FENCE = '#EEE2C6';
+const luminance = (hex: string): number => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string): number => {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+};
+
 /** A page on SpatialLayout carries `data-sp-root` on its root element. */
 export function isSpatialPage(html: string): boolean {
   return /<html[^>]*\sdata-sp-root[\s>=]/.test(html);
@@ -85,6 +101,19 @@ export function pageProblems(path: string, html: string): string[] {
   if (isSpatialPage(html)) {
     const count = (html.match(/<h1[\s>]/gi) ?? []).length;
     if (count !== 1) problems.push(`${path}: ${count} <h1> elements, and a page needs exactly one`);
+
+    // an h2 titled "Contact" or "Main" would take #contact or #main from the contact card or the skip link
+    // ids are read inside tags only, with comments, scripts and styles set aside: a post that shows id="…" in a code sample has no second element
+    const ids = [...html.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>/g, '').matchAll(/<\w(?:[^>"']|"[^"]*"|'[^']*')*?\sid="([^"]*)"/g)].map(([, id]) => id);
+    const twice = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+    if (twice.length > 0) problems.push(`${path}: an id used more than once: ${twice.join(', ')}`);
+
+    const light = new Set([...html.matchAll(/--shiki-light:(#[0-9a-fA-F]{6})\b/g)].map(([, hex]) => hex.toUpperCase()));
+    if (html.includes('class="astro-code') && light.size === 0) problems.push(`${path}: a code block whose light colours the check cannot read`);
+    for (const hex of light) {
+      const ratio = contrast(hex, FENCE);
+      if (ratio < 4.5) problems.push(`${path}: the light code colour ${hex} reads ${ratio.toFixed(2)}:1 on the fence ${FENCE}, and code needs 4.5:1 (KB D48)`);
+    }
   }
   return problems;
 }
@@ -115,7 +144,9 @@ const relLinks = (html: string, token: string): string[] =>
  * - The tag index: the number on a pill is the number of rows on that tag's page.
  * A topic control or a tag pill the check cannot read is a problem too, so a
  * change to their markup fails the build instead of passing unchecked.
- * Only Spatial pages are read, and a page that shows none of these raises nothing.
+ * Only Spatial pages are read. `/posts` must show the kicker, and the topic control
+ * when a row carries a topic; `/tags` must hold one pill per built tag page. Any
+ * other page that shows none of these raises nothing.
  */
 export function countProblems(pages: ReadonlyMap<string, string>): string[] {
   const rowsOf = (html: string): string[] => html.match(ROW) ?? [];
@@ -142,6 +173,17 @@ export function countProblems(pages: ReadonlyMap<string, string>): string[] {
         const listed = id === 'all' ? rows.length : rows.filter((row) => row.includes(` data-topic="${id}"`)).length;
         if (shown !== listed) problems.push(`${path}: the option "${text.trim()}" does not match the ${listed} row(s) it would show`);
       }
+    }
+    // keyed on the route, so a reworded kicker or a renamed control fails instead of passing unread.
+    // No control is right only when no row carries a topic (spec rule 3.4)
+    const topical = rows.some((row) => row.includes(' data-topic="'));
+    if (path === '/posts' && (!kicker || (control === undefined && topical))) {
+      problems.push('/posts: the check cannot read the kicker ("… posts and counting") or the topic control (data-seg="topic")');
+    }
+    if (path === '/tags') {
+      const routes = [...pages.keys()].filter((route) => /^\/tags\/[^/]+$/.test(route)).length;
+      const pills = html.match(PILL)?.length ?? 0;
+      if (pills !== routes) problems.push(`/tags: ${pills} tag pill(s), and ${routes} tag page(s) are built`);
     }
 
     for (const { 0: pill, index } of html.matchAll(PILL)) {
@@ -205,10 +247,23 @@ export function postProblems(pages: ReadonlyMap<string, string>): string[] {
       problems.push(`${path}: the check cannot find the post's body`);
       return;
     }
-    // the body runs to the first aside, nav or section after it: the panel, or what follows the article
+    // the body is the article window's own content: it ends where that <div> closes, counted by depth, so an aside
+    // or a section inside a post stays in it. GFM's hidden footnotes heading is not a section (see contentsOf).
     const rest = html.slice(body.index + body[0].length);
-    const end = rest.search(/<(?:aside|nav|section)\b/);
-    const heads = (end < 0 ? rest : rest.slice(0, end)).match(/<h2\b[^>]*>/g) ?? [];
+    let depth = 1;
+    let end = -1;
+    for (const tag of rest.matchAll(/<(\/?)div\b[^>]*>/g)) {
+      depth += tag[1] ? -1 : 1;
+      if (depth === 0) {
+        end = tag.index;
+        break;
+      }
+    }
+    if (end < 0) {
+      problems.push(`${path}: the check cannot find where the post's body ends`);
+      return;
+    }
+    const heads = (rest.slice(0, end).match(/<h2\b[^>]*>/g) ?? []).filter((head) => !/\sid="footnote-label"/.test(head));
     const ids = heads.length < 2 ? [] : heads.map((head) => /\sid="([^"]+)"/.exec(head)?.[1] ?? '(no id)');
     const toc = TOC.exec(html)?.[1];
     const listed = toc === undefined ? [] : [...toc.matchAll(/<a\b[^>]*\shref="#([^"]*)"/g)].map(([, id]) => id);
@@ -721,7 +776,7 @@ export function readProjectsContent(root: URL): ProjectsContent {
 
 /**
  * Reads the output directory and throws, naming every problem, if any invariant is broken.
- * `root` is the project's folder: About and home are checked against the content they come from.
+ * `root` is the project's folder: About, home and Projects are checked against the content they come from.
  */
 export function assertSpatialPages(distDir: URL, root: URL): void {
   const files = readdirSync(distDir, { recursive: true })

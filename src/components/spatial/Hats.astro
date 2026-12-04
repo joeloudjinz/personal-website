@@ -54,7 +54,7 @@ const count = numberWord(hats.length);
                 {hat.roles.length > 0 && (
                   <div style="display: flex; flex-direction: column; gap: 0.6rem;">
                     <p class="sp-label">Roles</p>
-                    <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column;">
+                    <ul role="list" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column;">
                       {hat.roles.map((role) => <li data-hat-role={role.id} style="padding: 0.55rem 0; border-top: 1px solid rgba(var(--sp-rgb), 0.12); font-weight: 600; color: var(--sp-ink);">{role.label}</li>)}
                     </ul>
                   </div>

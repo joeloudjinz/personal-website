@@ -42,9 +42,9 @@ const NEW_TAB = {target: '_blank', rel: 'noopener noreferrer'};
  * properties are the reason. Inferred, this is the union `{target, rel} | {}`,
  * which spreads onto an element fine — how every caller used it — but cannot be
  * destructured: `{}` has no `target` to take. A caller that needs the attributes
- * as values rather than as a spread had to cast. Two do: ProjectItem draws its
- * anchors inside a component with scoped styles, where a spread makes Astro emit
- * a scope class the stylesheet has no rule for.
+ * as values rather than as a spread had to cast. Two read them as values:
+ * SiteFooter.astro, to add "me" to `rel`, and ProjectCard.astro, which keeps
+ * them with each link it draws.
  */
 export function linkAttrs(rawHref: string): {target?: string; rel?: string} {
   // A YAML scalar may legally carry leading whitespace, and " https://x" would

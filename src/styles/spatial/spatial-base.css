@@ -1,8 +1,8 @@
-/* Spatial v2 — shared styles, exactly as used on the design boards (round 2).
+/* Spatial v2 — shared styles from the design boards (round 2), fitted to the build.
    Theme: put .sp-night (with .theme-dark) or .sp-day on the page root. Glass: .sp-win (regular), .sp-tint (reading), .sp-orn (chrome).
    Edge states: .glass-solid, .glass-contrast on the root; prefers-reduced-transparency and @supports fallbacks are included.
    Sections: springs and keyframes, illustrations (.il …), career map (.cmap …), toolbox, carousel, quiet field (.fx …).
-   Differences from the boards: one print rule at the very end (reveals fully visible, lights and field hidden).
+   Differences from the boards each carry a comment naming their fix (spec 2.6) or KB decision; the two print rules sit at the end.
    Page root must use overflow: clip (not hidden) so the sticky nav, the post's table of contents and the scroll reveals work.
    The "round 2" phone block keeps its !important: spatial-shell.css and the page stylesheets load after this file. */
 /* what Tailwind's preflight gives the old pages: no text inflation on phones, and a sans body for what sits outside .sp-room (the skip link) */
@@ -11,10 +11,10 @@ body{margin:0;font-family:var(--font-sans)}
 a{color:var(--sp-ink)}a:hover{color:var(--sp-acc)}
 /* fix 13: a class that sets display must never beat the hidden attribute (filtered cards and rows) */
 [hidden]{display:none!important}
-.sp-win{box-sizing:border-box;border-radius:34px;background:rgba(var(--sp-rgb),.07);border:1px solid rgba(var(--sp-rgb),.16);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);box-shadow:0 60px 100px -45px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,253,246,.16)}
+.sp-win{box-sizing:border-box;border-radius:34px;background:rgba(var(--sp-rgb),.07);border:1px solid rgba(var(--sp-rgb),.16);/* autoprefixer: ignore next */-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);box-shadow:0 60px 100px -45px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,253,246,.16)}
 .sp-back{background:rgba(var(--sp-rgb),.045);border-color:rgba(var(--sp-rgb),.11);box-shadow:0 40px 80px -40px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,253,246,.1)}
 .sp-grab{width:64px;height:6px;margin:.85rem auto 0;border-radius:999px;background:rgba(var(--sp-rgb),.28)}
-.sp-orn{display:inline-flex;flex-wrap:nowrap;gap:.25rem;padding:.35rem;border-radius:999px;background:rgba(38,46,74,.78);border:1px solid rgba(var(--sp-rgb),.18);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 24px 50px -22px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,253,246,.14)}
+.sp-orn{display:inline-flex;flex-wrap:nowrap;gap:.25rem;padding:.35rem;border-radius:999px;background:rgba(38,46,74,.78);border:1px solid rgba(var(--sp-rgb),.18);/* autoprefixer: ignore next */-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 24px 50px -22px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,253,246,.14)}
 .sp-tab{min-height:44px;padding:0 1.15rem;border:0;border-radius:999px;background:transparent;color:var(--sp-ink-2);font-family:var(--font-sans);font-size:.9375rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:transform .5s linear(0,.18,.56,.94,1.12,1.08,1.01,.99,1),background .25s ease,color .25s ease}
 .sp-tab:hover{color:var(--sp-ink);background:rgba(var(--sp-rgb),.08)}
 .sp-tab.on{color:var(--sp-ink);background:rgba(var(--sp-rgb),.2);box-shadow:inset 0 1px 0 rgba(255,253,246,.25),0 8px 18px -10px rgba(0,0,0,.7)}
@@ -29,7 +29,7 @@ a{color:var(--sp-ink)}a:hover{color:var(--sp-acc)}
 .sp-pri:hover{color:var(--choc-ink)}
 .sp-sec{background:rgba(var(--sp-rgb),.12);border:1px solid rgba(var(--sp-rgb),.26);color:var(--sp-ink);box-shadow:inset 0 1px 0 rgba(255,253,246,.18)}
 .sp-well{margin:0;padding:1.1rem 1.25rem;border-radius:22px;background:rgba(10,13,26,.32);box-shadow:inset 0 2px 10px rgba(0,0,0,.4),inset 0 -1px 0 rgba(255,253,246,.06)}
-.sp-nav{position:sticky;top:2rem;z-index:5;flex:0 0 auto;margin-top:5.5rem;display:flex;flex-direction:column;gap:.5rem;padding:.6rem;border-radius:999px;background:rgba(var(--sp-rgb),.08);border:1px solid rgba(var(--sp-rgb),.18);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);box-shadow:0 30px 60px -30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,253,246,.14)}
+.sp-nav{position:sticky;top:2rem;z-index:5;flex:0 0 auto;margin-top:5.5rem;display:flex;flex-direction:column;gap:.5rem;padding:.6rem;border-radius:999px;background:rgba(var(--sp-rgb),.08);border:1px solid rgba(var(--sp-rgb),.18);/* autoprefixer: ignore next */-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);box-shadow:0 30px 60px -30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,253,246,.14)}
 .sp-tilt-l{transform:rotateY(10deg) scale(.96);transform-origin:right center}
 .sp-tilt-r{transform:rotateY(-10deg) scale(.96);transform-origin:left center}
 @media (prefers-reduced-motion:reduce){.sp-tab,.sp-ico{transition:none}.sp-ico:hover,.sp-ico.on{transform:none}}
@@ -37,6 +37,8 @@ a{color:var(--sp-ink)}a:hover{color:var(--sp-acc)}
 :root{--spring-snap:linear(0,0.038,0.132,0.255,0.389,0.519,0.639,0.742,0.828,0.897,0.949,0.986,1.011,1.027,1.035,1.038,1.037,1.034,1.03,1.025,1.019,1.015,1.011,1.007,1.004,1.002,1.001,1,1);--dur-snap:360ms;--spring-pop:linear(0,0.065,0.222,0.419,0.618,0.794,0.934,1.033,1.094,1.122,1.125,1.112,1.09,1.065,1.04,1.019,1.003,0.993,0.987,0.984,0.985,0.987,0.99,0.993,0.996,0.998,1,1.001,1);--dur-pop:600ms;--spring-glide:linear(0,0.027,0.093,0.182,0.281,0.382,0.478,0.567,0.647,0.717,0.776,0.827,0.868,0.901,0.928,0.949,0.966,0.978,0.987,0.994,0.998,1.001,1.003,1.004,1.005,1.005,1.005,1.004,1);--dur-glide:800ms;}
 :root{--il-label:#6B5A4C;--il-line:#3A281E;--il-fill:rgba(255,253,246,.88);--il-soft:rgba(58,40,30,.05);--il-muted:rgba(58,40,30,.3);--il-accent:#B07A3C;--il-glow:rgba(198,138,69,.3);--il-shadow:rgba(58,40,30,.12)}
 .theme-dark{--il-label:#C9BFA6;--il-line:#F3EAD2;--il-fill:rgba(243,234,210,.09);--il-soft:rgba(243,234,210,.05);--il-muted:rgba(243,234,210,.32);--il-accent:#C68A45;--il-glow:rgba(198,138,69,.4);--il-shadow:rgba(0,0,0,.35)}
+/* forced colours: SVG fills keep the theme's colours, so the illustrations and the career map take the system palette through their custom properties (KB D53, D65) */
+@media (forced-colors:active){.il,.cmap{--il-label:CanvasText;--il-line:CanvasText;--il-fill:Canvas;--il-soft:Canvas;--il-muted:GrayText;--il-accent:Highlight;--il-glow:transparent;--il-shadow:transparent;--text-strong:CanvasText;--text-muted:CanvasText;--surface:Canvas;--accent:Highlight;--hairline:GrayText}}
 .il{display:block;width:100%;height:auto;overflow:visible}
 .il .sh{fill:var(--il-shadow)}
 .il .w{fill:var(--il-fill);stroke:var(--il-line);stroke-width:2;stroke-linejoin:round}
@@ -75,9 +77,12 @@ a{color:var(--sp-ink)}a:hover{color:var(--sp-acc)}
 @keyframes ilCur{0%{opacity:1}50%{opacity:0}}
 @keyframes ilMod{0%{transform:translateX(48px);opacity:0}14%{transform:none;opacity:1}82%{transform:none;opacity:1}94%,100%{transform:none;opacity:0}}
 @keyframes ilEnter{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
-/* one-shot entrance parts keep running, so the pages' negative delay finishes them and un-pausing replays nothing; the loops stay paused */
+/* one-shot entrance parts keep running, so the negative delay below finishes them and un-pausing replays nothing; the loops stay paused */
 .still .il *:not(.plank):not(.sw):not(.late):not(.draw):not(.ring),.still .il{animation-play-state:paused!important}
 .still .il .smil{display:none}
+/* pause finishes an illustration's entrance at once on any page that draws one (D43). Known limit: un-pausing within about 2 s of a load plays the rest */
+.still .il-enter{animation-delay:-3s!important}
+.still .il :is(.plank,.sw,.late,.draw,.ring,.dock,.fillx,.mod){animation-delay:-3s!important}
 @media (prefers-reduced-motion:reduce){.il *,.il-enter{animation:none!important}.il .smil{display:none}.il .draw{stroke-dashoffset:0}.il .plank{transform:none}.il .mod{opacity:1;transform:none}}
 .cmap-dots{fill:none;stroke:var(--il-muted);stroke-width:4.2;stroke-linecap:round;opacity:.6}
 .cmap-arc{fill:none;stroke:var(--accent);stroke-width:7;stroke-opacity:.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:ilDraw 1.4s var(--spring-glide) both}
@@ -143,17 +148,22 @@ html.js .cmap .cm-pin{cursor:pointer}
 .still .sp-mat,.still .sp-swap,.still .sp-proof,.still .sp-li,.still .cmap-arc{animation-delay:-3s!important}
 /* the map's dash marches and fades in: pause holds the march and ends the fade. Un-pausing during the first seconds plays the rest of the entrance, as for the other entrances (D43) */
 .still .cmap-dash{animation-play-state:paused,running!important;animation-delay:0s,-3s!important}
-/* a filter's pill jumps to the chosen option on a paused page, it does not glide */
-.still .sp-pill{transition:none}
+/* on a paused page no CSS transition a visitor sets off moves or resizes anything: the part jumps to where it ends. That holds a segmented control's pill (filters and tabs alike), the featured row's turn (its cards, their fades and its dots), the tilt, and the springs of the tabs, tool buttons, tiles, chips, icon buttons and link arrows; where one of these also fades a colour, that fade goes with it. Colour-only fades stay. Smooth scrolls and the theme switch's reveal are not CSS transitions: their scripts hold them on a paused page. The page transitions are held by the rule below. A new transition that moves or resizes something must join this list. The featured row's script reads its glide from this transition, so it settles at once (KB D65, D69) */
+.still .sp-pill,.still .sp-card3d,.still .sp-card3d::after,.still .sp-card3d .sp-desc,.still .sp-card3d .sp-ver,.still .sp-bring,.still .sp-dot::before,.still .sp-par,.still .sp-tab,.still .sp-ico,.still .sp-ico .sp-glyph,.still .sp-tile,.still .sp-toolchip,.still .sp-iconbtn,.still .sp-textlink::after,.still .wr-go{transition:none}
+/* a paused page, or one under reduced motion, does not animate a page transition either. Astro's own reduced-motion rule ships only with the post's stylesheet, so this holds both on every page; ThemeScript.astro puts .still back on <html> inside each swap (KB D71) */
+.still::view-transition-group(*),.still::view-transition-old(*),.still::view-transition-new(*){animation:none!important}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 @media (prefers-reduced-motion:reduce){.sp-mat,.sp-swap,.sp-proof,.sp-li,.sp-float,.sp-drift,.sp-glow{animation:none!important}.sp-par,.sp-card3d,.sp-pill,.sp-tab,.sp-dot::before,.sp-iconbtn{transition:none!important}}
 @media (max-width:720px){.sp-stage{height:auto;display:flex;flex-direction:column;gap:1rem;perspective:none}.sp-card3d{position:relative;left:auto;width:auto;transform:none!important;opacity:1!important;filter:none!important}}
 /* v2 · glass materials: clear (chrome) · regular (windows) · tinted (text-dense) */
-.sp-win{background:linear-gradient(180deg,rgba(var(--sp-rgb),.1),rgba(var(--sp-rgb),.04)),rgba(24,32,58,.55);border-color:rgba(var(--sp-rgb),.16);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%)}
+.sp-win{background:linear-gradient(180deg,rgba(var(--sp-rgb),.1),rgba(var(--sp-rgb),.04)),rgba(24,32,58,.55);border-color:rgba(var(--sp-rgb),.16);/* autoprefixer: ignore next */-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%)}
 .sp-tint{background:linear-gradient(180deg,rgba(var(--sp-rgb),.07),rgba(var(--sp-rgb),.03)),rgba(20,26,46,.84);border-color:rgba(var(--sp-rgb),.2)}
 .sp-kick{display:inline-flex;align-items:center;gap:.6rem;color:var(--sp-ink-2)}
 .sp-kick::before{content:"";width:1.4rem;height:2px;border-radius:2px;background:var(--caramel-bright)}
 .sp-textlink{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;font-weight:600;color:var(--sp-ink);text-decoration:none}
 .sp-textlink::after{content:"›";color:var(--sp-acc);transition:transform var(--dur-snap) var(--spring-snap)}
+/* the chevron is drawn, not read: an empty alternative keeps it out of the link's name (KB D72, F2). In its own @supports, so a browser without the slash form keeps the plain chevron */
+@supports (content:"›" / ""){.sp-textlink::after{content:"›" / ""}}
 .sp-textlink:hover{color:var(--sp-ink)}.sp-textlink:hover::after{transform:translateX(3px)}
 .sp-footlink{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--sp-ink-2);text-decoration:none}
 .sp-footlink:hover{color:var(--sp-ink)}
@@ -175,6 +185,8 @@ html:not(.js) .sp-card3d{position:relative;left:auto;width:auto;transform:none!i
 html:not(.js) .sp-card3d::after{opacity:0}
 html:not(.js) .sp-card3d .sp-desc,html:not(.js) .sp-card3d .sp-ver{opacity:1}
 html:not(.js) .sp-card3d.is-right{text-align:start}
+/* without scripts, above the phone layout, the stacked cards keep a readable width, so a cover is not drawn 600px tall (KB D60, D65) */
+@media (min-width:721px){html:not(.js) .sp-stage{align-items:center}html:not(.js) .sp-card3d{width:100%;max-width:36rem}}
 html:not(.js) .sp-card3d.is-right .sp-title{margin-left:0;max-width:none}
 html:not(.js) .sp-cardopen{display:inline-flex;align-items:center;min-height:44px}
 /* forced colours take fills away, and a dot is only a fill: the dots keep theirs, in the system's colours */
@@ -232,13 +244,13 @@ a.sp-toolchip::after{content:"";position:absolute;inset:-5px 0}
 /* long content */
 .sp-clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 /* focus you can see on glass */
-.sp-tab:focus-visible,.sp-ico:focus-visible,.sp-card3d:focus-visible,.sp-dot:focus-visible,.sp-btn:focus-visible,.sp-iconbtn:focus-visible,.sp-replay:focus-visible,.sp-chiplink:focus-visible,.sp-toolchip:focus-visible,.sp-textlink:focus-visible,.sp-avail:focus-visible,.sp-nav a:focus-visible{outline:2px solid var(--sp-focus);outline-offset:3px}
+.sp-tab:focus-visible,.sp-ico:focus-visible,.sp-card3d:focus-visible,.sp-dot:focus-visible,.sp-btn:focus-visible,.sp-iconbtn:focus-visible,.sp-replay:focus-visible,.sp-chiplink:focus-visible,.sp-toolchip:focus-visible,.sp-textlink:focus-visible,.sp-avail:focus-visible,.sp-nav a:focus-visible,.sp-brand:focus-visible{outline:2px solid var(--sp-focus);outline-offset:3px}
 /* less transparency, more contrast, no backdrop-filter */
-.glass-solid .sp-win,.glass-solid .sp-orn,.glass-solid .sp-nav{background:#232A44;-webkit-backdrop-filter:none;backdrop-filter:none}
+.glass-solid .sp-win,.glass-solid .sp-orn,.glass-solid .sp-nav{background:#232A44;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}
 .glass-solid .sp-tint{background:#1E2439}
 .glass-contrast{--cream-muted:#E4DCC8}
 .glass-contrast .sp-win,.glass-contrast .sp-orn,.glass-contrast .sp-nav{border:2px solid rgba(var(--sp-rgb),.6)}
-@media (prefers-reduced-transparency:reduce){.sp-win,.sp-orn,.sp-nav{background:#232A44;-webkit-backdrop-filter:none;backdrop-filter:none}.sp-tint{background:#1E2439}}
+@media (prefers-reduced-transparency:reduce){.sp-win,.sp-orn,.sp-nav{background:#232A44;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}.sp-tint{background:#1E2439}}
 @media (prefers-contrast:more){.sp-win,.sp-orn,.sp-nav,.sp-iconbtn{border:2px solid rgba(var(--sp-rgb),.6)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sp-win,.sp-orn,.sp-nav{background:#232A44}.sp-tint{background:#1E2439}}
 .still .sp-avail-dot{animation-play-state:paused}
@@ -253,7 +265,7 @@ a.sp-toolchip::after{content:"";position:absolute;inset:-5px 0}
 /* with more contrast the muted ink comes close to the ink, and in the light theme the pill barely differs from the capsule: the pressed option is underlined as well */
 @media (prefers-contrast:more){.sp-tab[aria-pressed="true"],.sp-tab[aria-selected="true"]{text-decoration:underline;text-underline-offset:.25em}}
 /* D45: the status pill is clear glass like the nav, with the nav's blur (docs/01, the clear material) */
-.sp-status{background:rgba(var(--sp-rgb),.08);border:1px solid rgba(var(--sp-rgb),.16);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%)}
+.sp-status{background:rgba(var(--sp-rgb),.08);border:1px solid rgba(var(--sp-rgb),.16);/* autoprefixer: ignore next */-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%)}
 /* D34: with more contrast the status pill gets the same rim as the windows, the ornaments and the nav, in both of its states.
    The pill sets its own border (.sp-status just above, .sp-avail under "status"), so its rim has to come after them. */
 @media (prefers-contrast:more){.sp-status,.sp-avail{border:2px solid rgba(var(--sp-rgb),.6)}}
@@ -272,8 +284,8 @@ a.sp-toolchip::after{content:"";position:absolute;inset:-5px 0}
 .sp-day .sp-kick{color:var(--choc)}
 .sp-day .sp-avail{background:rgba(198,138,69,.18);border-color:rgba(176,122,60,.5)}
 .sp-day .sp-glow{background:radial-gradient(circle at 80% 10%,rgba(198,138,69,.28),rgba(198,138,69,0) 55%)}
-.sp-day.glass-solid .sp-win,.sp-day.glass-solid .sp-tint,.sp-day.glass-solid .sp-orn,.sp-day.glass-solid .sp-nav,.sp-day.glass-solid .sp-status{background:#FFFDF6;-webkit-backdrop-filter:none;backdrop-filter:none}
-@media (prefers-reduced-transparency:reduce){.sp-day .sp-win,.sp-day .sp-tint,.sp-day .sp-orn,.sp-day .sp-nav,.sp-day .sp-status{background:#FFFDF6;-webkit-backdrop-filter:none;backdrop-filter:none}}
+.sp-day.glass-solid .sp-win,.sp-day.glass-solid .sp-tint,.sp-day.glass-solid .sp-orn,.sp-day.glass-solid .sp-nav,.sp-day.glass-solid .sp-status{background:#FFFDF6;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-reduced-transparency:reduce){.sp-day .sp-win,.sp-day .sp-tint,.sp-day .sp-orn,.sp-day .sp-nav,.sp-day .sp-status{background:#FFFDF6;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* the day glass resets border-color above, so the prefers-contrast rim is repeated for the light theme */
 @media (prefers-contrast:more){.sp-day .sp-win,.sp-day .sp-orn,.sp-day .sp-nav,.sp-day .sp-status,.sp-day .sp-avail,.sp-day .sp-iconbtn{border:2px solid rgba(var(--sp-rgb),.6)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sp-day .sp-win,.sp-day .sp-tint,.sp-day .sp-orn,.sp-day .sp-nav,.sp-day .sp-status{background:#FFFDF6}}
@@ -335,13 +347,13 @@ html.vt-theme::view-transition-new(root){animation:spReveal .9s var(--spring-gli
 /* round 2 · proof panel on tinted glass: caramel text on it measures 4.8:1 (4.2:1 on the clear ornament) */
 .sp-orn.sp-proof{background:linear-gradient(180deg,rgba(var(--sp-rgb),.07),rgba(var(--sp-rgb),.03)),var(--sp-tint-bg);border-color:rgba(var(--sp-rgb),.2)}
 .sp-day .sp-orn.sp-proof{background:var(--sp-tint-bg);border-color:rgba(255,255,255,.85)}
-.glass-solid .sp-orn.sp-proof{background:#1E2439;-webkit-backdrop-filter:none;backdrop-filter:none}
+.glass-solid .sp-orn.sp-proof{background:#1E2439;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}
 .sp-day.glass-solid .sp-orn.sp-proof{background:#FFFDF6}
-@media (prefers-reduced-transparency:reduce){.sp-orn.sp-proof{background:#1E2439;-webkit-backdrop-filter:none;backdrop-filter:none}.sp-day .sp-orn.sp-proof{background:#FFFDF6}}
+@media (prefers-reduced-transparency:reduce){.sp-orn.sp-proof{background:#1E2439;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}.sp-day .sp-orn.sp-proof{background:#FFFDF6}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sp-orn.sp-proof{background:#1E2439}.sp-day .sp-orn.sp-proof{background:#FFFDF6}}
 /* round 2 · reduced transparency: the status pill turns solid too (it stayed translucent in the dark theme) */
-.glass-solid .sp-status{background:#232A44;-webkit-backdrop-filter:none;backdrop-filter:none}
-@media (prefers-reduced-transparency:reduce){.sp-status{background:#232A44;-webkit-backdrop-filter:none;backdrop-filter:none}.sp-day .sp-status{background:#FFFDF6}}
+.glass-solid .sp-status{background:#232A44;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-reduced-transparency:reduce){.sp-status{background:#232A44;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}.sp-day .sp-status{background:#FFFDF6}}
 /* D45: with no blur to soften what passes behind it, the dark pill takes the solid material. It has to come after the pill's own rule, which has the same weight */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sp-status{background:#232A44}}
 /* round 2 · windows behind the focus show the title only: the version hides with the description */
@@ -392,7 +404,7 @@ html{scroll-padding-bottom:0}
 .sp-foot-in{padding-bottom:1rem!important}
 }
 /* fix 10: the bar's own fill and border come after the edge-state rules above, so those are repeated here */
-@media (max-width:720px) and (prefers-reduced-transparency:reduce){.sp-nav{background:#232A44;-webkit-backdrop-filter:none;backdrop-filter:none}.sp-day .sp-nav{background:#FFFDF6}}
+@media (max-width:720px) and (prefers-reduced-transparency:reduce){.sp-nav{background:#232A44;/* autoprefixer: ignore next */-webkit-backdrop-filter:none;backdrop-filter:none}.sp-day .sp-nav{background:#FFFDF6}}
 @media (max-width:720px) and (prefers-contrast:more){.sp-nav,.sp-day .sp-nav{border:2px solid rgba(var(--sp-rgb),.6)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){@media (max-width:720px){.sp-nav{background:#232A44}.sp-day .sp-nav{background:#FFFDF6}}}
 /* quiet field */
@@ -434,4 +446,8 @@ html{scroll-padding-bottom:0}
 /* fix 17: one name for reveal mode. The engine sets .fx-reveal on the field itself, an earlier sibling of the frame; nothing ever set .fx-show. Review only: no page ships in this mode. */
 .fx-reveal~.sp-frame .sp-kick,.fx-reveal~.sp-frame .sp-h2{outline:1px dashed rgba(var(--sp-rgb),.4);outline-offset:12px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){.fx-ear{transition:none}}
-@media print{.sp-reveal{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}.sp-drift,.fx,.sp-glow,.sp-nav{display:none!important}}
+@media print{.sp-reveal{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}.sp-mat,.sp-swap,.sp-proof,.sp-li{animation:none!important}.sp-drift,.fx,.sp-glow,.sp-nav,.sp-seg,.sp-iconbtn,.sp-stagectl,.sp-replay{display:none!important}}
+/* print, beyond the rule above (KB D69, D71, D72). ThemeScript.astro prints every page in the light theme; here the paper is white to its edge, nothing fades in from the theme the page left, and shadows (they print as grey or black squares), the lights and the grain go. A window keeps a thin edge, because its hairline in the light theme is one of those shadows. A page break does not cut a window or an ornament where it fits on a page, nor part a heading from what follows it (a section's eyebrow stays with its title) (the post's article, which runs for pages, is excepted in post.css). The pictures' and the map's one-shot entrance parts are finished, as pause finishes them, so a page printed right after it loads is whole */
+@media print{html,body,.sp-room{background:#fff!important}*,*::before,*::after{transition:none!important;box-shadow:none!important;text-shadow:none!important}.sp-grain,.sp-par[data-tilt="light"]{display:none!important}.sp-win,.sp-orn{border-color:#999!important;break-inside:avoid}.sp-sectitle{break-inside:avoid}.sp-sectitle,.sp-room :is(h1,h2,h3){break-after:avoid}.il-enter,.il :is(.plank,.sw,.late,.draw,.ring,.dock,.fillx,.mod),.cmap-arc{animation-delay:-3s!important}.cmap-dash{animation-delay:0s,-3s!important}}
+/* print draws the featured row as the phones' stack of linked cards whatever the paper's width: wider than 720px (US Letter, for one) the turning row would print tilted, with its side cards cropped and its front card cut by a page break, and the rule above could not keep a card whole. These are the phone layout's own declarations for the row, so an A4 print is as it was (step 8, the whole-branch review) */
+@media print{.sp-cardbtn,.sp-bring{display:none!important}.sp-cardopen{display:inline-flex;align-items:center;min-height:44px}.sp-stage{height:auto;display:flex;flex-direction:column;gap:1rem;perspective:none}.sp-card3d{position:relative;left:auto;width:auto;transform:none!important;opacity:1!important;filter:none!important}.sp-card3d::after{opacity:0!important}.sp-card3d .sp-desc,.sp-card3d .sp-ver{opacity:1!important}.sp-card3d.is-right{text-align:start}.sp-card3d.is-right .sp-title{margin-left:0;max-width:none}}

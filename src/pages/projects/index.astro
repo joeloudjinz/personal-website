@@ -65,6 +65,7 @@ const description = 'Find a humble list of projects I built or contributed to ov
 
       document.addEventListener('astro:page-load', () => {
         const grid = document.querySelector<HTMLElement>('[data-pj-grid]');
+        packer?.destroy();
         packer = grid ? masonry(grid) : null;
       });
       document.addEventListener('astro:before-swap', () => {

@@ -42,7 +42,7 @@ const ICONS = {
       {kit.length > 0 && (
         <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.8rem;">
           {proven.length > 0 && <p class="sp-label" style="width: 100%; display: flex; align-items: center; gap: 1rem;"><span aria-hidden="true" style="flex: 1 1 0; height: 1px; background: rgba(var(--sp-rgb), 0.14);"></span>Also in the kit<span aria-hidden="true" style="flex: 1 1 0; height: 1px; background: rgba(var(--sp-rgb), 0.14);"></span></p>}
-          <ul aria-label={proven.length > 0 ? 'Also in the kit' : 'Tools'} style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem;">
+          <ul role="list" aria-label={proven.length > 0 ? 'Also in the kit' : 'Tools'} style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem;">
             {kit.map((tool) => <li class="sp-kit" data-kit={tool.name}><ToolMark name={tool.name} size="sm" />{tool.name}</li>)}
           </ul>
         </div>
@@ -53,7 +53,7 @@ const ICONS = {
         {proven.map((tool, i) => (
           <div id={`tb-proof-${i}`} class:list={['sp-orn', 'sp-proof', 'sw-a', { on: i === 0 }]} data-proof={tool.name} style="display: flex; flex-direction: column; align-items: stretch; gap: 0.1rem; box-sizing: border-box; padding: 1.1rem 1.4rem 0.6rem; border-radius: 26px;">
             <p style="margin: 0 0 0.2rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem;"><span style="display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 1.2rem; font-weight: 600; color: var(--sp-acc);"><ToolMark name={tool.name} size="md" />{tool.name}</span><span class="sp-label">shows up in</span></p>
-            <ul style="margin: 0; padding: 0; list-style: none;">
+            <ul role="list" style="margin: 0; padding: 0; list-style: none;">
               {tool.evidence.map((item, k) => (
                 <li class="sp-ev" data-ev>
                   <span class="sp-ev-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" style="fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;" set:html={ICONS[item.kind]}></svg></span>

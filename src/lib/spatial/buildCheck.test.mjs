@@ -67,7 +67,8 @@ test('a tag pill shows the number of posts on that tag page', () => {
   const page = spatial(`<h1>t</h1>${row()}${row()}`);
   assert.deepEqual(countProblems(new Map([['/tags', index(2)], ['/tags/ai', page]])), []);
   assert.equal(countProblems(new Map([['/tags', index(3)], ['/tags/ai', page]])).length, 1);
-  assert.equal(countProblems(new Map([['/tags', index(2)]])).length, 1);
+  // the pill's page is missing: its count is wrong, and the index has a pill for a page that is not built
+  assert.equal(countProblems(new Map([['/tags', index(2)]])).length, 2);
   // markup drift: a pill is found by its class token, and one the check cannot read is a problem
   const drifted = (html) => countProblems(new Map([['/tags', html], ['/tags/ai', page]])).length;
   assert.equal(drifted(index(3).replace('class="tg-pill"', 'class="tg-pill sp-li"')), 1);
@@ -123,6 +124,13 @@ test('the contents panel links to the body\'s h2s, in order, and is drawn only f
   assert.equal(check(postPage().replace('class="sp-win sp-tint ps-article fx-zone"', 'class="sp-win sp-tint"')).length, 1);
   assert.equal(check(postPage().replace('class="sp-orn ps-toc"', 'class="sp-orn"')).length, 1);
   assert.deepEqual(check(postPage().replace('class="sp-orn ps-toc"', 'class="ps-toc sp-orn"')), []);
+  // the body ends where its window closes: an aside or a section inside a post stays in it; GFM's footnotes heading is left out
+  const inside = (extra) => postPage().replace('<p>x</p></div>', `<p>x</p>${extra}</div>`);
+  const three = '<a href="#two" class="ps-ti">two</a><a href="#three" class="ps-ti">three</a>';
+  assert.deepEqual(check(inside('<aside><h2 id="three">three</h2></aside>').replace('<a href="#two" class="ps-ti">two</a>', three)), []);
+  assert.equal(check(inside('<aside><h2 id="three">three</h2></aside>')).length, 1);
+  assert.deepEqual(check(inside('<section data-footnotes><h2 id="footnote-label">Footnotes</h2><div><p>n</p></div></section>')), []);
+  assert.equal(check(postPage().replaceAll('</div>', '')).length, 1);
 });
 
 // The About page cut down to what aboutProblems reads, and the content it is checked against.
@@ -325,4 +333,34 @@ test('the Projects grid ends with one closing note, and its featured row is chec
   assert.ok(projects(spatial('<h1>t</h1>')).includes('/projects: the check finds no project card in the grid'));
   assert.deepEqual(projectsProblems(new Map([['/projects', plain('<h1>t</h1>')]]), PROJECTS), ['/projects: not built on SpatialLayout, so its invariants cannot be checked']);
   assert.deepEqual(projectsProblems(new Map([['/about', projectsPage]]), PROJECTS), []);
+});
+
+test('every light code colour on a Spatial page reads 4.5:1 on the fence; code the check cannot read is a problem', () => {
+  const code = (...hexes) => spatial(`<h1>t</h1><pre class="astro-code" style="--shiki-light:#0E1116"><code>${
+    hexes.map((hex) => `<span style="--shiki-light:${hex};--shiki-dark:#FFFFFF">x</span>`).join('')}</code></pre>`);
+  assert.deepEqual(pageProblems('/p', code('#A0111F', '#024C1A')), []);
+  assert.equal(pageProblems('/p', code('#D73A49', '#d73a49', '#22863A')).length, 2);
+  assert.equal(pageProblems('/p', code('#66707B')).length, 1);
+  assert.equal(pageProblems('/p', spatial('<h1>t</h1><pre class="astro-code"><code>x</code></pre>')).length, 1);
+  assert.deepEqual(pageProblems('/p', plain('<pre class="astro-code" style="--shiki-light:#D73A49"></pre>')), []);
+});
+
+test('an id is used once on a Spatial page; scripts, styles, comments and text are left out', () => {
+  const quiet = '<style>/* <p id="a"> */</style><script>const s = \'<p id="a">\';</script><!--<p id="a">--><code>&#x3C;p id="a"></code>';
+  assert.deepEqual(pageProblems('/x', spatial(quiet + '<h1 data-id="main" id="a">t</h1><main id="main"></main>' + quiet)), []);
+  assert.deepEqual(pageProblems('/x', spatial(quiet + '<h1>t</h1><main id="main"></main><h2 id="main">Main</h2><h3 id="main"></h3><p id="b"></p><p title="a > b" id="b"></p>' + quiet)), ['/x: an id used more than once: main, b']);
+  assert.deepEqual(pageProblems('/x', plain('<p id="a"></p><p id="a"></p>')), []);
+});
+
+test('the Writing page shows its kicker and topic control, and the tag index one pill per built tag page', () => {
+  const writing = spatial(`<h1>t</h1><p class="sp-kick">Field notes · 1 posts and counting</p>${control(['all', 'All · 1'], ['design', 'System design · 1'])}${row('design')}`);
+  assert.deepEqual(countProblems(new Map([['/posts', writing]])), []);
+  assert.equal(countProblems(new Map([['/posts', writing.replace('1 posts and counting', '1 post, and counting')]])).length, 1);
+  assert.equal(countProblems(new Map([['/posts', writing.replace('data-seg="topic"', 'data-seg="subject"')]])).length, 1);
+  // no post carries a topic: the page draws no control (spec rule 3.4), and that is not a problem
+  assert.deepEqual(countProblems(new Map([['/posts', spatial(`<h1>t</h1><p class="sp-kick">Field notes · 1 posts and counting</p>${row()}`)]])), []);
+  const pill = (slug) => `<a class="tg-pill" href="/tags/${slug}/">${slug}<span class="tg-n">1</span></a>`;
+  const page = spatial(`<h1>t</h1>${row()}`);
+  assert.deepEqual(countProblems(new Map([['/tags', spatial(`<h1>t</h1>${pill('a')}${pill('b')}`)], ['/tags/a', page], ['/tags/b', page]])), []);
+  assert.equal(countProblems(new Map([['/tags', spatial(`<h1>t</h1>${pill('a')}`)], ['/tags/a', page], ['/tags/b', page]])).length, 1);
 });

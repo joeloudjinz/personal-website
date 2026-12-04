@@ -88,11 +88,12 @@ const interests = (await getCollection('interests')).sort((a, b) => a.id.localeC
       <div class="sp-grab sp-mat" aria-hidden="true" style="animation-delay: 0.6s;"></div>
     </div>
     <div class="sp-bubble" style="position: relative; flex: 1 1 22rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
-      <div class="sp-par" data-tilt="bubble" style="position: relative; width: 100%; max-width: 22rem; aspect-ratio: 1 / 1;">
+      {/* The leaning box takes no pointer: its glow and shadow lie over "Replay intro" when it leans, and they must not take a press meant for the button (KB D72, F1). The picture takes the pointer back, because the field counts an img as taken space; without that a press on the bubble would count as empty background. */}
+      <div class="sp-par" data-tilt="bubble" style="position: relative; width: 100%; max-width: 22rem; aspect-ratio: 1 / 1; pointer-events: none;">
         <div class="sp-mat" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation-delay: 0.35s;">
           <div aria-hidden="true" style="position: absolute; inset: -8%; border-radius: 50%; background: radial-gradient(circle, rgba(198, 138, 69, 0.34), rgba(198, 138, 69, 0.08) 45%, rgba(198, 138, 69, 0) 70%);"></div>
           <div aria-hidden="true" style="position: absolute; left: 20%; right: 20%; bottom: -2%; height: 8%; border-radius: 50%; background: radial-gradient(ellipse, var(--sp-drop), transparent 70%);"></div>
-          <Image src={bubble} alt="" loading="eager" fetchpriority="high" class="sp-float" style="position: relative; width: 82%; height: auto; filter: drop-shadow(0 40px 36px var(--sp-drop)) drop-shadow(0 0 30px rgba(198, 138, 69, 0.25));" />
+          <Image src={bubble} alt="" loading="eager" fetchpriority="high" class="sp-float" style="position: relative; width: 82%; height: auto; pointer-events: auto; filter: drop-shadow(0 40px 36px var(--sp-drop)) drop-shadow(0 0 30px rgba(198, 138, 69, 0.25));" />
         </div>
       </div>
       <button type="button" class="sp-replay" data-replay><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;"><path d="M4 12a8 8 0 1 0 2.4-5.7"></path><path d="M4 4v4.5h4.5"></path></svg>Replay intro</button>
@@ -110,10 +111,10 @@ const interests = (await getCollection('interests')).sort((a, b) => a.id.localeC
           <p class="sp-label" aria-live="polite" data-place-summary>{careerSummary(roles)}</p>
           <button type="button" class="sp-replay" data-place-all hidden>Show all places</button>
         </div>
-        <ol class:list={['sw-a', { 'one-col': roles.length <= 3 }]} data-place-list data-stagger="45" style="margin: 0; padding: 0; list-style: none; columns: 2 22rem; column-gap: 3rem;">
+        <ol role="list" class:list={['sw-a', { 'one-col': roles.length <= 3 }]} data-place-list data-stagger="45" style="margin: 0; padding: 0; list-style: none; columns: 2 22rem; column-gap: 3rem;">
           {roles.map((role, i) => (
             <li class="sp-li" data-i={i} data-role={role.id} data-place={role.place} style={`break-inside: avoid; padding: 0.6rem 0; border-top: 1px solid rgba(var(--sp-rgb), 0.12); display: flex; flex-direction: column; gap: 0.2rem; animation-delay: ${i * 45}ms;`}>
-              <span style="display: flex; justify-content: space-between; gap: 1rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--sp-ink-2);"><span><time datetime={role.start}>{formatExperienceDate(role.start)}</time> → {isCurrentRole(role.entry) ? formatExperienceDate(role.end) : <time datetime={role.end}>{formatExperienceDate(role.end)}</time>}</span><span>{places[role.place].name}</span></span>
+              <span style="display: flex; justify-content: space-between; gap: 1rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--sp-ink-2);"><span><time datetime={role.start}>{formatExperienceDate(role.start)}</time> <span aria-hidden="true">→</span><span class="sp-vh">to&nbsp;</span> {isCurrentRole(role.entry) ? formatExperienceDate(role.end) : <time datetime={role.end}>{formatExperienceDate(role.end)}</time>}</span><span>{places[role.place].name}</span></span>
               <span style="font-weight: 600; color: var(--sp-ink);">{role.entry.data.roleName} · {role.entry.data.companyName}</span>
             </li>
           ))}

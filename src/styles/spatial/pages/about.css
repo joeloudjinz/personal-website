@@ -38,6 +38,8 @@
 .ab-gap .ab-when,.ab-edu .ab-when{align-items:flex-start;text-align:left}
 .ab-gap-t{margin:0;font-weight:600;color:var(--sp-ink)}
 .ab-gap-n{margin:0;font-size:var(--fs-caption);color:var(--sp-ink-2)}
+/* F3 (KB D72): the same for About's small text set straight on the room: a gap row's dates and the place summary read 4.1 to 4.5:1 in the light theme's muted ink */
+.sp-day .ab-gap .ab-when,.sp-day .ab-bar>.sp-label{color:var(--sp-ink)}
 .ab-edu{flex:1 1 24rem;min-width:0;padding:1.6rem 1.8rem;border-radius:26px;display:flex;flex-direction:column;gap:.6rem}
 .ab-thesis{margin:0;display:flex;flex-direction:column;gap:.2rem;line-height:1.55;color:var(--sp-ink)}
 @media (max-width:720px){.ab-tl{padding-left:1.6rem}.ab-tl::before{left:.35rem}.ab-role::before{left:-1.55rem}.ab-gap::before{left:-1.45rem}.ab-when{align-items:flex-start;text-align:left}.ab-order{margin-left:0}}
@@ -68,3 +70,5 @@ html:not(.js) .ab-toggle{display:none}
 .ab-story a:focus-visible,.ab-org a:focus-visible{outline:2px solid var(--sp-focus);outline-offset:2px;border-radius:3px}
 /* forced colours take fills away: the glance tiles get an edge, and the timeline's line and dots are drawn in the text colour */
 @media (forced-colors:active){.ab-stat{border:1px solid CanvasText}.ab-tl::before,.ab-role::before{background:CanvasText}}
+/* print: every role is printed as it stands without scripts, its story open and whole with every chip, and no "Read the story" toggle; the two-line brief and the "+N more" pill are for the folded card only (KB D72, F6) */
+@media print{.ab-toggle,.ab-role .ab-brief,.ab-role .ab-plus{display:none!important}.ab-role .ab-story{display:block!important}.ab-role .ab-extra{display:inline-flex!important}}

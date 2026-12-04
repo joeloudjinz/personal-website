@@ -1,6 +1,6 @@
 /* Spatial v2 — page shell as classes.
    On the boards these were inline styles; the values are identical. Load after spatial-base.css.
-   Used by code/astro/layout/*.astro. */
+   Used by src/layouts/SpatialLayout.astro and the components in src/components/spatial/. */
 
 /* the room: page background, clips the lights; overflow:clip (not hidden) keeps sticky + scroll timelines working */
 .sp-room{position:relative;overflow:clip;min-height:100vh;color:var(--sp-ink);font-family:var(--font-sans);background:var(--sp-room)}
@@ -10,6 +10,9 @@
 .sp-light{position:absolute;border-radius:50%;pointer-events:none;transition:opacity 6s ease}
 .sp-light.warm{background:radial-gradient(circle,rgba(198,138,69,.3),rgba(198,138,69,0) 64%);opacity:var(--fx-dz,.72)}
 .sp-light.cool{background:radial-gradient(circle,rgba(143,155,196,.18),rgba(143,155,196,0) 64%);opacity:var(--fx-fl,.72)}
+/* J6 (KB D72): the lights fade to their strength for the hour over 6 s. On a paused page, and for a visitor who asked for less motion, they take it at once */
+.still .sp-light{transition:none}
+@media (prefers-reduced-motion:reduce){.sp-light{transition:none}}
 
 /* skip link */
 .sp-skip{position:absolute;left:1rem;top:-5rem;z-index:30}
@@ -36,6 +39,9 @@
 .sp-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .sp-brand{display:flex;align-items:center;gap:.75rem;text-decoration:none;font-weight:600;color:var(--sp-ink)}
 .sp-brand svg{flex-shrink:0}
+/* F4 (KB D72): the brand link is 32px high. A ::after gives it 44px of hit area and changes nothing of how it looks, as the tool chips do */
+.sp-brand{position:relative}
+.sp-brand::after{content:"";position:absolute;inset:-6px 0}
 .sp-top-r{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.6rem}
 .sp-status{margin:0;display:inline-flex;align-items:flex-start;gap:.6rem;padding:.45rem .95rem;border-radius:18px;line-height:1.4;font-size:var(--fs-caption);color:var(--sp-ink-2)}
 /* D51: over the warm lights the dark pill's muted ink reads under 4.5:1, so its text takes the full ink there */
@@ -46,6 +52,8 @@ html:not(.sp-day) .sp-status{color:var(--sp-ink)}
 .sp-icon-fill{fill:currentColor}
 .sp-night .sp-i-moon,.sp-day .sp-i-sun{display:none}
 .still .sp-i-pause,html:not(.still) .sp-i-play{display:none}
+/* without scripts the theme and pause buttons would do nothing, so they are not drawn (spec 3.9; KB D72, J5a). ThemeScript.astro puts .js on <html> before first paint */
+html:not(.js) [data-sp-theme],html:not(.js) [data-sp-pause]{display:none}
 
 /* section header */
 .sp-sechead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.5rem 2rem}
@@ -67,9 +75,12 @@ html:not(.sp-day) .sp-status{color:var(--sp-ink)}
 .sp-foot-brand{margin:0;display:flex;align-items:center;gap:.5rem}
 .sp-foot-r{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.25rem}
 .sp-foot-r p{margin:0}
+/* F3 (KB D72): over the warm lights the light theme's muted ink reads 4.2 to 4.4:1 on the footer's small text, which sits straight on the room, so it takes the full ink there, as the pill does in the dark theme (D51) */
+.sp-day .sp-foot-in,.sp-day .sp-footlink{color:var(--sp-ink)}
 
-/* text for assistive technology only, such as "(opens in a new tab)" */
-.sp-vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* text for assistive technology only, such as "(opens in a new tab)". A hidden word that must be read apart from the text after it ends in &nbsp; ("to&nbsp;", ",&nbsp;"): the box is absolutely positioned, and a plain space beside it is left out of the accessibility tree, so the words would join (step 8, Task 8a) */
+/* GFM gives a footnotes heading the class sr-only, and the contents code counts on it being hidden (contentsOf in post.ts, the post check). Tailwind has that class on the showcase pages; Markdown on a Spatial page gets it from here (KB D71) */
+.sp-vh,.sp-room .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* fix 4: a background alone disappears with forced colours, so the current nav item also gets a border */
 @media (forced-colors:active){.sp-win,.sp-orn,.sp-nav,.sp-status{border:1px solid CanvasText}.sp-tab[aria-pressed="true"],.sp-tab[aria-selected="true"]{font-weight:800;text-decoration:underline}.sp-navlink[aria-current="page"]{box-sizing:border-box;border:2px solid CanvasText}}

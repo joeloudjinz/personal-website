@@ -6,6 +6,13 @@
 .ps-h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(2.2rem,4vw,3.4rem);line-height:1.08;letter-spacing:var(--ls-display);color:var(--sp-ink);text-wrap:balance}
 .ps-stand{margin:0;max-width:44rem;font-size:1.25rem;line-height:1.55;color:var(--sp-ink-2)}
 .ps-tags{margin:0;display:flex;flex-wrap:wrap;gap:.4rem}
+/* F4 (KB D72): 44px of hit area for the breadcrumb (one 14px line) and the tag pills (28px high), by a ::after, with no change to how they look.
+   A pill's ::after reaches as far as its neighbours allow: 8px above and below its border and half the gap (.2rem) to each side; the 1px in each inset is the pill's border, which the insets are measured inside of. The tags are a stacking context and each ::after sits under it (z-index:-1), so every pill's own box is above every pill's ::after: a press on a pill always goes to that pill, and where the tags wrap only the strip between two rows is shared */
+.ps-crumb,.ps-tags .wr-tag{position:relative}
+.ps-crumb::after{content:"";position:absolute;inset:-15px 0}
+.ps-crumb{z-index:1} /* above the h1 below it: its transition name makes it a layer of its own, and its first line box rises 12px into the gap, over the breadcrumb's ::after */
+.ps-tags{position:relative;z-index:0}
+.ps-tags .wr-tag::after{content:"";position:absolute;inset:-9px calc(-.2rem - 1px);z-index:-1}
 .ps-author{align-self:flex-start;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:.7rem 1.4rem .7rem .7rem;border-radius:999px}
 .ps-av{flex:0 0 46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;letter-spacing:.04em;background:rgba(198,138,69,.24);color:var(--sp-ink)}
 .ps-who{display:flex;flex-direction:column}
@@ -48,7 +55,7 @@
   .fx,.fx-legend,.sp-drift,.sp-nav,.sp-iconbtn,.sp-status,.sp-avail,.ps-toc,.ps-next,.ps-author,#contact,footer{display:none!important}
   .voice-editorial{background:#fff!important;color:#000!important}
   .ps-layout{display:block}
-  .ps-article{padding:0!important;background:#fff!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .ps-article{padding:0!important;background:#fff!important;border:0!important;box-shadow:none!important;/* autoprefixer: ignore next */-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .ps-article *,.ps-head *{color:#000!important}
   .ps-do,.ps-dont,.ps-article blockquote{background:#fff!important;border:1px solid #999!important}
 }
@@ -79,7 +86,7 @@
 /* code: the design system's developer layer gives the background, the ink and the inline look; the fence's shape is the design's. A long line scrolls inside the fence, which takes focus (Shiki gives it tabindex="0") and draws its ring outside itself, where nothing clips */
 .ps-article pre{margin:1.2rem 0;padding:1rem 1.2rem;border-radius:18px;overflow-x:auto;font-size:.875rem;line-height:1.6}
 .ps-article pre:focus-visible{outline:2px solid var(--sp-focus);outline-offset:3px}
-/* tables: full width, hairline rows, the header in the label style. On phones a table scrolls sideways inside itself, and the page never does */
+/* tables: full width, hairline rows, the header in the label style. Up to 980px a table scrolls sideways inside itself, and the page never does (the rule is further down) */
 .ps-article table{width:100%;margin:1.4rem 0;border-collapse:collapse;font-size:.9375rem;line-height:1.5}
 .ps-article th{padding:.6rem .8rem;text-align:left;vertical-align:bottom;font-size:var(--fs-label);font-weight:600;letter-spacing:var(--ls-kicker);text-transform:uppercase;color:var(--sp-ink-2);border-bottom:1px solid rgba(var(--sp-rgb),.2)}
 .ps-article td{padding:.6rem .8rem;vertical-align:top;border-top:1px solid rgba(var(--sp-rgb),.12)}
@@ -89,20 +96,24 @@
 /* comments (spec 2.3, D2): below the article, at its width, on tinted glass; the field keeps out of them as it does of the article. Without scripts Giscus cannot load, so the window is not drawn (spec 3.9) */
 .ps-comments{grid-column:1;padding:1.6rem 2rem;border-radius:34px}
 html:not(.js) .ps-comments{display:none}
-@media (max-width:620px){.ps-next>.ps-r:only-child{grid-column:auto}.ps-article table{display:block;max-width:100%;overflow-x:auto}.ps-comments{padding:1.2rem 1rem}}
+@media (max-width:620px){.ps-next>.ps-r:only-child{grid-column:auto}.ps-comments{padding:1.2rem 1rem}}
+/* a wide table scrolls inside itself while the article is one column, up to 980px. Known limit: beside the contents panel the column is narrower still (454px at 981, 638px from 1165 up), and there a table wider than the column leaves its window; today's widest needs 410px. When a post first holds such a table, wrap blog tables in a scrolling box (KB, step 8) */
+@media (max-width:980px){.ps-article table{display:block;max-width:100%;overflow-x:auto}}
 /* the title keeps its transition name (D2). In the theme switch it would be captured apart from the page and cross-fade instead of being revealed by the circle, so there it joins the page's own snapshot */
 html.vt-theme .ps-h1{view-transition-name:none}
 @media (prefers-reduced-motion:reduce){.ps-tags .wr-tag{transition:none}}
 /* with more contrast the header's tag links get the rim every control gets (D34, D38) */
 @media (prefers-contrast:more){.ps-tags .wr-tag{border:2px solid rgba(var(--sp-rgb),.6)}}
 /* forced colours remove fills: the lit contents item loses its tint and its bar, and a "don't" card and a code fence lose their edge */
-@media (forced-colors:active){.ps-ti.on{font-weight:700;text-decoration:underline}.ps-dont,.ps-article pre{border:1px solid CanvasText}}
+@media (forced-colors:active){.ps-ti.on{font-weight:700;text-decoration:underline}.ps-dont,.ps-article pre,.ps-article :not(pre)>code,.ps-track{border:1px solid CanvasText}.ps-bar{forced-color-adjust:none;background:Highlight}}
 /* print, beyond the package's rules: no comments; the brand line in black; code, tables and rules readable on paper; a long code line wraps instead of being cut off */
 @media print{
   .ps-comments{display:none!important}
+  .ps-article{break-inside:auto!important}
   .sp-brand{color:#000!important}
   .ps-article pre,.ps-article :not(pre)>code{background:#fff!important;border:1px solid #999!important}
-  .ps-article pre{white-space:pre-wrap;overflow:visible}
+  .ps-article pre{white-space:pre-wrap;overflow:visible!important}
+  .ps-tags .wr-tag{color:#000!important;background:none!important;border:1px solid #999!important}
   .ps-article th,.ps-article td,.ps-article hr,.ps-article .ps-credit{border-color:#999!important}
 }
 /* code colours, moved here from global.css (spec 2.3, D2). Shiki writes both themes onto every token as custom properties (astro.config.mjs: defaultColor false), and these pick the pair for the theme on <html>. The fence sits on the design system's own code background, not on the syntax theme's plain white */

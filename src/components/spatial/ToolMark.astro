@@ -18,7 +18,8 @@ interface Props {
 const { name, size } = Astro.props;
 const tool = tools.tools.find((known) => known.name === name);
 if (!tool) throw new Error(`[tool mark] "${name}" is not one of the toolbox's tools: see src/data/spatial/tools.json`);
-const files = import.meta.glob<string>('/src/assets/logos/*.svg', { eager: true, query: '?url', import: 'default' });
+// each logo is its own file: inlined, the small ones were repeated as data: URIs at every use, 153 kB of About's HTML (KB D53)
+const files = import.meta.glob<string>('/src/assets/logos/*.svg', { eager: true, query: '?url&no-inline', import: 'default' });
 const logo = files[`/src/assets/logos/${tool.logo}-logo.svg`];
 // the logo's size inside its tile, as spatial-base.css draws it
 const px = size ? { md: 19, sm: 15, xs: 13 }[size] : 24;

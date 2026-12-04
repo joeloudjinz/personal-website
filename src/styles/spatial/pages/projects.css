@@ -31,10 +31,8 @@
 .pj-desc a{color:var(--sp-acc);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .pj-desc a:hover{color:var(--sp-ink)}
 .pj-desc a:focus-visible{outline:2px solid var(--sp-focus);outline-offset:2px;border-radius:3px}
-@media (forced-colors:active){.pj-status{border:1px solid CanvasText}}
+@media (forced-colors:active){.pj-status{border:1px solid CanvasText}.pj-live::before,.sp-day .pj-live::before{forced-color-adjust:none;background:CanvasText;box-shadow:none}}
 /* A column never wider than the grid, so a card fits a 320px screen, where the frame leaves 272px (coordinator's call) */
 .pj-grid{grid-template-columns:repeat(auto-fill,minmax(min(19rem,100%),1fr))}
-/* pause finishes a cover's entrance at once, as on home, whose ring draws the same covers (D43) */
-.still .il :is(.plank,.sw,.late,.draw,.ring,.dock,.fillx,.mod){animation-delay:-3s!important}
 /* print: the screen masonry's spans were measured for the screen, so the grid prints in its normal flow, and the filter is left off */
 @media print{.pj-grid.pj-masonry{grid-auto-rows:auto;row-gap:1.5rem;grid-auto-flow:row}.pj-grid.pj-masonry>*{grid-row-end:auto!important;grid-column:auto!important}.pj-card{break-inside:avoid}.pj-filter{display:none!important}}

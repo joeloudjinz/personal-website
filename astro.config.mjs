@@ -2,6 +2,7 @@ import { defineConfig, envField } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwind from "@astrojs/tailwind";
+import { rehypeHeadingIds } from '@astrojs/markdown-remark';
 import { autoNewTabExternalLinks } from './src/autoNewTabExternalLinks';
 import {
   assertForeignCanonicalsNotAdvertised,
@@ -89,18 +90,22 @@ export default defineConfig({
     tailwind({ applyBaseStyles: false })
   ],
   markdown: {
-    // Shiki writes its theme into an inline style attribute on every fence,
-    // which beats any stylesheet rule — so the theme has to be set HERE, not
-    // in CSS. Dual themes emit custom properties for both modes and switch on
-    // the .theme-dark class the site already toggles.
+    // Shiki writes both themes onto every token as custom properties
+    // (defaultColor: false), and post.css picks the pair for the theme on
+    // <html>, so the themes are chosen HERE. The light one is GitHub's high
+    // contrast theme: on the cream fence (#EEE2C6) its tokens read 6.3:1 and
+    // up, where github-light's red and green read 3.6:1 (KB D48). Its comment
+    // colour reads 3.9:1, and the build check fails a page that shows one.
     shikiConfig: {
       themes: {
-        light: 'github-light',
+        light: 'github-light-high-contrast',
         dark: 'github-dark'
       },
       defaultColor: false
     },
-    rehypePlugins: [[autoNewTabExternalLinks, {
+    // Astro's heading ids come first: it would otherwise take a heading's id and its contents label after the
+    // link plugin, with the plugin's hidden "(opens in a new tab)" in both.
+    rehypePlugins: [rehypeHeadingIds, [autoNewTabExternalLinks, {
       domain: 'localhost:4321'
     }]]
   },

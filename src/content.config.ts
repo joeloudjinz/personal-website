@@ -158,7 +158,7 @@ const projects = defineCollection({
     description: z.string().optional(),
     postLink: z.string().optional(),
     isUnderConstruction: z.boolean().default(false),
-    publishedPackageLink: z.string().optional(),
+    publishedPackageLink: nonBlankLink.optional(),
     version: z.string().optional(),
     // The featured projects make the turning row on the home page, in PROJECT_ORDER
     // (src/utils/projects.ts). The flags are spread across src/content/projects/*.md.

@@ -10,29 +10,63 @@
 // so the two chain in either order and neither needs to know about the other. This script stays
 // inline so it runs before first paint, which is also why it cannot share a module with that one.
 //
+// It also prints every page in the light theme (KB D69). The theme is classes on <html> that about thirty
+// rules and four token files read, so print CSS alone would need a second copy of the light theme. forPrint
+// puts the light theme's classes on <html> while a print is on and the visitor's own back after it; nothing
+// is stored and no event is sent. Two signals say a print is on, and the page stays light while either does:
+// the beforeprint and afterprint events (a real print: in Chrome's dialog they span every redrawn preview),
+// and the print media query (print emulation gives only that; in Chrome's dialog it turns off a frame after
+// each preview, so alone it would end the print too early). The print rule in spatial-base.css turns
+// transitions off, so no colour is caught mid-fade. The window flag keeps one hook per document: Astro's
+// router runs an inline script whose text it has not seen, so a deploy during a visit could bind a second.
+// src/lib/spatial/themeScript.test.mjs walks the orders in which browsers report a print.
+//
 // The root check matters while both layouts exist: this listener outlives a navigation to a
 // BaseLayout page, and that page's own script owns the theme there.
 ---
 <script is:inline>
   (function () {
+    function paint(h, t) {
+      var night = t === 'dark';
+      h.classList.toggle('sp-night', night);
+      h.classList.toggle('theme-dark', night);
+      h.classList.toggle('sp-day', !night);
+      h.dataset.theme = t;
+      h.style.colorScheme = t;
+    }
     function apply() {
       var h = document.documentElement, t = null, still = false;
       if (!h.hasAttribute('data-sp-root')) return;
       try { t = localStorage.getItem('theme'); still = sessionStorage.getItem('sp-still') === '1'; } catch (e) {}
       if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      var night = t === 'dark';
-      h.classList.toggle('sp-night', night);
-      h.classList.toggle('theme-dark', night);
-      h.classList.toggle('sp-day', !night);
+      paint(h, t);
       h.classList.toggle('still', still);
       h.classList.add('js');
-      h.dataset.theme = t;
-      h.style.colorScheme = t;
     }
     apply();
     document.addEventListener('astro:before-swap', function (e) {
       var swap = e.swap;
       e.swap = function () { swap(); apply(); };
     });
+
+    if (!window.__spPrintWired) {
+      window.__spPrintWired = true;
+      var own = null, inEvent = false, inMedia = false;
+      var forPrint = function () {
+        var h = document.documentElement, on = inEvent || inMedia;
+        if (on === (own !== null)) return;
+        if (!on) {
+          if (h.hasAttribute('data-sp-root')) paint(h, own);
+          own = null;
+        } else if (h.hasAttribute('data-sp-root')) {
+          own = h.dataset.theme === 'dark' ? 'dark' : 'light';
+          paint(h, 'light');
+        }
+      };
+      window.addEventListener('beforeprint', function () { inEvent = true; forPrint(); });
+      window.addEventListener('afterprint', function () { inEvent = false; forPrint(); });
+      var media = window.matchMedia && window.matchMedia('print');
+      if (media && media.addEventListener) media.addEventListener('change', function (e) { inMedia = e.matches; forPrint(); });
+    }
   })();
 </script>

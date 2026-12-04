@@ -4,10 +4,13 @@
 // (animation-timeline in post.css; without support the track stays empty).
 //
 // The section being read: of the h2s in the upper 45% of the viewport, the one nearest the top. With
-// none in that band, the last heading above the viewport is lit; before the first heading the lit
-// item stays. The headings in the band are measured at each delivery, not taken from what the
-// observer reported when each one crossed. The first item is lit in the markup, as on the board, so
-// the panel reads the same before the script runs.
+// none in that band, the last heading above the viewport is lit; at the very top, before the first
+// heading, the first item (readingIndex in src/lib/spatial/post.ts). Every heading is measured each
+// time: when the observer says one entered or left the band, and again once a scroll has settled.
+// A jump (the nav's Contact link, End, Home, a quick flick) can carry every heading past the band at
+// once, which changes nothing the observer watches, and the lit item would stay stale (KB D72, F5).
+// The first item is lit in the markup, as on the board, so the panel reads the same before the
+// script runs.
 //
 // A click on an item scrolls to its heading (smoothly unless the visitor asked for less motion) and
 // moves focus there (docs/11). That listener is bound once on document when the script first runs
@@ -15,6 +18,7 @@
 // document, would jump without moving focus, and it stands aside for a click already handled. The
 // address bar takes the heading's hash without a new history entry, so Back still leaves the page.
 // The observer is per page: it starts on astro:page-load and is released before a swap (spec 3.10).
+// The listener for a settled scroll is bound once, with the click's, and calls the page's own reconcile.
 // Nothing here moves text, so it fires no sp:layout.
 interface Props {
   items: { id: string; label: string }[];
@@ -30,44 +34,35 @@ const { items } = Astro.props;
 </aside>
 
 <script>
+  import { READING_BAND, readingIndex } from '../../lib/spatial/post';
+
   let observer: IntersectionObserver | null = null;
+  // Lights the item for where the page is now. Per page, as the observer is.
+  let reconcile: (() => void) | null = null;
 
   // Per page: light the item whose heading is being read.
   function watch() {
     observer?.disconnect();
     observer = null;
+    reconcile = null;
     const pairs = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-ps-toc] .ps-ti')).flatMap((link) => {
       const head = document.getElementById(decodeURIComponent(link.hash.slice(1)));
       return head ? [{ link, head }] : [];
     });
     if (pairs.length === 0 || !('IntersectionObserver' in window)) return;
-    const inBand = new Set<Element>();
-    const io = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) inBand.add(entry.target);
-        else inBand.delete(entry.target);
-      }
-      let lit: Element | null = null;
-      let top = Infinity;
-      for (const head of inBand) {
-        const at = head.getBoundingClientRect().top;
-        if (at < top) { top = at; lit = head; }
-      }
-      if (!lit) {
-        // None in the band: the section being read is the one whose heading is the last above the
-        // viewport. Before the first heading, the lit item stays as it is (KB D49).
-        for (const pair of pairs) if (pair.head.getBoundingClientRect().top < 0) lit = pair.head;
-        if (!lit) return;
-      }
-      for (const pair of pairs) {
-        const on = pair.head === lit;
-        pair.link.classList.toggle('on', on);
-        if (on) pair.link.setAttribute('aria-current', 'true');
-        else pair.link.removeAttribute('aria-current');
-      }
-    }, { rootMargin: '0px 0px -55% 0px' });
+    const light = () => {
+      const lit = readingIndex(pairs.map(({ head }) => head.getBoundingClientRect()), window.innerHeight);
+      pairs.forEach(({ link }, i) => {
+        link.classList.toggle('on', i === lit);
+        if (i === lit) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    // The observer only says when a heading enters or leaves the band; every heading is measured then.
+    const io = new IntersectionObserver(light, { rootMargin: `0px 0px -${100 - READING_BAND}% 0px` });
     pairs.forEach(({ head }) => io.observe(head));
     observer = io;
+    reconcile = light;
   }
 
   const state = window as Window & { __spTocWired?: boolean };
@@ -81,14 +76,27 @@ const { items } = Astro.props;
       event.preventDefault();
       head.setAttribute('tabindex', '-1');
       head.focus({ preventScroll: true });
-      head.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      head.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still') ? 'auto' : 'smooth', block: 'start' });
       history.replaceState(history.state, '', link.hash);
     }, true);
+
+    // Once a scroll has settled the lit item is worked out again (see the header): scrollend where the
+    // browser has it, elsewhere a short idle after the last scroll event. A frame later either way, so
+    // several in a row cost one measurement, and nothing is measured on a page with no panel.
+    let frame = 0;
+    let idle = 0;
+    const settled = () => {
+      cancelAnimationFrame(frame);
+      if (reconcile) frame = requestAnimationFrame(() => reconcile?.());
+    };
+    if ('onscrollend' in document) document.addEventListener('scrollend', settled);
+    else window.addEventListener('scroll', () => { clearTimeout(idle); idle = window.setTimeout(settled, 150); }, { passive: true });
 
     document.addEventListener('astro:page-load', watch);
     document.addEventListener('astro:before-swap', () => {
       observer?.disconnect();
       observer = null;
+      reconcile = null;
     });
   }
 </script>
