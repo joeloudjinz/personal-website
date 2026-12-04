@@ -1,6 +1,8 @@
 /* home page — on top of spatial-base.css (docs/03). The design package ships no stylesheet for home: the board's styles are in spatial-base.css and in its inline styles. These are the build's own rules */
 /* the hats: the tab list overlaps the window's top edge (the board's inline style, as a class) */
 .hm-tabs{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:2}
+/* the hat strip's tabs are wider than the other segmented controls' so its longest label, Project Management, has the side room Backend & API had at 10rem */
+.sp-seg.hm-tabs .sp-tab,.sp-seg.hm-tabs .sp-pill{width:12.5rem}
 /* with scripts one window shows, the chosen hat's; without them all four stack, each under its name, and the tab list's room goes (spec 3.9) */
 .hm-hats{display:flex;flex-direction:column;gap:1.5rem}
 html.js .hm-hat:not(.on){display:none!important}
