@@ -4,7 +4,7 @@ order: 2
 short: "Web & Mobile"
 line: "This is where an application gets its face and personality."
 roles: ["02-assistt-full-stack"]
-project: "joeinz-design-system"
+projects: ["joeinz-design-system"]
 tools: ["Angular", "TypeScript", "Flutter", "Dart"]
 ---
 

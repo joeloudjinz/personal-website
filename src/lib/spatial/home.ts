@@ -23,7 +23,7 @@ export interface HatEntry {
   short: string;
   line: string;
   roles: string[];
-  project?: string;
+  projects: string[];
   tools: string[];
   quoteFrom?: string;
 }
@@ -37,15 +37,15 @@ export interface Hat {
   tools: string[];
   /** Each role it names, as "Backend Team Lead · TeknikaCorp". */
   roles: { id: string; label: string }[];
-  /** "Dynamic Module Loader for .NET · v1.1.0", when it names a project. */
-  built?: string;
+  /** Each project it names, as "Dynamic Module Loader for .NET · v1.1.0", in the hat's order. */
+  built: string[];
   /** The live pull quote and who said it, when it names a recommendation. */
   quote?: { text: string; who: string };
 }
 
 /**
  * The hats as their windows show them (docs/03 §2, D13, D24): each role as "title · organisation", the
- * project as "name · version", and the quote, the recommendation's live pull quote, with who said it as a
+ * projects as "name · version", and the quote, the recommendation's live pull quote, with who said it as a
  * card's caption reads. Roles and projects are named by their id field, recommendations by file name. A name
  * the content does not have stops the build (spec 2.4).
  */
@@ -61,7 +61,7 @@ export function hatsOf(
       if (!item) throw new Error(`[home] the hat "${hat.slug}" names the ${what} "${id}", and the content has none`);
       return item;
     };
-    const project = hat.project === undefined ? undefined : named(projects, hat.project, (each) => each.id, 'project');
+    const built = hat.projects.map((id) => named(projects, id, (each) => each.id, 'project'));
     const quote = hat.quoteFrom === undefined ? undefined : named(quotes, hat.quoteFrom, (each) => each.slug, 'recommendation');
     return {
       slug: hat.slug,
@@ -73,7 +73,7 @@ export function hatsOf(
         const role = named(roles, id, (each) => each.id, 'role');
         return { id, label: `${role.roleName} · ${role.companyName}` };
       }),
-      built: project && (project.version ? `${project.name} · v${project.version}` : project.name),
+      built: built.map((project) => (project.version ? `${project.name} · v${project.version}` : project.name)),
       quote: quote && { text: quote.pullQuote, who: `${quote.name} · ${quote.shortTitle} · ${quote.shortRelation}` }
     };
   });

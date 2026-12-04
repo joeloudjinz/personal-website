@@ -48,12 +48,12 @@ const majorSkills = defineCollection({
     line: z.string(),
     // The roles that wore it, latest first as home lists them: the id field of experiences, such as 06-teknika-backend-lead
     roles: z.array(z.string()).default([]),
-    // What it built: the id field of a project, such as dynamic-module-loader-dotnet
-    project: z.string().optional(),
+    // What it built: the id fields of projects, in the order the hat shows them, such as dynamic-module-loader-dotnet
+    projects: z.array(z.string()).default([]),
     // Toolbox tools, by the names src/data/spatial/tools.json gives them
     tools: z.array(z.enum(TOOL_NAMES)).default([]),
     // Whose words it carries: a recommendation's file name, such as bryan-walsh.
-    // The roles, the project and the quote are checked when the home page is built
+    // The roles, the projects and the quote are checked when the home page is built
     quoteFrom: z.string().optional()
   })
 });

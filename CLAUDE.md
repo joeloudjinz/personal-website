@@ -32,7 +32,7 @@ All site content lives in `src/content/` as Markdown files managed by Astro's co
 - **experiences/** — Work history entries sorted by numeric ID prefix (e.g. `01-dubai-backend.md`), each with a `place` (a key of `places` in `src/data/spatial/career.json`) and a condensed `summary`.
 - **education/** — Degree entries with university/faculty metadata.
 - **projects/** — Projects with version, tags, links, `kind` (app, package, sample), `categories` (the Projects filter's stacks, ids in `src/lib/spatial/projects.ts`), `isOlder`, and an optional `shortDescription` for the featured row. Order: `PROJECT_ORDER` in `src/utils/projects.ts`; each cover is `src/assets/spatial/illustrations/projects/<id>.svg`.
-- **majorskills/** — The four hats on home, sorted by `order`, each with `short` and `line`, and as it needs them `roles`, `project`, `tools` and `quoteFrom`.
+- **majorskills/** — The four hats on home, sorted by `order`, each with `short` and `line`, and as it needs them `roles`, `projects` (a list, in the order the hat shows them), `tools` and `quoteFrom`.
 - **recommendations/** — Professional testimonials with LinkedIn links: `pullQuote`, `shortTitle` and `shortRelation` (required), `pinToRole` (optional, a role's id).
 - **interests/** — Short personal interests with cover images.
 - **projectpages/** — One frontmatter-only entry per project showcase page, rendered by the band, pinboard or longform template (`src/components/projectpage/`) and deployed to its own subdomain. Schema has a `template` discriminator; slug and subdomain must also appear in `firebase.json` and `scripts/subdomain/targets.mjs`.

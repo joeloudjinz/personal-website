@@ -44,7 +44,7 @@ const roles = experiences.map((entry) => ({
 }));
 const since = Math.min(...roles.map((role) => yearOf(role.start) ?? Infinity));
 
-// the hats (D13): their roles, project and quote looked up by name; a name the content lacks stops the build
+// the hats (D13): their roles, projects and quote looked up by name; a name the content lacks stops the build
 const projects = await getOrderedProjects();
 const recommendations = (await getCollection('recommendations')).sort((a, b) => a.data.id - b.data.id);
 const hats = hatsOf(

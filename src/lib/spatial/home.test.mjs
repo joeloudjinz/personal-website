@@ -43,20 +43,20 @@ test('a project item says open source for a package or a sample and leaves out a
 
 test('the hats as their windows show them; a role, a project or a recommendation the content lacks stops the build', () => {
   const roles = [{ id: '01-dubai-backend', roleName: 'Backend Engineer', companyName: 'Sweedy Portal' }];
-  const projects = [{ id: 'dynamic-module-loader-dotnet', name: 'Dynamic Module Loader for .NET', version: '1.1.0' }];
+  const projects = [{ id: 'dynamic-module-loader-dotnet', name: 'Dynamic Module Loader for .NET', version: '1.1.0' }, { id: 'hanotna-app', name: 'Hanotna', version: '4.9.0' }];
   const quotes = [{ slug: 'bryan-walsh', name: 'Bryan Walsh', pullQuote: 'q', shortTitle: 'Principal Engineer', shortRelation: 'managed Abdellah directly' }];
-  const hat = { slug: 'backend-development', title: 'Backend & API Development', short: 'Backend & API', line: 'l', roles: ['01-dubai-backend'], project: 'dynamic-module-loader-dotnet', tools: ['.NET'], quoteFrom: 'bryan-walsh' };
+  const hat = { slug: 'backend-development', title: 'Backend & API Development', short: 'Backend & API', line: 'l', roles: ['01-dubai-backend'], projects: ['hanotna-app', 'dynamic-module-loader-dotnet'], tools: ['.NET'], quoteFrom: 'bryan-walsh' };
   assert.deepEqual(hatsOf([hat], roles, projects, quotes), [{
     slug: 'backend-development', title: 'Backend & API Development', short: 'Backend & API', line: 'l', tools: ['.NET'],
     roles: [{ id: '01-dubai-backend', label: 'Backend Engineer · Sweedy Portal' }],
-    built: 'Dynamic Module Loader for .NET · v1.1.0',
+    built: ['Hanotna · v4.9.0', 'Dynamic Module Loader for .NET · v1.1.0'],
     quote: { text: 'q', who: 'Bryan Walsh · Principal Engineer · managed Abdellah directly' }
   }]);
   // a hat with no roles, no project and no quote keeps its name and its line only
-  const po = { slug: 'product-ownership', title: 'Product Ownership Management', short: 'Product Ownership', line: 'l', roles: [], tools: [] };
-  assert.deepEqual(hatsOf([po], roles, projects, quotes), [{ ...po, roles: [], built: undefined, quote: undefined }]);
+  const po = { slug: 'product-ownership', title: 'Product Ownership Management', short: 'Product Ownership', line: 'l', roles: [], projects: [], tools: [] };
+  assert.deepEqual(hatsOf([po], roles, projects, quotes), [{ slug: po.slug, title: po.title, short: po.short, line: po.line, tools: [], roles: [], built: [], quote: undefined }]);
   assert.throws(() => hatsOf([{ ...hat, roles: ['06-teknika-backend-lead'] }], roles, projects, quotes), /06-teknika-backend-lead/);
-  assert.throws(() => hatsOf([{ ...hat, project: 'nope' }], roles, projects, quotes), /nope/);
+  assert.throws(() => hatsOf([{ ...hat, projects: ['nope'] }], roles, projects, quotes), /nope/);
   assert.throws(() => hatsOf([{ ...hat, quoteFrom: 'erica-richards' }], roles, projects, quotes), /erica-richards/);
 });
 
