@@ -96,10 +96,10 @@ const g = glance(roles, places, (await getCollection('majorSkills')).length, edu
   <section id="education" aria-labelledby="ed-h" class="sp-reveal" style="display: flex; flex-direction: column; gap: 1.5rem;">
     <div class="sp-sectitle"><p class="sp-kick">Education</p><h2 id="ed-h" class="sp-h2">Where it started.</h2></div>
     <div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 1.5rem;">
-      {education.map(({ data, body }) => (
-        <article class="sp-win sp-tint ab-edu">
+      {education.map(({ data, body }, i) => (
+        <article class="sp-win sp-tint ab-edu" aria-labelledby={`ab-ed-${i}`}>
           <p class="ab-when"><span><time datetime={data.startDate}>{formatExperienceDate(data.startDate)}</time> <span aria-hidden="true">→</span><span class="sp-vh">to&nbsp;</span> <time datetime={data.endDate}>{formatExperienceDate(data.endDate)}</time></span></p>
-          <h3 class="ab-title">{data.title}</h3>
+          <h3 id={`ab-ed-${i}`} class="ab-title">{data.title}</h3>
           <p class="ab-org">
             {data.universityUrl ? <a href={data.universityUrl} {...linkAttrs(data.universityUrl)}>{data.universityName}<span class="sp-vh"> (opens in a new tab)</span></a> : data.universityName}
             {' · '}
