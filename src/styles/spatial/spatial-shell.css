@@ -52,6 +52,8 @@ html:not(.sp-day) .sp-status{color:var(--sp-ink)}
 .sp-icon-fill{fill:currentColor}
 .sp-night .sp-i-moon,.sp-day .sp-i-sun{display:none}
 .still .sp-i-pause,html:not(.still) .sp-i-play{display:none}
+/* without scripts the theme and pause buttons would do nothing, so they are not drawn (spec 3.9; KB D72, J5a). ThemeScript.astro puts .js on <html> before first paint */
+html:not(.js) [data-sp-theme],html:not(.js) [data-sp-pause]{display:none}
 
 /* section header */
 .sp-sechead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.5rem 2rem}
