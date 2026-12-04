@@ -103,7 +103,7 @@ const recommendations = defineCollection({
     date: z.string(),
     relationship: z.string(),
     linkedinUrl: z.string(),
-    // The quote a card or a hat shows, word for word and clamped by CSS (KB decision D24)
+    // The quote a card or a hat shows, word for word and whole, never clamped (KB decisions D24, D83)
     pullQuote: z.string(),
     // The design's short caption parts for a card: "Principal Engineer", "managed Abdellah directly"
     shortTitle: z.string(),

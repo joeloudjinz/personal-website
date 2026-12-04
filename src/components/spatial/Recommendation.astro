@@ -2,7 +2,7 @@
 // Recommendation.astro — one recommendation as a card (docs/02, "Recommendation card"): the quote, then
 // who said it. About's Kind words row uses it; home's two columns reuse it in step 6.
 //
-// The quote is the live pullQuote, word for word, clamped to five lines (spec 3.1); every recommendation
+// The quote is the live pullQuote, word for word, shown whole (spec 3.1); every recommendation
 // is on LinkedIn in full, and the section's header links there. The caption is the name, then the
 // design's short title and relation (shortTitle, shortRelation). The initials are worked out from the
 // name and hidden from assistive technology (docs/11). The layout is the board's inline style; a row or
@@ -17,7 +17,7 @@ const { rec } = Astro.props;
 const { name, pullQuote, shortTitle, shortRelation } = rec.data;
 ---
 <figure class="sp-win sp-tint" data-rec={rec.id} style="margin: 0; padding: 1.7rem 1.8rem; display: flex; flex-direction: column; gap: 1.1rem;">
-  <blockquote class="sp-clamp" style="margin: 0; font-family: var(--font-display); font-size: 1.2rem; line-height: 1.5; color: var(--sp-ink);">“{pullQuote}”</blockquote>
+  <blockquote style="margin: 0; font-family: var(--font-display); font-size: 1.2rem; line-height: 1.5; color: var(--sp-ink);">“{pullQuote}”</blockquote>
   <figcaption style="display: flex; align-items: center; gap: 0.8rem;">
     <span aria-hidden="true" style="flex: 0 0 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--sp-rgb), 0.12); border: 1px solid rgba(var(--sp-rgb), 0.2); font-size: 0.8125rem; font-weight: 700;">{initials(name)}</span>
     <span style="font-size: var(--fs-caption); line-height: 1.4; color: var(--sp-ink-2);"><strong style="color: var(--sp-ink);">{name}</strong> · {shortTitle} · {shortRelation}</span>
