@@ -1,15 +1,16 @@
 ---
 // RoleCard.astro — one role in About's timeline (docs/04, "Role card"; spec 2.3, 3.6; D5, D17).
 //
-// Collapsed, the card shows its summary (the design's two-line copy) clamped to two lines, the first
-// five tool chips and "+N more" for the hidden tools and every skill. Opened with "Read the story", it
-// shows the role's full live story and every chip; the summary steps aside. Without scripts it is drawn
-// open, with no toggle (spec 3.9). about.css holds those rules; this component only switches .open and
-// aria-expanded, and when a story closes it brings the toggle back into view. Ten toggles share their words,
+// Collapsed, the card shows the first paragraph of the role's live story cut to three lines, the first
+// five tool chips and "+N more" for the hidden tools and every skill. Opened with "Read the story", the
+// same text continues in place with the rest of the story and every chip (D92). Without scripts, and in
+// print, it is drawn open, with no toggle (spec 3.9). about.css holds those rules; this component only
+// switches .open and aria-expanded, and when a story closes it brings the toggle back into view. Ten toggles share their words,
 // so each one is described by its role's title and period.
 //
 // The card a recommendation is pinned to holds that quote (D17). Chips are labels, not links (spec 3.6).
-// The listener is bound once on document when the script first runs (KB decision D31). Opening or
+// Keyboard focus (:focus-visible) landing inside a closed story opens the role, so the focused link is shown; the cut
+// paragraph itself cannot scroll (overflow:clip in about.css). The listeners are bound once on document when the script first runs (KB decision D31). Opening or
 // closing a role moves text, so it fires sp:layout for the background field (spec 3.10).
 import { render, type CollectionEntry } from 'astro:content';
 import { formatExperienceDate, isCurrentRole } from '../../utils/experiences';
@@ -27,7 +28,7 @@ interface Props {
   quote?: CollectionEntry<'recommendations'>;
 }
 const { entry, index, where, chips, quote } = Astro.props;
-const { id, roleName, companyName, companyUrl, startDate, endDate, place, summary } = entry.data;
+const { id, roleName, companyName, companyUrl, startDate, endDate, place } = entry.data;
 const { Content } = await render(entry);
 const key = id;
 ---
@@ -39,7 +40,6 @@ const key = id;
     </div>
     <p class="ab-when"><span id={`ab-p-${key}`}><time datetime={startDate}>{formatExperienceDate(startDate)}</time> <span aria-hidden="true">→</span><span class="sp-vh">to&nbsp;</span> {isCurrentRole(entry) ? formatExperienceDate(endDate) : <time datetime={endDate}>{formatExperienceDate(endDate)}</time>}</span><span>{where}</span></p>
   </div>
-  <p class="ab-sum ab-brief">{summary}</p>
   <div id={`ab-story-${key}`} class="ab-sum open ab-story"><Content /></div>
   {quote && (
     <figure class="ab-quote" data-rec={quote.id}>
@@ -64,12 +64,25 @@ const key = id;
   const state = window as Window & { __spRolesWired?: boolean };
   if (!state.__spRolesWired) {
     state.__spRolesWired = true;
+    const setOpen = (role: Element, toggle: Element, open: boolean) => {
+      role.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    // keyboard focus on a link the cut hides opens the role, so the focused link is shown (the cut paragraph cannot scroll: overflow:clip)
+    document.addEventListener('focusin', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const role = target?.closest('.ab-role');
+      const toggle = role?.querySelector('.ab-toggle');
+      if (!target || !role || !toggle || role.classList.contains('open') || !target.closest('.ab-story') || !target.matches(':focus-visible')) return;
+      setOpen(role, toggle, true);
+      document.dispatchEvent(new Event('sp:layout'));
+    });
     document.addEventListener('click', (event) => {
       const toggle = event.target instanceof Element ? event.target.closest('.ab-role .ab-toggle') : null;
       const role = toggle?.closest('.ab-role');
       if (!toggle || !role) return;
-      const open = role.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', String(open));
+      const open = !role.classList.contains('open');
+      setOpen(role, toggle, open);
       // closing a story taller than the screen would leave the reader below the card: bring its toggle back into view, at once
       if (!open) toggle.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       // text has moved, so the background field measures its quiet zones again (spec 3.10)

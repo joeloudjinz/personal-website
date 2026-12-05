@@ -47,12 +47,14 @@
 /* Kind words: three cards across, then two, then one, as space allows (docs/04). The card keeps the board's inline style; the row gives it its basis */
 .ab-kind{display:flex;flex-wrap:wrap;align-items:flex-start;gap:1.5rem}
 .ab-kind>figure{flex:1 1 18rem;min-width:0}
-/* a role: collapsed, its summary clamped to two lines, five tool chips and "+N more"; opened, the full live story and every chip (spec 2.3, D5).
+/* a role: collapsed, the story's first paragraph cut to three lines, five tool chips and "+N more"; opened, the whole story and every chip (spec 2.3, D92).
    Without scripts nothing can open or close, so every role shows its story and every chip, and no toggle (spec 3.9) */
-.ab-brief,.ab-plus{display:none}
-html.js .ab-role:not(.open) .ab-brief{display:-webkit-box}
+.ab-plus{display:none}
 html.js .ab-role:not(.open) .ab-plus{display:inline-flex}
-html.js .ab-role:not(.open) .ab-story,html.js .ab-role:not(.open) .ab-extra{display:none}
+html.js .ab-role:not(.open) .ab-extra{display:none}
+/* keyboard focus on a link inside a closed story opens the role (RoleCard.astro); clip, not hidden, for the cut paragraph: a clipped box cannot be scrolled, so focus never moves the cut text (hidden stays as the fallback) */
+html.js .ab-role:not(.open) .ab-story>:not(:first-child){display:none}
+html.js .ab-role:not(.open) .ab-story>:first-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow:clip;margin-bottom:0}
 html:not(.js) .ab-toggle{display:none}
 .ab-role:not(.open) .ab-less,.ab-role.open .ab-more{display:none}
 /* a closing story scrolls its toggle back into view (RoleCard.astro): leave room above it for its focus ring (2px at a 3px offset) and a little air */
@@ -70,5 +72,5 @@ html:not(.js) .ab-toggle{display:none}
 .ab-story a:focus-visible,.ab-org a:focus-visible{outline:2px solid var(--sp-focus);outline-offset:2px;border-radius:3px}
 /* forced colours take fills away: the glance tiles get an edge, and the timeline's line and dots are drawn in the text colour */
 @media (forced-colors:active){.ab-stat{border:1px solid CanvasText}.ab-tl::before,.ab-role::before{background:CanvasText}}
-/* print: every role is printed as it stands without scripts, its story open and whole with every chip, and no "Read the story" toggle; the two-line brief and the "+N more" pill are for the folded card only (KB D72, F6) */
-@media print{.ab-toggle,.ab-role .ab-brief,.ab-role .ab-plus{display:none!important}.ab-role .ab-story{display:block!important}.ab-role .ab-extra{display:inline-flex!important}}
+/* print: every role is printed as it stands without scripts, its story open and whole with every chip, and no "Read the story" toggle; the "+N more" pill is for the folded card only (KB D72, F6) */
+@media print{.ab-toggle,.ab-role .ab-plus{display:none!important}.ab-role .ab-story>*{display:block!important;overflow:visible!important}.ab-role .ab-story>:first-child{margin-bottom:.8rem!important}.ab-role .ab-story>:last-child{margin-bottom:0!important}.ab-role .ab-extra{display:inline-flex!important}}

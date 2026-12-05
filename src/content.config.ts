@@ -73,9 +73,9 @@ const experiences = defineCollection({
     // Where the team was: one of the places in src/data/spatial/career.json, which the
     // career map and the place control on About draw.
     place: z.enum(Object.keys(career.places) as [string, ...string[]]),
-    // The design's two-line copy for a collapsed role on About (KB decision D5). The
-    // body stays the full story, shown when the role is opened.
-    summary: z.string()
+    // The owner's short text for a role. No card shows it any more: a collapsed role on About
+    // shows the first paragraph of its story (KB decision D92).
+    summary: z.string().optional()
   })
 });
 
