@@ -203,6 +203,7 @@ const HOME = {
   hats: [{ slug: 'back', roles: ['r1'], tools: ['.NET'] }, { slug: 'po', roles: [], tools: [] }],
   projects: [{ id: 'app', featured: true, tags: ['Flutter', 'Point of sale'] }, { id: 'lib', featured: true, tags: ['Zsh'] }, { id: 'old', featured: false, tags: ['C#'] }],
   tools: ['.NET', 'C#', 'Flutter', 'AWS'],
+  proof: {},
   aliases: { Flutter: ['Flutter', 'Flutter'], 'C#': ['C#', 'C#'] },
   recommendations: ['a', 'b', 'c'],
   interests: 2,

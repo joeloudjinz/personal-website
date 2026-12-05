@@ -482,6 +482,8 @@ export interface HomeContent {
   projects: { id: string; featured: boolean; tags: string[] }[];
   /** The toolbox's tools in their order, and the alias map from tags to tools (src/data/spatial/tools.json). */
   tools: string[];
+  /** The project and role ids a tool's own "proof" in tools.json adds to its list. */
+  proof: Record<string, { projects?: string[]; roles?: string[] }>;
   aliases: Record<string, string[]>;
   /** Each recommendation's file name, in id order. */
   recommendations: string[];
@@ -584,9 +586,12 @@ export function homeProblems(pages: ReadonlyMap<string, string>, content: HomeCo
   });
 
   // the toolbox (spec 3.3, A1): a tool shows up in the featured projects whose tags map to it, then in the hats that list it
+  // the featured projects by tag, then the projects its own proof names (not twice), then the hats, then the roles it names
+  const featuredBy = (tool: string): string[] =>
+    content.projects.filter((project) => project.featured && project.tags.some((tag) => Object.hasOwn(content.aliases, tag) && content.aliases[tag][1] === tool)).map((project) => project.id);
   const shows = (tool: string): number =>
-    content.projects.filter((project) => project.featured && project.tags.some((tag) => Object.hasOwn(content.aliases, tag) && content.aliases[tag][1] === tool)).length +
-    content.hats.filter((hat) => hat.tools.includes(tool)).length;
+    featuredBy(tool).length + (content.proof[tool]?.projects ?? []).filter((id) => !featuredBy(tool).includes(id)).length +
+    content.hats.filter((hat) => hat.tools.includes(tool)).length + (content.proof[tool]?.roles ?? []).length;
   const proven = content.tools.filter((tool) => shows(tool) > 0);
   const kit = content.tools.filter((tool) => shows(tool) === 0);
   const buttons = [...html.matchAll(/<button\b[^>]*\sdata-tool="([^"]*)"[^>]*>[\s\S]*?<\/button>/g)];
@@ -608,6 +613,9 @@ export function homeProblems(pages: ReadonlyMap<string, string>, content: HomeCo
   }
   for (const [said, words] of html.matchAll(/One of my (\S+) hats/g)) {
     if (words !== inWords(slugs.length)) say(`a proof item reads "${said}", and the content has ${slugs.length} hats`);
+  }
+  for (const [said, words] of html.matchAll(/One of my (\S+) roles/g)) {
+    if (words !== inWords(content.roles.length)) say(`a proof item reads "${said}", and the content has ${content.roles.length} roles`);
   }
 
   // the featured row (spec 3.5): each featured project once, the first in front and only it, a dot per card
@@ -657,6 +665,7 @@ export function readHomeContent(root: URL): HomeContent {
     hats,
     projects,
     tools: tools.tools.map((tool: { name: string }) => tool.name),
+    proof: Object.fromEntries(tools.tools.flatMap((tool: { name: string; proof?: object }) => (tool.proof ? [[tool.name, tool.proof]] : []))),
     aliases: tools.aliases,
     recommendations: entriesOf(root, 'recommendations')
       .sort((a, b) => Number(fieldOf(a.front, 'id')) - Number(fieldOf(b.front, 'id')))

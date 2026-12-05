@@ -8,7 +8,7 @@
 .pj-filter .sp-tab,.pj-filter .sp-pill{width:10rem}
 .pj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1.5rem;align-items:start}
 .pj-grid.pj-masonry{grid-auto-rows:4px;row-gap:0;grid-auto-flow:row dense}
-.pj-card{padding:1rem 1rem 1.1rem;border-radius:28px;display:flex;flex-direction:column;gap:.7rem}
+.pj-card{scroll-margin-top:2rem;padding:1rem 1rem 1.1rem;border-radius:28px;display:flex;flex-direction:column;gap:.7rem}
 .pj-card>:not(.sp-pv){margin-left:.5rem;margin-right:.5rem}
 .pj-meta{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
 .pj-ver{font-family:var(--font-mono);font-size:.8125rem;color:var(--sp-acc)}

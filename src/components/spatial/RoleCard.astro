@@ -29,9 +29,9 @@ interface Props {
 const { entry, index, where, chips, quote } = Astro.props;
 const { id, roleName, companyName, companyUrl, startDate, endDate, place, summary } = entry.data;
 const { Content } = await render(entry);
-const key = entry.id;
+const key = id;
 ---
-<li class="sp-win sp-tint ab-role sp-li" data-role={id} data-place={place} data-i={index} style={`animation-delay: ${index * 40}ms;`}>
+<li id={`ab-card-${key}`} class="sp-win sp-tint ab-role sp-li" data-role={id} data-place={place} data-i={index} style={`animation-delay: ${index * 40}ms;`}>
   <div class="ab-head">
     <div>
       <h3 id={`ab-t-${key}`} class="ab-title">{roleName}</h3>

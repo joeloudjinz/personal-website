@@ -3,7 +3,7 @@
 // the four hats, the career map over its list of roles, the toolbox, the featured row, Kind words, Field notes,
 // and "When I'm not shipping" beside the contact card. What the KB settled (spec 2.3): the hero buttons of D9;
 // the hats as paired in D13; the featured row's title of D14; Dart counted for Hanotna (D16); the PNG bubble,
-// toolbox proof from the featured projects and the hats only, and the field's reveal mode off (A1); the
+// toolbox proof from the featured projects, the hats and each tool's own `proof` in tools.json only, and the field's reveal mode off (A1); the
 // interests' live titles and descriptions, with no images. The title and the description are the old page's
 // (spec 2.1). Home is the current nav item, and the page places the contact card itself.
 //
@@ -30,7 +30,7 @@ import { linkAttrs } from '../utils/links';
 import { getSortedPosts } from '../utils/posts';
 import { getOrderedProjects } from '../utils/projects';
 import { careerSummary, yearOf, type Place } from '../lib/spatial/career';
-import { hatsOf, toolbox } from '../lib/spatial/home';
+import { hatsOf, toolbox, type ExtraProof } from '../lib/spatial/home';
 import { postDate } from '../lib/spatial/post';
 
 const places: Record<string, Place> = career.places;
@@ -54,13 +54,18 @@ const hats = hatsOf(
   recommendations.map((rec) => ({ slug: rec.id, ...rec.data }))
 );
 
-// the featured row, in PROJECT_ORDER (spec 3.5); the toolbox's proof comes from it and the hats (spec 3.3, A1)
+// the featured row, in PROJECT_ORDER (spec 3.5); the toolbox's proof comes from it, the hats and each tool's own `proof` in tools.json, its extra projects and roles (spec 3.3, A1)
 const featured = projects.filter((project) => project.data.isFeatured);
 const proofs = toolbox(
   tools.tools.map((tool) => tool.name),
   featured.map((project) => ({ ...project.data, tags: project.data.tags ?? [] })),
   hats,
-  tools.aliases
+  tools.aliases,
+  {
+    proof: Object.fromEntries(tools.tools.flatMap((tool) => ('proof' in tool ? [[tool.name, tool.proof] as const] : []))) as Record<string, ExtraProof>,
+    projects: projects.map((project) => ({ ...project.data, tags: project.data.tags ?? [] })),
+    roles: experiences.map((entry) => entry.data)
+  }
 );
 
 // Kind words: every recommendation in id order, the first half on the left (spec 3.7)

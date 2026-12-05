@@ -41,6 +41,28 @@ test('a project item says open source for a package or a sample and leaves out a
   assert.equal(toolbox(TOOLS, [], HATS.map((hat) => ({ ...hat, tools: [] })), ALIASES).every((tool) => tool.evidence.length === 0), true);
 });
 
+test('a tool\'s own proof adds extra projects, then (after the hats) roles; a featured project is not listed twice; a name the content lacks stops the build', () => {
+  const extra = {
+    proof: { '.NET': { projects: ['data-seeder-dotnet', 'hanotna-app'], roles: ['06-teknika-backend-lead'] } },
+    projects: [
+      { id: 'data-seeder-dotnet', name: 'Data Seeder for .NET', version: '1.0.0', kind: 'package', tags: ['C#', '.NET 9'] },
+      { id: 'hanotna-app', name: 'Hanotna', kind: 'app', tags: ['.NET 9'] }
+    ],
+    roles: [{ id: '06-teknika-backend-lead', roleName: 'Backend Team Lead', companyName: 'TeknikaCorp' }, { id: 'x', roleName: 'r', companyName: 'c' }]
+  };
+  const featured = [{ id: 'hanotna-app', name: 'Hanotna', kind: 'app', tags: ['.NET 9'] }];
+  const hats = [{ slug: 'backend-development', title: 'Backend', tools: ['.NET'] }];
+  const [dotnet] = toolbox(['.NET'], featured, hats, ALIASES, extra);
+  assert.deepEqual(dotnet.evidence, [
+    { kind: 'project', id: 'hanotna-app', label: 'Hanotna', meta: 'in production · .NET 9' },
+    { kind: 'project', id: 'data-seeder-dotnet', label: 'Data Seeder for .NET', meta: 'v1.0.0 · open source · C#, .NET 9', href: '/projects/#pj-card-data-seeder-dotnet' },
+    { kind: 'hat', id: 'backend-development', label: 'Backend', meta: 'One of my one hats' },
+    { kind: 'role', id: '06-teknika-backend-lead', label: 'Backend Team Lead · TeknikaCorp', meta: 'One of my two roles', href: '/about/#ab-card-06-teknika-backend-lead' }
+  ]);
+  assert.throws(() => toolbox(['.NET'], featured, hats, ALIASES, { ...extra, proof: { '.NET': { roles: ['nope'] } } }), /nope/);
+  assert.throws(() => toolbox(['.NET'], featured, hats, ALIASES, { ...extra, proof: { '.NET': { projects: ['nope'] } } }), /nope/);
+});
+
 test('the hats as their windows show them; a role, a project or a recommendation the content lacks stops the build', () => {
   const roles = [{ id: '01-dubai-backend', roleName: 'Backend Engineer', companyName: 'Sweedy Portal' }];
   const projects = [{ id: 'dynamic-module-loader-dotnet', name: 'Dynamic Module Loader for .NET', version: '1.1.0' }, { id: 'hanotna-app', name: 'Hanotna', version: '4.9.0' }];

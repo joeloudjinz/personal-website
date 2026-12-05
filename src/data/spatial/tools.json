@@ -1,8 +1,8 @@
 {
-  "_note": "The toolbox's 21 tools in their order (design package, data/tools.json), each with its logo file in src/assets/logos/ (<logo>-logo.svg), and the alias map that turns a tag into a tool: tag -> [the chip's label, the tool]. About's role cards and home's toolbox read it. The project tags' aliases take their labels from the design package's data/projects.json, and every tool's own name is an alias for itself (KB decisions D4, D24).",
+  "_note": "The toolbox's 21 tools in their order (design package, data/tools.json), each with its logo file in src/assets/logos/ (<logo>-logo.svg), and the alias map that turns a tag into a tool: tag -> [the chip's label, the tool]. About's role cards and home's toolbox read it. A tool's optional \"proof\" ({ projects, roles }: project id fields and experience id fields) adds items to its \"shows up in\" list beyond the featured projects and hats; a name the content lacks stops the build. The project tags' aliases take their labels from the design package's data/projects.json, and every tool's own name is an alias for itself (KB decisions D4, D24).",
   "tools": [
-    { "name": ".NET", "logo": "DotNet" },
-    { "name": "C#", "logo": "CSharp" },
+    { "name": ".NET", "logo": "DotNet", "proof": { "projects": ["data-seeder-dotnet", "dynamic-module-loader-dotnet"], "roles": ["06-teknika-backend-lead", "10-amek-senior-engineer"] } },
+    { "name": "C#", "logo": "CSharp", "proof": { "projects": ["data-seeder-dotnet", "dynamic-module-loader-dotnet"], "roles": ["06-teknika-backend-lead", "10-amek-senior-engineer"] } },
     { "name": "TypeScript", "logo": "Typescript" },
     { "name": "Angular", "logo": "Angular" },
     { "name": "NestJS", "logo": "NestJS" },
