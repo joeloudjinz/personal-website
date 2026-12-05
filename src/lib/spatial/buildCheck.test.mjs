@@ -160,7 +160,7 @@ const aboutPage = spatial('<h1>t</h1>' +
   roleCard('r1', 'fl', '2019-08') + '</ol>');
 const about = (html, content = ABOUT) => aboutProblems(new Map([['/about', html]]), content);
 
-test('About holds every role and recommendation once, where they belong, and At a glance matches the content', () => {
+test('About holds every role once and every recommendation where it belongs (twice with alsoInRow), and At a glance matches the content', () => {
   assert.deepEqual(about(aboutPage), []);
   assert.equal(about(aboutPage, { ...ABOUT, hats: 5 }).length, 1);
   assert.equal(about(aboutPage, { ...ABOUT, degreeYear: 2021 }).length, 1);
@@ -169,6 +169,12 @@ test('About holds every role and recommendation once, where they belong, and At 
   assert.equal(about(aboutPage, { ...ABOUT, recommendations: [{ slug: 'a' }, { slug: 'b' }] }).length, 1);
   assert.equal(about(aboutPage, { ...ABOUT, recommendations: [{ slug: 'a', pinToRole: 'r3' }, { slug: 'b', pinToRole: 'r2' }] }).length, 1);
   assert.equal(about(aboutPage, { ...ABOUT, recommendations: [...ABOUT.recommendations, { slug: 'c' }] }).length, 1);
+  // alsoInRow: shown in its pinned card and in the row, exactly twice
+  const both = aboutPage.replace('data-role="r1" data-place="fl"><p', 'data-role="r1" data-place="fl"><figure data-rec="a"></figure><p');
+  const pinnedToo = { ...ABOUT, recommendations: [{ slug: 'a', pinToRole: 'r1', alsoInRow: true }, { slug: 'b', pinToRole: 'r2' }] };
+  assert.deepEqual(about(both, pinnedToo), []);
+  assert.equal(about(aboutPage, pinnedToo).length, 1);
+  assert.equal(about(both, { ...pinnedToo, recommendations: [{ slug: 'a', pinToRole: 'r1' }, { slug: 'b', pinToRole: 'r2' }] }).length, 1);
   assert.equal(about(aboutPage.replace('data-role="r3"', 'data-role="rx"')).length, 2);
   assert.equal(about(aboutPage.replace('</ol>', '<li><figure data-rec="a"></figure></li></ol>')).length, 1);
   // markup drift: a tile or a page the check cannot read is a problem; a card is found by its class token

@@ -33,11 +33,11 @@ const roles = (await getExperiences()).reverse().map((entry) => ({
 }));
 const items = timeline(roles, career.gap.after);
 
-// Kind words in id order; the one pinned to a role goes into that role's card (spec 3.7, D17)
+// Kind words in id order; the one pinned to a role goes into that role's card, and into the row too with alsoInRow (spec 3.7, D17, D95)
 const { row, pinned } = pins(
   (await getCollection('recommendations'))
     .sort((a, b) => a.data.id - b.data.id)
-    .map((rec) => ({ slug: rec.id, pinToRole: rec.data.pinToRole, rec })),
+    .map((rec) => ({ slug: rec.id, pinToRole: rec.data.pinToRole, alsoInRow: rec.data.alsoInRow, rec })),
   roles.map((role) => role.id)
 );
 

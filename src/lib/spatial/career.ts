@@ -157,10 +157,11 @@ export function timeline<T extends RoleFacts>(latestFirst: readonly T[], gapAfte
 
 /**
  * Which recommendations go in the row, and which sit inside a role's card (spec 3.7,
- * D17). `recs` come in id order; a pinned one names an experience's id field. Throws
+ * D17). `recs` come in id order; a pinned one names an experience's id field, and stays in the
+ * row too when it says `alsoInRow`. Throws
  * when a pin names no role, or when two name the same role.
  */
-export function pins<T extends { slug: string; pinToRole?: string }>(recs: readonly T[], roleIds: readonly string[]): { row: T[]; pinned: Map<string, T> } {
+export function pins<T extends { slug: string; pinToRole?: string; alsoInRow?: boolean }>(recs: readonly T[], roleIds: readonly string[]): { row: T[]; pinned: Map<string, T> } {
   const row: T[] = [];
   const pinned = new Map<string, T>();
   for (const rec of recs) {
@@ -171,6 +172,7 @@ export function pins<T extends { slug: string; pinToRole?: string }>(recs: reado
     if (!roleIds.includes(rec.pinToRole)) throw new Error(`[about] the recommendation "${rec.slug}" is pinned to "${rec.pinToRole}", and no experience has that id`);
     if (pinned.has(rec.pinToRole)) throw new Error(`[about] two recommendations are pinned to "${rec.pinToRole}"`);
     pinned.set(rec.pinToRole, rec);
+    if (rec.alsoInRow) row.push(rec);
   }
   return { row, pinned };
 }

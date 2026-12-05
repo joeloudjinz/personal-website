@@ -279,7 +279,7 @@ export interface AboutContent {
   /** Each experience's id field and place. */
   roles: { id: string; place: string }[];
   /** Each recommendation's file name, and the role it is pinned to. */
-  recommendations: { slug: string; pinToRole?: string }[];
+  recommendations: { slug: string; pinToRole?: string; alsoInRow?: boolean }[];
   /** The number of hats (src/content/majorskills). */
   hats: number;
   /** The year the latest degree ended. */
@@ -347,7 +347,8 @@ function careerProblems(html: string, rows: readonly CareerRow[], home: (place: 
  * The About page, against the content it comes from (spec 2.8, D22).
  * - Each experience has exactly one role card, and each card is an experience.
  * - Each recommendation is shown exactly once: inside the card of the role it is
- *   pinned to, or in the row when it is pinned to none (spec 3.7, D17).
+ *   pinned to, or in the row when it is pinned to none (spec 3.7, D17); one pinned
+ *   with alsoInRow is shown exactly twice, in its card and in the row (D95).
  * - At a glance: the roles, the countries outside home, the hats and the degree
  *   year match the content; "since" on it and on the career kicker is the year
  *   the first role started (spec 3.2).
@@ -388,7 +389,7 @@ export function aboutProblems(pages: ReadonlyMap<string, string>, content: About
     if (id && !content.roles.some((role) => role.id === id)) say(`a card for "${id}", which no experience has`);
   }
 
-  // recommendations: once each, in the card of the role they are pinned to, or else in the row
+  // recommendations: once each, in the card of the role they are pinned to, or else in the row (twice, in both, with alsoInRow)
   const shown = [...html.matchAll(/\sdata-rec="([^"]*)"/g)].map(({ 1: slug, index }) => ({
     slug,
     role: cards.find((card) => index > card.at && index < card.end)?.id
@@ -396,7 +397,12 @@ export function aboutProblems(pages: ReadonlyMap<string, string>, content: About
   const where = (role?: string): string => (role ? `in the card of "${role}"` : 'in the row');
   for (const rec of content.recommendations) {
     const times = shown.filter((item) => item.slug === rec.slug);
-    if (times.length !== 1) say(`the recommendation "${rec.slug}" is shown ${times.length} time(s), and needs exactly one`);
+    if (rec.alsoInRow && rec.pinToRole) {
+      // pinned and kept in the row: once in its card and once in the row
+      if (times.length !== 2 || times.filter((item) => item.role === rec.pinToRole).length !== 1 || times.filter((item) => !item.role).length !== 1) {
+        say(`the recommendation "${rec.slug}" is shown ${times.length} time(s), and needs exactly two: ${where(rec.pinToRole)} and ${where()}`);
+      }
+    } else if (times.length !== 1) say(`the recommendation "${rec.slug}" is shown ${times.length} time(s), and needs exactly one`);
     else if (times[0].role !== rec.pinToRole) say(`the recommendation "${rec.slug}" is shown ${where(times[0].role)}, and belongs ${where(rec.pinToRole)}`);
   }
   for (const slug of new Set(shown.map((item) => item.slug))) {
@@ -463,7 +469,7 @@ const listOf = (front: string, name: string): string[] => {
 export function readAboutContent(root: URL): AboutContent {
   return {
     roles: entriesOf(root, 'experiences').map(({ slug, front }) => ({ id: fieldOf(front, 'id') ?? `(no id in ${slug})`, place: fieldOf(front, 'place') ?? '(no place)' })),
-    recommendations: entriesOf(root, 'recommendations').map(({ slug, front }) => ({ slug, pinToRole: fieldOf(front, 'pinToRole') })),
+    recommendations: entriesOf(root, 'recommendations').map(({ slug, front }) => ({ slug, pinToRole: fieldOf(front, 'pinToRole'), alsoInRow: fieldOf(front, 'alsoInRow') === 'true' })),
     hats: entriesOf(root, 'majorskills').length,
     degreeYear: Math.max(...entriesOf(root, 'education').map(({ front }) => Number(fieldOf(front, 'endDate')?.slice(0, 4)))),
     places: JSON.parse(readFileSync(new URL('src/data/spatial/career.json', root), 'utf8')).places

@@ -110,7 +110,9 @@ const recommendations = defineCollection({
     shortRelation: z.string(),
     // On About this recommendation sits inside one role's card, not in the row: the id field
     // of an experience, such as 06-teknika-backend-lead (KB decision D17). Checked on build.
-    pinToRole: z.string().optional()
+    pinToRole: z.string().optional(),
+    // A pinned recommendation that also stays in the "Kind words" row.
+    alsoInRow: z.boolean().optional()
   })
 });
 
