@@ -3,8 +3,8 @@ title: 'Web & Mobile Frontend Development'
 order: 2
 short: "Web & Mobile"
 line: "This is where an application gets its face and personality."
-roles: ["02-assistt-full-stack"]
-projects: ["joeinz-design-system"]
+roles: ["10-amek-senior-engineer", "08-teknika-senior-engineer", "04-reineys-software-engineer", "02-assistt-full-stack"]
+projects: ["joeinz-design-system", "hanotna-app"]
 tools: ["Angular", "TypeScript", "Flutter", "Dart"]
 ---
 
