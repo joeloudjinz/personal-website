@@ -16,5 +16,5 @@ html.js .tb-proofs > :not(.on){display:none!important}
 .hm-note-t{color:var(--sp-ink)}
 .hm-note:hover .hm-note-t,.hm-note:focus-visible .hm-note-t{color:var(--sp-acc)}
 .hm-note:focus-visible{outline:2px solid var(--sp-focus);outline-offset:2px;border-radius:6px}
-/* forced colours take fills away: a tool's count and the quote's well get an edge, and the chosen tool is marked by more than its fill */
-@media (forced-colors:active){.sp-badge,.sp-well{border:1px solid CanvasText}.sp-ico[aria-pressed="true"] .sp-ico-name{font-weight:800;text-decoration:underline}}
+/* forced colours take fills away: the quote's well gets an edge, and the chosen tool is marked by more than its fill */
+@media (forced-colors:active){.sp-well{border:1px solid CanvasText}.sp-ico[aria-pressed="true"] .sp-ico-name{font-weight:800;text-decoration:underline}}

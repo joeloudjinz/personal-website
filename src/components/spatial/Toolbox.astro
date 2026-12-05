@@ -6,7 +6,7 @@
 //
 //   <Toolbox tools={toolbox(…)} />
 //
-// A tool with proof is a button with its count, in the toolbox's order, and the first one starts chosen; its
+// A tool with proof is a button, in the toolbox's order, and the first one starts chosen; its
 // proof shows on tinted glass under the window: the featured projects, the extra projects its
 // `proof` names in tools.json, the hats, then the roles it names. A tool with none is a
 // plain pill under "Also in the kit". With no proof at all the proof layer is not drawn and the heading drops
@@ -24,7 +24,6 @@ const { tools } = Astro.props;
 const proven = tools.filter((tool) => tool.evidence.length > 0);
 const kit = tools.filter((tool) => tool.evidence.length === 0);
 const CAPTIONS = { project: 'Project', hat: 'Service', role: 'Role' };
-const places = (n: number) => `${n} ${n === 1 ? 'place' : 'places'}`;
 // the board's marks for the kinds of proof: a package for a project, a briefcase for a hat, a badge for a role
 const ICONS = {
   project: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path>',
@@ -39,7 +38,7 @@ const ICONS = {
       {proven.length > 0 && (
         <div role="group" aria-label="Tools with proof" class="tb-proven" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1.1rem 0.9rem; margin: 0 auto;">
           {proven.map((tool, i) => (
-            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${tool.name}, shows up in ${places(tool.evidence.length)}`} aria-controls={`tb-proof-${i}`} class:list={['sp-ico', { on: i === 0, long: tool.name.length > 8 }]} data-tool={tool.name}><ToolMark name={tool.name} /><span class="sp-ico-name">{tool.name}</span><span class="sp-badge" aria-hidden="true">{tool.evidence.length}</span></button>
+            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`tb-proof-${i}`} class:list={['sp-ico', { on: i === 0, long: tool.name.length > 8 }]} data-tool={tool.name}><ToolMark name={tool.name} /><span class="sp-ico-name">{tool.name}</span></button>
           ))}
         </div>
       )}

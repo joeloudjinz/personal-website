@@ -210,7 +210,7 @@ const HOME = {
   missing: []
 };
 const homeRow = (id, place, start) => `<li class="sp-li" data-i="0" data-role="${id}" data-place="${place}"><span><time datetime="${start}">s</time></span><span>t</span></li>`;
-const toolButton = (name, n) => `<button type="button" aria-pressed="false" aria-label="${name}, shows up in ${n} ${n === 1 ? 'place' : 'places'}" class="sp-ico" data-tool="${name}"><span class="sp-ico-name">${name}</span><span class="sp-badge" aria-hidden="true">${n}</span></button>`;
+const toolButton = (name) => `<button type="button" aria-pressed="false" class="sp-ico" data-tool="${name}"><span class="sp-ico-name">${name}</span></button>`;
 const proofList = (name, lines) => `<div class="sp-orn sp-proof" data-proof="${name}"><ul>${lines.map((line) => `<li class="sp-ev" data-ev><span>${line}</span></li>`).join('')}</ul></div>`;
 const ringCard = (id, front, label) => `<div class="sp-win sp-tint sp-card3d ${front ? 'front' : 'back is-right'}" data-i="0" data-project="${id}"><span class="sp-title">t</span><button type="button" class="sp-cardbtn" aria-pressed="${front}" aria-label="${label}"></button></div>`;
 const POSTS = spatial('<h1>t</h1>' + ['p4', 'p3', 'p2', 'p1', 'p0'].map((slug) => `<a href="/${slug}/" class="wr-row sp-li">${slug}</a>`).join(''));
@@ -227,7 +227,7 @@ const homePage = spatial('<h1>t</h1>' +
   '<p class="sp-label" aria-live="polite" data-place-summary>2 roles · 2 places · since 2019</p>' +
   '<ol data-place-list>' + homeRow('r2', 'se', '2026-04') + homeRow('r1', 'fl', '2019-08') + '</ol></section>' +
   '<section id="toolbox" data-toolbox><h2 id="tools-h">Tools I reach for. Pick one to see where it shows up.</h2>' +
-  toolButton('.NET', 1) + toolButton('Flutter', 1) + '<ul><li class="sp-kit" data-kit="C#">C#</li><li class="sp-kit" data-kit="AWS">AWS</li></ul>' +
+  toolButton('.NET') + toolButton('Flutter') + '<ul><li class="sp-kit" data-kit="C#">C#</li><li class="sp-kit" data-kit="AWS">AWS</li></ul>' +
   proofList('.NET', ['Service · One of my two hats']) + proofList('Flutter', ['Project · v1 · in production · Flutter']) + '</section>' +
   '<section id="built"><div class="sp-stage">' + ringCard('app', true, 'App. A thing. 1 of 2') + ringCard('lib', false, 'Bring Lib forward') + '</div>' +
   '<button class="sp-dot on" data-ring-dot="0"></button><button class="sp-dot" data-ring-dot="1"></button></section>' +
@@ -259,7 +259,6 @@ test('home\'s hats and toolbox agree with the content: windows, roles and chips;
   assert.equal(home(homePage, { ...HOME, hats: [{ ...HOME.hats[0], tools: ['.NET', 'Flutter'] }, HOME.hats[1]] }).length, 2);
   // a featured project's tag now reaches AWS: AWS should be a button, not a pill
   assert.equal(home(homePage, { ...HOME, aliases: { ...HOME.aliases, Zsh: ['Zsh', 'AWS'] } }).length, 2);
-  assert.equal(home(homePage.replace('<span class="sp-badge" aria-hidden="true">1</span></button>', '<span class="sp-badge" aria-hidden="true">2</span></button>')).length, 1);
   assert.equal(home(homePage.replace('One of my two hats', 'One of my four hats')).length, 1);
   assert.equal(home(homePage.replace('<li class="sp-ev" data-ev><span>Project', '<li class="sp-ev"><span>Project')).length, 1);
   assert.equal(home(homePage.replace('Pick one to see where it shows up.', '')).length, 1);

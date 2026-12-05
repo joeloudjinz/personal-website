@@ -18,8 +18,8 @@
     { "name": "Stripe", "logo": "Stripe" },
     { "name": "DataDog", "logo": "DataDog" },
     { "name": "Kafka", "logo": "Kafka" },
-    { "name": "Claude", "logo": "Claude" },
-    { "name": "Gemini", "logo": "Gemini" },
+    { "name": "Claude", "logo": "Claude", "proof": { "roles": ["10-amek-senior-engineer"] } },
+    { "name": "Gemini", "logo": "Gemini", "proof": { "roles": ["09-solo-engineer"] } },
     { "name": "YouTrack", "logo": "Youtrack" },
     { "name": "Jira", "logo": "Jira" }
   ],

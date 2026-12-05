@@ -529,9 +529,9 @@ function ringProblems(html: string, featured: readonly string[], say: (text: str
  *   About (careerProblems); the heading's year is the first role's.
  * - One tab and one window per hat, in their order, each naming the roles and tools its file names, under a
  *   heading that counts the hats in words.
- * - The toolbox (spec 3.3): a tool shows up in the featured projects whose tags map to it, and in the hats
- *   that list it. Those with proof are buttons, in the toolbox's order, whose badge, name and proof list agree
- *   with that count; the rest are kit pills, in order; "Pick one…" only when a tool has proof; a hat's item
+ * - The toolbox (spec 3.3): a tool shows up in the featured projects whose tags map to it, the projects and
+ *   roles its own "proof" names, and the hats that list it. Those with proof are buttons, in the toolbox's order,
+ *   whose proof list holds that many items; the rest are kit pills, in order; "Pick one…" only when a tool has proof; a hat's item
  *   counts the hats in words.
  * - The featured row holds each featured project once, the first card in front and only it, named "… 1 of n",
  *   with a dot per card.
@@ -585,7 +585,7 @@ export function homeProblems(pages: ReadonlyMap<string, string>, content: HomeCo
     if (hat && !same(tools, hat.tools)) say(`the hat "${slug}" names the tools ${list(tools)}, and its file ${list(hat.tools)}`);
   });
 
-  // the toolbox (spec 3.3, A1): a tool shows up in the featured projects whose tags map to it, then in the hats that list it
+  // the toolbox (spec 3.3, A1): a tool shows up in the featured projects whose tags map to it, then in the projects and roles its own proof names, and the hats that list it
   // the featured projects by tag, then the projects its own proof names (not twice), then the hats, then the roles it names
   const featuredBy = (tool: string): string[] =>
     content.projects.filter((project) => project.featured && project.tags.some((tag) => Object.hasOwn(content.aliases, tag) && content.aliases[tag][1] === tool)).map((project) => project.id);
@@ -596,14 +596,12 @@ export function homeProblems(pages: ReadonlyMap<string, string>, content: HomeCo
   const kit = content.tools.filter((tool) => shows(tool) === 0);
   const buttons = [...html.matchAll(/<button\b[^>]*\sdata-tool="([^"]*)"[^>]*>[\s\S]*?<\/button>/g)];
   if (!same(buttons.map(([, name]) => name), proven)) say(`the toolbox's tools with proof are ${list(buttons.map(([, name]) => name))}, and the content gives proof to ${list(proven)}`);
-  for (const [button, name] of buttons) {
+  for (const [, name] of buttons) {
     const n = shows(name);
-    const badge = /<span class="sp-badge"[^>]*>(\d+)<\/span>/.exec(button)?.[1];
-    const label = /\saria-label="[^"]*, shows up in (\d+) place/.exec(button)?.[1];
     const proof = new RegExp(`\\sdata-proof="${literal(name)}"[^>]*>([\\s\\S]*?)</ul>`).exec(html)?.[1];
     const items = (proof?.match(/\sdata-ev[\s>=]/g) ?? []).length;
-    if (Number(badge) !== n || Number(label) !== n || proof === undefined || items !== n) {
-      say(`"${name}" shows ${badge ?? 'no'} on its badge, ${label ?? 'no'} in its name and ${proof === undefined ? 'no proof list' : `${items} item(s)`}, and shows up in ${n} place(s)`);
+    if (proof === undefined || items !== n) {
+      say(`"${name}" has ${proof === undefined ? 'no proof list' : `${items} item(s)`}, and shows up in ${n} place(s)`);
     }
   }
   const pills = [...html.matchAll(/\sdata-kit="([^"]*)"/g)].map(([, name]) => name);
