@@ -57,20 +57,41 @@ const description = 'Find a humble list of projects I built or contributed to ov
 
     // Bound when this script first runs (KB decision D31): the filter answers before the page has finished loading,
     // and on every visit reached by navigation, from either layout. The masonry is per visit: it starts on
-    // astro:page-load and stops before the next swap.
+    // astro:page-load and stops before the next swap. A visit whose hash names a card scrolls to it once more when the
+    // masonry has packed (the browser's own fragment scroll came before and the card moved); a history entry done once is marked.
     const state = window as Window & { __spStacksWired?: boolean };
     if (!state.__spStacksWired) {
       state.__spStacksWired = true;
       let packer: { refresh(): void; destroy(): void } | null = null;
+      let frame = 0;
+      let gone = false; // the visit ended: a re-scroll still waiting must not fire
 
       document.addEventListener('astro:page-load', () => {
         const grid = document.querySelector<HTMLElement>('[data-pj-grid]');
         packer?.destroy();
         packer = grid ? masonry(grid) : null;
+        const card = grid && location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+        if (!card || !grid?.contains(card)) return;
+        // the entry's state survives reload and Back/Forward, so a visit to an entry already handled keeps the visitor's place
+        if (history.state?.spCard) return;
+        history.replaceState({ ...history.state, spCard: true }, '');
+        gone = false;
+        // settled: fonts loaded, then two frames (the observer's first callback comes a frame after the first measure, which schedules its own)
+        document.fonts.ready.then(() => {
+          frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() => {
+              if (gone) return;
+              const still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still');
+              card.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+            });
+          });
+        });
       });
       document.addEventListener('astro:before-swap', () => {
         packer?.destroy();
         packer = null;
+        gone = true;
+        cancelAnimationFrame(frame);
       });
 
       // A stack shows its cards and hides the rest (docs/05). The control presses its own option and moves its pill
