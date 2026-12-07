@@ -1,6 +1,6 @@
 ---
 // Hats.astro — "Four hats, one job: make it work." on the home page (docs/03 §2, D13): a tab list over one
-// window per hat. A window holds the hat's scene, its name and one-liner, its quote, and the roles, the project
+// window per hat. A window holds the hat's scene, its name and one-liner, its quote, and the roles, the projects
 // and the tools it names. A block with no data is not drawn, and a hat with none of the three keeps two
 // columns (spec 3.4); a hat with no quote offers "Talk to me about <hat>" instead. The scene is the hat's SVG,
 // src/assets/spatial/illustrations/hats/<file name>.svg, inlined so it takes the theme and its loops.
@@ -42,14 +42,14 @@ const count = numberWord(hats.length);
               {hat.quote ? (
                 <>
                   <figure class="sp-well" style="margin: 0.5rem 0 0; display: flex; flex-direction: column; gap: 0.45rem;">
-                    <blockquote class="sp-clamp" style="margin: 0; font-family: var(--font-display); font-size: 1.1rem; line-height: 1.5; color: var(--sp-ink);">“{hat.quote.text}”</blockquote>
+                    <blockquote style="margin: 0; font-family: var(--font-display); font-size: 1.1rem; line-height: 1.5; color: var(--sp-ink);">“{hat.quote.text}”</blockquote>
                     <figcaption style="font-size: var(--fs-caption); color: var(--sp-ink-2);">{hat.quote.who}</figcaption>
                   </figure>
                   <a href="#contact" class="sp-textlink" style="align-self: flex-start;">Talk to me about it</a>
                 </>
               ) : <a href="#contact" class="sp-btn sp-pri" style="align-self: flex-start;">Talk to me about {hat.short}</a>}
             </div>
-            {(hat.roles.length > 0 || hat.built || hat.tools.length > 0) && (
+            {(hat.roles.length > 0 || hat.built.length > 0 || hat.tools.length > 0) && (
               <div class="sp-swap" style="flex: 1 1 16rem; min-width: 0; display: flex; flex-direction: column; gap: 1.5rem; animation-delay: 0.16s;">
                 {hat.roles.length > 0 && (
                   <div style="display: flex; flex-direction: column; gap: 0.6rem;">
@@ -59,10 +59,10 @@ const count = numberWord(hats.length);
                     </ul>
                   </div>
                 )}
-                {hat.built && (
+                {hat.built.length > 0 && (
                   <div style="display: flex; flex-direction: column; gap: 0.6rem;">
                     <p class="sp-label">Built</p>
-                    <p style="margin: 0; font-weight: 600; color: var(--sp-ink);">{hat.built}</p>
+                    {hat.built.map((line) => <p style="margin: 0; font-weight: 600; color: var(--sp-ink);">{line}</p>)}
                   </div>
                 )}
                 {hat.tools.length > 0 && (

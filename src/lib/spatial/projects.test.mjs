@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openSource, projectMeta, projectsKicker, stackOptions } from './projects.ts';
+import { projectMeta, projectsKicker, stackOptions } from './projects.ts';
 
-// The eleven projects once step 7 is built, in PROJECT_ORDER: their stacks, kind, version, flags, and the two
-// links the counts read (a public repository, a package on nuget.org).
+// The eleven projects once step 7 is built, in PROJECT_ORDER: their stacks, kind, version, flags and links
+// (a public repository, a package on nuget.org; only the second is counted, by the kicker).
 const PROJECTS = [
   { id: 'hanotna-app', categories: ['flutter'], kind: 'app', version: '4.9.0' },
   { id: 'joeinz-design-system', categories: ['ui'], kind: 'package', version: '1.1.0' },
@@ -55,10 +55,8 @@ test('a card shows its version or "Sample project", and the pill its kind and fl
   assert.deepEqual(projectMeta({ kind: 'package' }), { version: '', status: null });
 });
 
-test('the kicker counts the projects, the apps in production and the packages on NuGet; nine have a public repository', () => {
+test('the kicker counts the projects, the apps in production and the packages on NuGet', () => {
   assert.equal(projectsKicker(PROJECTS), '11 projects · 1 in production · 3 on NuGet');
-  assert.equal(openSource(PROJECTS), 9);
-  // a package that is not on nuget.org is not counted, nor is a blank repository link
+  // a package that is not on nuget.org is not counted
   assert.equal(projectsKicker([{ kind: 'package', publishedPackageLink: 'https://www.npmjs.com/package/x' }]), '1 projects · 0 in production · 0 on NuGet');
-  assert.equal(openSource([{ demoLink: ' ' }, {}]), 0);
 });

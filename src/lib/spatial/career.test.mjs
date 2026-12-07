@@ -112,6 +112,7 @@ test('the row holds the recommendations pinned to no role, in id order; a pinned
   const { row, pinned } = pins(recs, ids);
   assert.deepEqual(row.map((rec) => rec.slug), ['bryan-walsh', 'ryan-ramchandar', 'erica-richards']);
   assert.deepEqual([...pinned].map(([id, rec]) => [id, rec.slug]), [['06-teknika-backend-lead', 'michael-knight']]);
+  assert.deepEqual(pins([{ slug: 'a' }, { slug: 'b', pinToRole: '06-teknika-backend-lead', alsoInRow: true }], ids).row.map((rec) => rec.slug), ['a', 'b']);
   assert.throws(() => pins([{ slug: 'x', pinToRole: 'tk-btl' }], ids), /tk-btl/);
   assert.throws(() => pins([{ slug: 'x', pinToRole: '06-teknika-backend-lead' }, { slug: 'y', pinToRole: '06-teknika-backend-lead' }], ids), /two/);
 });

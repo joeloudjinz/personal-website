@@ -111,9 +111,8 @@ html.js .cmap .cm-pin{cursor:pointer}
 .sp-replay:hover{color:var(--sp-acc)}
 .sp-par{transition:transform .9s var(--spring-glide)}
 .sp-mat{animation-duration:var(--dur-glide);animation-timing-function:var(--spring-glide);animation-fill-mode:backwards}
-.in-a .sp-mat{animation-name:spMatA}.in-b .sp-mat{animation-name:spMatB}
+.in-a .sp-mat{animation-name:spMatA}
 @keyframes spMatA{from{opacity:0;filter:blur(14px);transform:translateY(22px) scale(.94)}to{opacity:1;filter:blur(0);transform:none}}
-@keyframes spMatB{from{opacity:0;filter:blur(14px);transform:translateY(22px) scale(.94)}to{opacity:1;filter:blur(0);transform:none}}
 .sp-float{animation:spFloat 8s ease-in-out infinite}
 @keyframes spFloat{0%,100%{transform:rotate(-8deg) translateY(-6%)}50%{transform:rotate(-5deg) translateY(-10%)}}
 .sp-drift{animation:spDrift 24s ease-in-out infinite alternate}
@@ -219,7 +218,6 @@ a.sp-toolchip::after{content:"";position:absolute;inset:-5px 0}
 /* toolbox: proof tiers */
 .sp-ico{position:relative;overflow-wrap:anywhere;line-height:1.15}
 .sp-ico.long{font-size:.7rem}
-.sp-badge{position:absolute;top:4px;right:4px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--caramel-bright);color:var(--choc-ink);font-family:var(--font-sans);font-size:.75rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 10px -4px rgba(0,0,0,.6)}
 .sp-kit{display:inline-flex;align-items:center;min-height:36px;padding:0 .9rem;border-radius:999px;background:rgba(var(--sp-rgb),.06);border:1px solid rgba(var(--sp-rgb),.14);font-family:var(--font-mono);font-size:.8125rem;color:var(--sp-ink-2)}
 .sp-ev{display:flex;align-items:center;gap:.85rem;padding:.6rem 0;border-top:1px solid rgba(var(--sp-rgb),.12)}
 .sp-ev:first-of-type{border-top:0}
@@ -241,8 +239,6 @@ a.sp-toolchip::after{content:"";position:absolute;inset:-5px 0}
 .sp-avail:hover{color:var(--sp-ink);background:rgba(198,138,69,.26)}
 .sp-avail-dot{width:8px;height:8px;border-radius:50%;background:var(--caramel-bright);animation:spPing 2s ease-out infinite}
 @keyframes spPing{0%{box-shadow:0 0 0 0 rgba(198,138,69,.6)}100%{box-shadow:0 0 0 10px rgba(198,138,69,0)}}
-/* long content */
-.sp-clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 /* focus you can see on glass */
 .sp-tab:focus-visible,.sp-ico:focus-visible,.sp-card3d:focus-visible,.sp-dot:focus-visible,.sp-btn:focus-visible,.sp-iconbtn:focus-visible,.sp-replay:focus-visible,.sp-chiplink:focus-visible,.sp-toolchip:focus-visible,.sp-textlink:focus-visible,.sp-avail:focus-visible,.sp-nav a:focus-visible,.sp-brand:focus-visible{outline:2px solid var(--sp-focus);outline-offset:3px}
 /* less transparency, more contrast, no backdrop-filter */

@@ -46,14 +46,14 @@ const majorSkills = defineCollection({
     short: z.string(),
     // The one-liner its panel shows: the first sentence of its story (D5)
     line: z.string(),
-    // The roles that wore it: the id field of experiences, such as 06-teknika-backend-lead
+    // The roles that wore it, latest first as home lists them: the id field of experiences, such as 06-teknika-backend-lead
     roles: z.array(z.string()).default([]),
-    // What it built: the id field of a project, such as dynamic-module-loader-dotnet
-    project: z.string().optional(),
+    // What it built: the id fields of projects, in the order the hat shows them, such as dynamic-module-loader-dotnet
+    projects: z.array(z.string()).default([]),
     // Toolbox tools, by the names src/data/spatial/tools.json gives them
     tools: z.array(z.enum(TOOL_NAMES)).default([]),
     // Whose words it carries: a recommendation's file name, such as bryan-walsh.
-    // The roles, the project and the quote are checked when the home page is built
+    // The roles, the projects and the quote are checked when the home page is built
     quoteFrom: z.string().optional()
   })
 });
@@ -73,9 +73,9 @@ const experiences = defineCollection({
     // Where the team was: one of the places in src/data/spatial/career.json, which the
     // career map and the place control on About draw.
     place: z.enum(Object.keys(career.places) as [string, ...string[]]),
-    // The design's two-line copy for a collapsed role on About (KB decision D5). The
-    // body stays the full story, shown when the role is opened.
-    summary: z.string()
+    // The owner's short text for a role. No card shows it any more: a collapsed role on About
+    // shows the first paragraph of its story (KB decision D92).
+    summary: z.string().optional()
   })
 });
 
@@ -103,14 +103,16 @@ const recommendations = defineCollection({
     date: z.string(),
     relationship: z.string(),
     linkedinUrl: z.string(),
-    // The quote a card or a hat shows, word for word and clamped by CSS (KB decision D24)
+    // The quote a card or a hat shows, word for word and whole, never clamped (KB decisions D24, D83)
     pullQuote: z.string(),
     // The design's short caption parts for a card: "Principal Engineer", "managed Abdellah directly"
     shortTitle: z.string(),
     shortRelation: z.string(),
     // On About this recommendation sits inside one role's card, not in the row: the id field
     // of an experience, such as 06-teknika-backend-lead (KB decision D17). Checked on build.
-    pinToRole: z.string().optional()
+    pinToRole: z.string().optional(),
+    // A pinned recommendation that also stays in the "Kind words" row.
+    alsoInRow: z.boolean().optional()
   })
 });
 

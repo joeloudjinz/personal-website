@@ -1,7 +1,7 @@
 /**
  * What the Projects page works out from the projects (docs/05, spec 3.2, 3.4; KB decisions D12, D15, D24): the
  * stacks a project can sit under and their labels, the filter's options with their counts, a card's meta line,
- * the kicker, and how many projects are open source.
+ * and the kicker.
  *
  * No imports and no Astro in here, so `node --test` can load it without a bundler (see projects.test.mjs), and
  * src/content.config.ts reads CATEGORY_IDS from it. Callers pass plain values in.
@@ -70,12 +70,4 @@ export function projectsKicker(projects: readonly { kind: string; publishedPacka
   const live = projects.filter((project) => project.kind === 'app').length;
   const nuget = projects.filter((project) => NUGET.test(project.publishedPackageLink ?? '')).length;
   return `${projects.length} projects · ${live} in production · ${nuget} on NuGet`;
-}
-
-/**
- * How many projects are open source, for the intro's "…, nine of them open source." (D15, spec 3.2): those with a
- * public repository, a `demoLink`. Hanotna and Joe Inz DS have none.
- */
-export function openSource(projects: readonly { demoLink?: string }[]): number {
-  return projects.filter((project) => Boolean(project.demoLink?.trim())).length;
 }

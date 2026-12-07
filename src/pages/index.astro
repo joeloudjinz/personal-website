@@ -3,14 +3,14 @@
 // the four hats, the career map over its list of roles, the toolbox, the featured row, Kind words, Field notes,
 // and "When I'm not shipping" beside the contact card. What the KB settled (spec 2.3): the hero buttons of D9;
 // the hats as paired in D13; the featured row's title of D14; Dart counted for Hanotna (D16); the PNG bubble,
-// toolbox proof from the featured projects and the hats only, and the field's reveal mode off (A1); the
+// toolbox proof from the featured projects, the hats and each tool's own `proof` in tools.json only, and the field's reveal mode off (A1); the
 // interests' live titles and descriptions, with no images. The title and the description are the old page's
 // (spec 2.1). Home is the current nav item, and the page places the contact card itself.
 //
 // Every count and label is worked out from the content (spec 3.2): the career's first year and home place, the
 // hats in words, the toolbox's proof. The page's own script binds once on document (KB decision D31): a link
-// marked data-pick fires sp:pick for the section it selects in (spec 3.10), the hero leans toward a mouse, and
-// Replay intro plays the hero's entrance again. Without scripts the page is complete (spec 3.9).
+// marked data-pick fires sp:pick for the section it selects in (spec 3.10), and the hero leans toward a mouse.
+// Without scripts the page is complete (spec 3.9).
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import SpatialLayout from '../layouts/SpatialLayout.astro';
@@ -30,7 +30,7 @@ import { linkAttrs } from '../utils/links';
 import { getSortedPosts } from '../utils/posts';
 import { getOrderedProjects } from '../utils/projects';
 import { careerSummary, yearOf, type Place } from '../lib/spatial/career';
-import { hatsOf, toolbox } from '../lib/spatial/home';
+import { hatsOf, toolbox, type ExtraProof } from '../lib/spatial/home';
 import { postDate } from '../lib/spatial/post';
 
 const places: Record<string, Place> = career.places;
@@ -44,7 +44,7 @@ const roles = experiences.map((entry) => ({
 }));
 const since = Math.min(...roles.map((role) => yearOf(role.start) ?? Infinity));
 
-// the hats (D13): their roles, project and quote looked up by name; a name the content lacks stops the build
+// the hats (D13): their roles, projects and quote looked up by name; a name the content lacks stops the build
 const projects = await getOrderedProjects();
 const recommendations = (await getCollection('recommendations')).sort((a, b) => a.data.id - b.data.id);
 const hats = hatsOf(
@@ -54,13 +54,18 @@ const hats = hatsOf(
   recommendations.map((rec) => ({ slug: rec.id, ...rec.data }))
 );
 
-// the featured row, in PROJECT_ORDER (spec 3.5); the toolbox's proof comes from it and the hats (spec 3.3, A1)
+// the featured row, in PROJECT_ORDER (spec 3.5); the toolbox's proof comes from it, the hats and each tool's own `proof` in tools.json, its extra projects and roles (spec 3.3, A1)
 const featured = projects.filter((project) => project.data.isFeatured);
 const proofs = toolbox(
   tools.tools.map((tool) => tool.name),
   featured.map((project) => ({ ...project.data, tags: project.data.tags ?? [] })),
   hats,
-  tools.aliases
+  tools.aliases,
+  {
+    proof: Object.fromEntries(tools.tools.flatMap((tool) => ('proof' in tool ? [[tool.name, tool.proof] as const] : []))) as Record<string, ExtraProof>,
+    projects: projects.map((project) => ({ ...project.data, tags: project.data.tags ?? [] })),
+    roles: experiences.map((entry) => entry.data)
+  }
 );
 
 // Kind words: every recommendation in id order, the first half on the left (spec 3.7)
@@ -88,15 +93,13 @@ const interests = (await getCollection('interests')).sort((a, b) => a.id.localeC
       <div class="sp-grab sp-mat" aria-hidden="true" style="animation-delay: 0.6s;"></div>
     </div>
     <div class="sp-bubble" style="position: relative; flex: 1 1 22rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
-      {/* The leaning box takes no pointer: its glow and shadow lie over "Replay intro" when it leans, and they must not take a press meant for the button (KB D72, F1). The picture takes the pointer back, because the field counts an img as taken space; without that a press on the bubble would count as empty background. */}
-      <div class="sp-par" data-tilt="bubble" style="position: relative; width: 100%; max-width: 22rem; aspect-ratio: 1 / 1; pointer-events: none;">
+      <div class="sp-par" data-tilt="bubble" style="position: relative; width: 100%; max-width: 22rem; aspect-ratio: 1 / 1;">
         <div class="sp-mat" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation-delay: 0.35s;">
           <div aria-hidden="true" style="position: absolute; inset: -8%; border-radius: 50%; background: radial-gradient(circle, rgba(198, 138, 69, 0.34), rgba(198, 138, 69, 0.08) 45%, rgba(198, 138, 69, 0) 70%);"></div>
           <div aria-hidden="true" style="position: absolute; left: 20%; right: 20%; bottom: -2%; height: 8%; border-radius: 50%; background: radial-gradient(ellipse, var(--sp-drop), transparent 70%);"></div>
-          <Image src={bubble} alt="" loading="eager" fetchpriority="high" class="sp-float" style="position: relative; width: 82%; height: auto; pointer-events: auto; filter: drop-shadow(0 40px 36px var(--sp-drop)) drop-shadow(0 0 30px rgba(198, 138, 69, 0.25));" />
+          <Image src={bubble} alt="" loading="eager" fetchpriority="high" class="sp-float" style="position: relative; width: 82%; height: auto; filter: drop-shadow(0 40px 36px var(--sp-drop)) drop-shadow(0 0 30px rgba(198, 138, 69, 0.25));" />
         </div>
       </div>
-      <button type="button" class="sp-replay" data-replay><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;"><path d="M4 12a8 8 0 1 0 2.4-5.7"></path><path d="M4 4v4.5h4.5"></path></svg>Replay intro</button>
     </div>
   </section>
 
@@ -215,14 +218,6 @@ const interests = (await getCollection('interests')).sort((a, b) => a.id.localeC
         const below = picked ? picked.getBoundingClientRect().bottom + picked.offsetHeight / 20 - (innerHeight - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0)) : 0;
         if (below > 0) scrollBy(0, below);
       });
-    });
-
-    // Replay intro: the two classes run the same keyframes, so the hero's entrance plays again (docs/03 §1)
-    document.addEventListener('click', (event) => {
-      const hello = event.target instanceof Element ? event.target.closest('[data-replay]')?.closest('#hello') : null;
-      if (!hello) return;
-      hello.classList.toggle('in-a');
-      hello.classList.toggle('in-b');
     });
 
     // The hero leans toward a mouse (docs/03 §1): the window, the bubble and the warm light each by their own

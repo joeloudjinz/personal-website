@@ -14,8 +14,8 @@ tags: [ ".NET", "C#", "Angular", "Typescript", "PostgreSQL", "Playwright", "Turb
 
 In April 2026, I joined AMEK Consulting as a Senior Software Engineer, working as a consultant for JENSEN Education, a
 Swedish education provider. I build backend and full-stack features for their multi-tenant SaaS Learning Management
-System, a platform preparing to launch to more than 30,000 users at go-live in November 2026, built with C#, .NET,
-Angular, and PostgreSQL.
+System, built with C#, .NET, Angular, and PostgreSQL. The platform is preparing to launch to more than 30,000 users: it
+goes live for elementary schools in January 2027 and for secondary schools in August 2027.
 
 Beyond feature work, I help shape the data model and the overall solution architecture so the services stay scalable
 and maintainable as the tenant base grows. I treat automated testing as a foundational part of delivery, writing unit

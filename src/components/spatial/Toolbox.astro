@@ -6,11 +6,13 @@
 //
 //   <Toolbox tools={toolbox(…)} />
 //
-// A tool with proof is a button with its count, in the toolbox's order, and the first one starts chosen; its
-// proof shows on tinted glass under the window: the featured projects, then the hats. A tool with none is a
+// A tool with proof is a button, in the toolbox's order, and the first one starts chosen; its
+// proof shows on tinted glass under the window: the featured projects, the extra projects its
+// `proof` names in tools.json, the hats, then the roles it names. A tool with none is a
 // plain pill under "Also in the kit". With no proof at all the proof layer is not drawn and the heading drops
 // "Pick one…" (spec 3.3). Without scripts every proof list shows, stacked (spec 3.9, home.css). "Open the
-// project" and "See this hat" keep their hrefs and fire sp:pick (spec 3.10). The listeners are bound once on
+// project" and "See this hat" keep their hrefs and fire sp:pick (spec 3.10); an extra project and a role carry
+// their own href, to their card on /projects/ or /about/, and fire nothing. The listeners are bound once on
 // document (KB decision D31); a new list changes the panel's height, so they fire sp:layout.
 import ToolMark from './ToolMark.astro';
 import type { ToolProof } from '../../lib/spatial/home';
@@ -21,11 +23,12 @@ interface Props {
 const { tools } = Astro.props;
 const proven = tools.filter((tool) => tool.evidence.length > 0);
 const kit = tools.filter((tool) => tool.evidence.length === 0);
-const places = (n: number) => `${n} ${n === 1 ? 'place' : 'places'}`;
-// the board's marks for the two kinds of proof: a package for a project, a briefcase for a hat
+const CAPTIONS = { project: 'Project', hat: 'Service', role: 'Role' };
+// the board's marks for the kinds of proof: a package for a project, a briefcase for a hat, a badge for a role
 const ICONS = {
   project: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path>',
-  hat: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"></rect><path d="M9 7.5V5.5h6v2"></path>'
+  hat: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"></rect><path d="M9 7.5V5.5h6v2"></path>',
+  role: '<rect x="5" y="3.5" width="14" height="17" rx="2.5"></rect><circle cx="12" cy="10" r="2.3"></circle><path d="M8.5 16.5c.6-1.8 2-2.6 3.5-2.6s2.9.8 3.5 2.6"></path>'
 };
 ---
 <section id="toolbox" aria-labelledby="tools-h" class="sp-reveal" data-toolbox style="display: flex; flex-direction: column; gap: 1.5rem;">
@@ -35,7 +38,7 @@ const ICONS = {
       {proven.length > 0 && (
         <div role="group" aria-label="Tools with proof" class="tb-proven" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1.1rem 0.9rem; margin: 0 auto;">
           {proven.map((tool, i) => (
-            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${tool.name}, shows up in ${places(tool.evidence.length)}`} aria-controls={`tb-proof-${i}`} class:list={['sp-ico', { on: i === 0, long: tool.name.length > 8 }]} data-tool={tool.name}><ToolMark name={tool.name} /><span class="sp-ico-name">{tool.name}</span><span class="sp-badge" aria-hidden="true">{tool.evidence.length}</span></button>
+            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`tb-proof-${i}`} class:list={['sp-ico', { on: i === 0, long: tool.name.length > 8 }]} data-tool={tool.name}><ToolMark name={tool.name} /><span class="sp-ico-name">{tool.name}</span></button>
           ))}
         </div>
       )}
@@ -57,10 +60,12 @@ const ICONS = {
               {tool.evidence.map((item, k) => (
                 <li class="sp-ev" data-ev>
                   <span class="sp-ev-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" style="fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;" set:html={ICONS[item.kind]}></svg></span>
-                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem;"><span style="font-size: var(--fs-caption); color: var(--sp-ink-2);">{item.kind === 'project' ? 'Project' : 'Service'} · {item.meta}</span><span id={`tb-ev-${i}-${k}`} style="font-weight: 600; color: var(--sp-ink);">{item.label}</span></span>
-                  {item.kind === 'project'
-                    ? <a href="#built" class="sp-chiplink" data-pick={`ring:${item.id}`} aria-describedby={`tb-ev-${i}-${k}`}>Open the project<span aria-hidden="true">&nbsp;›</span></a>
-                    : <a href="#hats" class="sp-chiplink" data-pick={`hat:${item.id}`} aria-describedby={`tb-ev-${i}-${k}`}>See this hat<span aria-hidden="true">&nbsp;›</span></a>}
+                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem;"><span style="font-size: var(--fs-caption); color: var(--sp-ink-2);">{CAPTIONS[item.kind]} · {item.meta}</span><span id={`tb-ev-${i}-${k}`} style="font-weight: 600; color: var(--sp-ink);">{item.label}</span></span>
+                  {item.href
+                    ? <a href={item.href} class="sp-chiplink" aria-describedby={`tb-ev-${i}-${k}`}>{item.kind === 'role' ? 'See the role' : 'Open the project'}<span aria-hidden="true">&nbsp;›</span></a>
+                    : item.kind === 'project'
+                      ? <a href="#built" class="sp-chiplink" data-pick={`ring:${item.id}`} aria-describedby={`tb-ev-${i}-${k}`}>Open the project<span aria-hidden="true">&nbsp;›</span></a>
+                      : <a href="#hats" class="sp-chiplink" data-pick={`hat:${item.id}`} aria-describedby={`tb-ev-${i}-${k}`}>See this hat<span aria-hidden="true">&nbsp;›</span></a>}
                 </li>
               ))}
             </ul>

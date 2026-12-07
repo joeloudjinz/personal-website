@@ -1,8 +1,8 @@
 ---
 // /about/ — "The person behind the commits." in the Spatial design (docs/04, prototypes/static/about.*):
 // the intro with At a glance, Kind words, the career map over the timeline, and education. What the KB
-// settled (spec 2.3): the intro keeps the live text; a collapsed role shows its summary and an opened
-// one the full live story (D5); Michael Knight's quote sits inside Backend Team Lead (D17); At a glance
+// settled (spec 2.3): the intro keeps the live text; a collapsed role shows the first paragraph of its
+// story and an opened one the full live story (D5, D92); Michael Knight's quote sits inside Backend Team Lead (D17); At a glance
 // is worked out from the content (spec 3.2); education keeps its live text and its university links.
 // The title and the description are the old page's (spec 2.1). About is the current nav item.
 //
@@ -33,11 +33,11 @@ const roles = (await getExperiences()).reverse().map((entry) => ({
 }));
 const items = timeline(roles, career.gap.after);
 
-// Kind words in id order; the one pinned to a role goes into that role's card (spec 3.7, D17)
+// Kind words in id order; the one pinned to a role goes into that role's card, and into the row too with alsoInRow (spec 3.7, D17, D95)
 const { row, pinned } = pins(
   (await getCollection('recommendations'))
     .sort((a, b) => a.data.id - b.data.id)
-    .map((rec) => ({ slug: rec.id, pinToRole: rec.data.pinToRole, rec })),
+    .map((rec) => ({ slug: rec.id, pinToRole: rec.data.pinToRole, alsoInRow: rec.data.alsoInRow, rec })),
   roles.map((role) => role.id)
 );
 

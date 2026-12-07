@@ -279,7 +279,7 @@ export interface AboutContent {
   /** Each experience's id field and place. */
   roles: { id: string; place: string }[];
   /** Each recommendation's file name, and the role it is pinned to. */
-  recommendations: { slug: string; pinToRole?: string }[];
+  recommendations: { slug: string; pinToRole?: string; alsoInRow?: boolean }[];
   /** The number of hats (src/content/majorskills). */
   hats: number;
   /** The year the latest degree ended. */
@@ -347,7 +347,8 @@ function careerProblems(html: string, rows: readonly CareerRow[], home: (place: 
  * The About page, against the content it comes from (spec 2.8, D22).
  * - Each experience has exactly one role card, and each card is an experience.
  * - Each recommendation is shown exactly once: inside the card of the role it is
- *   pinned to, or in the row when it is pinned to none (spec 3.7, D17).
+ *   pinned to, or in the row when it is pinned to none (spec 3.7, D17); one pinned
+ *   with alsoInRow is shown exactly twice, in its card and in the row (D95).
  * - At a glance: the roles, the countries outside home, the hats and the degree
  *   year match the content; "since" on it and on the career kicker is the year
  *   the first role started (spec 3.2).
@@ -388,7 +389,7 @@ export function aboutProblems(pages: ReadonlyMap<string, string>, content: About
     if (id && !content.roles.some((role) => role.id === id)) say(`a card for "${id}", which no experience has`);
   }
 
-  // recommendations: once each, in the card of the role they are pinned to, or else in the row
+  // recommendations: once each, in the card of the role they are pinned to, or else in the row (twice, in both, with alsoInRow)
   const shown = [...html.matchAll(/\sdata-rec="([^"]*)"/g)].map(({ 1: slug, index }) => ({
     slug,
     role: cards.find((card) => index > card.at && index < card.end)?.id
@@ -396,7 +397,12 @@ export function aboutProblems(pages: ReadonlyMap<string, string>, content: About
   const where = (role?: string): string => (role ? `in the card of "${role}"` : 'in the row');
   for (const rec of content.recommendations) {
     const times = shown.filter((item) => item.slug === rec.slug);
-    if (times.length !== 1) say(`the recommendation "${rec.slug}" is shown ${times.length} time(s), and needs exactly one`);
+    if (rec.alsoInRow && rec.pinToRole) {
+      // pinned and kept in the row: once in its card and once in the row
+      if (times.length !== 2 || times.filter((item) => item.role === rec.pinToRole).length !== 1 || times.filter((item) => !item.role).length !== 1) {
+        say(`the recommendation "${rec.slug}" is shown ${times.length} time(s), and needs exactly two: ${where(rec.pinToRole)} and ${where()}`);
+      }
+    } else if (times.length !== 1) say(`the recommendation "${rec.slug}" is shown ${times.length} time(s), and needs exactly one`);
     else if (times[0].role !== rec.pinToRole) say(`the recommendation "${rec.slug}" is shown ${where(times[0].role)}, and belongs ${where(rec.pinToRole)}`);
   }
   for (const slug of new Set(shown.map((item) => item.slug))) {
@@ -463,7 +469,7 @@ const listOf = (front: string, name: string): string[] => {
 export function readAboutContent(root: URL): AboutContent {
   return {
     roles: entriesOf(root, 'experiences').map(({ slug, front }) => ({ id: fieldOf(front, 'id') ?? `(no id in ${slug})`, place: fieldOf(front, 'place') ?? '(no place)' })),
-    recommendations: entriesOf(root, 'recommendations').map(({ slug, front }) => ({ slug, pinToRole: fieldOf(front, 'pinToRole') })),
+    recommendations: entriesOf(root, 'recommendations').map(({ slug, front }) => ({ slug, pinToRole: fieldOf(front, 'pinToRole'), alsoInRow: fieldOf(front, 'alsoInRow') === 'true' })),
     hats: entriesOf(root, 'majorskills').length,
     degreeYear: Math.max(...entriesOf(root, 'education').map(({ front }) => Number(fieldOf(front, 'endDate')?.slice(0, 4)))),
     places: JSON.parse(readFileSync(new URL('src/data/spatial/career.json', root), 'utf8')).places
@@ -482,6 +488,8 @@ export interface HomeContent {
   projects: { id: string; featured: boolean; tags: string[] }[];
   /** The toolbox's tools in their order, and the alias map from tags to tools (src/data/spatial/tools.json). */
   tools: string[];
+  /** The project and role ids a tool's own "proof" in tools.json adds to its list. */
+  proof: Record<string, { projects?: string[]; roles?: string[] }>;
   aliases: Record<string, string[]>;
   /** Each recommendation's file name, in id order. */
   recommendations: string[];
@@ -527,9 +535,9 @@ function ringProblems(html: string, featured: readonly string[], say: (text: str
  *   About (careerProblems); the heading's year is the first role's.
  * - One tab and one window per hat, in their order, each naming the roles and tools its file names, under a
  *   heading that counts the hats in words.
- * - The toolbox (spec 3.3): a tool shows up in the featured projects whose tags map to it, and in the hats
- *   that list it. Those with proof are buttons, in the toolbox's order, whose badge, name and proof list agree
- *   with that count; the rest are kit pills, in order; "Pick one…" only when a tool has proof; a hat's item
+ * - The toolbox (spec 3.3): a tool shows up in the featured projects whose tags map to it, the projects and
+ *   roles its own "proof" names, and the hats that list it. Those with proof are buttons, in the toolbox's order,
+ *   whose proof list holds that many items; the rest are kit pills, in order; "Pick one…" only when a tool has proof; a hat's item
  *   counts the hats in words.
  * - The featured row holds each featured project once, the first card in front and only it, named "… 1 of n",
  *   with a dot per card.
@@ -583,22 +591,23 @@ export function homeProblems(pages: ReadonlyMap<string, string>, content: HomeCo
     if (hat && !same(tools, hat.tools)) say(`the hat "${slug}" names the tools ${list(tools)}, and its file ${list(hat.tools)}`);
   });
 
-  // the toolbox (spec 3.3, A1): a tool shows up in the featured projects whose tags map to it, then in the hats that list it
+  // the toolbox (spec 3.3, A1): a tool shows up in the featured projects whose tags map to it, then in the projects and roles its own proof names, and the hats that list it
+  // the featured projects by tag, then the projects its own proof names (not twice), then the hats, then the roles it names
+  const featuredBy = (tool: string): string[] =>
+    content.projects.filter((project) => project.featured && project.tags.some((tag) => Object.hasOwn(content.aliases, tag) && content.aliases[tag][1] === tool)).map((project) => project.id);
   const shows = (tool: string): number =>
-    content.projects.filter((project) => project.featured && project.tags.some((tag) => Object.hasOwn(content.aliases, tag) && content.aliases[tag][1] === tool)).length +
-    content.hats.filter((hat) => hat.tools.includes(tool)).length;
+    featuredBy(tool).length + (content.proof[tool]?.projects ?? []).filter((id) => !featuredBy(tool).includes(id)).length +
+    content.hats.filter((hat) => hat.tools.includes(tool)).length + (content.proof[tool]?.roles ?? []).length;
   const proven = content.tools.filter((tool) => shows(tool) > 0);
   const kit = content.tools.filter((tool) => shows(tool) === 0);
   const buttons = [...html.matchAll(/<button\b[^>]*\sdata-tool="([^"]*)"[^>]*>[\s\S]*?<\/button>/g)];
   if (!same(buttons.map(([, name]) => name), proven)) say(`the toolbox's tools with proof are ${list(buttons.map(([, name]) => name))}, and the content gives proof to ${list(proven)}`);
-  for (const [button, name] of buttons) {
+  for (const [, name] of buttons) {
     const n = shows(name);
-    const badge = /<span class="sp-badge"[^>]*>(\d+)<\/span>/.exec(button)?.[1];
-    const label = /\saria-label="[^"]*, shows up in (\d+) place/.exec(button)?.[1];
     const proof = new RegExp(`\\sdata-proof="${literal(name)}"[^>]*>([\\s\\S]*?)</ul>`).exec(html)?.[1];
     const items = (proof?.match(/\sdata-ev[\s>=]/g) ?? []).length;
-    if (Number(badge) !== n || Number(label) !== n || proof === undefined || items !== n) {
-      say(`"${name}" shows ${badge ?? 'no'} on its badge, ${label ?? 'no'} in its name and ${proof === undefined ? 'no proof list' : `${items} item(s)`}, and shows up in ${n} place(s)`);
+    if (proof === undefined || items !== n) {
+      say(`"${name}" has ${proof === undefined ? 'no proof list' : `${items} item(s)`}, and shows up in ${n} place(s)`);
     }
   }
   const pills = [...html.matchAll(/\sdata-kit="([^"]*)"/g)].map(([, name]) => name);
@@ -608,6 +617,9 @@ export function homeProblems(pages: ReadonlyMap<string, string>, content: HomeCo
   }
   for (const [said, words] of html.matchAll(/One of my (\S+) hats/g)) {
     if (words !== inWords(slugs.length)) say(`a proof item reads "${said}", and the content has ${slugs.length} hats`);
+  }
+  for (const [said, words] of html.matchAll(/One of my (\S+) roles/g)) {
+    if (words !== inWords(content.roles.length)) say(`a proof item reads "${said}", and the content has ${content.roles.length} roles`);
   }
 
   // the featured row (spec 3.5): each featured project once, the first in front and only it, a dot per card
@@ -657,6 +669,7 @@ export function readHomeContent(root: URL): HomeContent {
     hats,
     projects,
     tools: tools.tools.map((tool: { name: string }) => tool.name),
+    proof: Object.fromEntries(tools.tools.flatMap((tool: { name: string; proof?: object }) => (tool.proof ? [[tool.name, tool.proof]] : []))),
     aliases: tools.aliases,
     recommendations: entriesOf(root, 'recommendations')
       .sort((a, b) => Number(fieldOf(a.front, 'id')) - Number(fieldOf(b.front, 'id')))
@@ -669,10 +682,10 @@ export function readHomeContent(root: URL): HomeContent {
 /** What the Projects page is checked against, read from the content by readProjectsContent. */
 export interface ProjectsContent {
   /**
-   * Each project's id field; whether it is featured; its kind; whether it has a public repository (a demoLink) and a
-   * package on nuget.org; and its categories.
+   * Each project's id field; whether it is featured; its kind; whether it has a package on nuget.org; and its
+   * categories.
    */
-  projects: { id: string; featured: boolean; kind: string; open: boolean; nuget: boolean; categories: string[] }[];
+  projects: { id: string; featured: boolean; kind: string; nuget: boolean; categories: string[] }[];
 }
 
 const PJCARD = new RegExp(`<article\\b[^>]*${withClass('pj-card')}[^>]*>`, 'g');
@@ -683,7 +696,7 @@ const PJCARD = new RegExp(`<article\\b[^>]*${withClass('pj-card')}[^>]*>`, 'g');
  * - The filter offers All, then every stack a project sits under; each option's count is the number of cards it
  *   would show, and its summary says so; the summary under the filter reads as All's.
  * - The kicker counts the projects, the apps in production and the packages on NuGet; the grid's heading counts
- *   the projects in words, and the intro the projects with a public repository (D15).
+ *   the projects in words (the intro no longer counts, D96).
  * - The closing note is there once, after the last card.
  * - The featured row, as on home (ringProblems).
  * Markup the check cannot read is a problem too, so a change to it fails the build instead of passing unchecked.
@@ -742,11 +755,9 @@ export function projectsProblems(pages: ReadonlyMap<string, string>, content: Pr
   // the counts, in digits and in words (spec 2.3, 3.2, D15)
   const live = content.projects.filter((project) => project.kind === 'app').length;
   const nuget = content.projects.filter((project) => project.nuget).length;
-  const open = content.projects.filter((project) => project.open).length;
   const kicker = `${total} projects · ${live} in production · ${nuget} on NuGet`;
   if (!html.includes(kicker)) say(`the kicker does not read "${kicker}"`);
   if (!html.includes(`All ${inWords(total)}, by stack.`)) say(`the grid's heading does not read "All ${inWords(total)}, by stack."`);
-  if (!html.includes(`, ${inWords(open)} of them open source.`)) say(`the intro does not say "${inWords(open)} of them open source", the projects with a public repository`);
 
   // the closing note: once, after the last card (docs/05)
   const notes = [...html.matchAll(/\sdata-pj-note[\s>=]/g)];
@@ -767,7 +778,6 @@ export function readProjectsContent(root: URL): ProjectsContent {
       id: fieldOf(front, 'id') ?? `(no id in ${slug})`,
       featured: fieldOf(front, 'isFeatured') === 'true',
       kind: fieldOf(front, 'kind') ?? '(no kind)',
-      open: Boolean(fieldOf(front, 'demoLink')?.trim()),
       nuget: /^https:\/\/(www\.)?nuget\.org\//.test(fieldOf(front, 'publishedPackageLink') ?? ''),
       categories: listOf(front, 'categories')
     }))

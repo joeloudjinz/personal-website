@@ -160,7 +160,7 @@ const aboutPage = spatial('<h1>t</h1>' +
   roleCard('r1', 'fl', '2019-08') + '</ol>');
 const about = (html, content = ABOUT) => aboutProblems(new Map([['/about', html]]), content);
 
-test('About holds every role and recommendation once, where they belong, and At a glance matches the content', () => {
+test('About holds every role once and every recommendation where it belongs (twice with alsoInRow), and At a glance matches the content', () => {
   assert.deepEqual(about(aboutPage), []);
   assert.equal(about(aboutPage, { ...ABOUT, hats: 5 }).length, 1);
   assert.equal(about(aboutPage, { ...ABOUT, degreeYear: 2021 }).length, 1);
@@ -169,6 +169,12 @@ test('About holds every role and recommendation once, where they belong, and At 
   assert.equal(about(aboutPage, { ...ABOUT, recommendations: [{ slug: 'a' }, { slug: 'b' }] }).length, 1);
   assert.equal(about(aboutPage, { ...ABOUT, recommendations: [{ slug: 'a', pinToRole: 'r3' }, { slug: 'b', pinToRole: 'r2' }] }).length, 1);
   assert.equal(about(aboutPage, { ...ABOUT, recommendations: [...ABOUT.recommendations, { slug: 'c' }] }).length, 1);
+  // alsoInRow: shown in its pinned card and in the row, exactly twice
+  const both = aboutPage.replace('data-role="r1" data-place="fl"><p', 'data-role="r1" data-place="fl"><figure data-rec="a"></figure><p');
+  const pinnedToo = { ...ABOUT, recommendations: [{ slug: 'a', pinToRole: 'r1', alsoInRow: true }, { slug: 'b', pinToRole: 'r2' }] };
+  assert.deepEqual(about(both, pinnedToo), []);
+  assert.equal(about(aboutPage, pinnedToo).length, 1);
+  assert.equal(about(both, { ...pinnedToo, recommendations: [{ slug: 'a', pinToRole: 'r1' }, { slug: 'b', pinToRole: 'r2' }] }).length, 1);
   assert.equal(about(aboutPage.replace('data-role="r3"', 'data-role="rx"')).length, 2);
   assert.equal(about(aboutPage.replace('</ol>', '<li><figure data-rec="a"></figure></li></ol>')).length, 1);
   // markup drift: a tile or a page the check cannot read is a problem; a card is found by its class token
@@ -203,13 +209,14 @@ const HOME = {
   hats: [{ slug: 'back', roles: ['r1'], tools: ['.NET'] }, { slug: 'po', roles: [], tools: [] }],
   projects: [{ id: 'app', featured: true, tags: ['Flutter', 'Point of sale'] }, { id: 'lib', featured: true, tags: ['Zsh'] }, { id: 'old', featured: false, tags: ['C#'] }],
   tools: ['.NET', 'C#', 'Flutter', 'AWS'],
+  proof: {},
   aliases: { Flutter: ['Flutter', 'Flutter'], 'C#': ['C#', 'C#'] },
   recommendations: ['a', 'b', 'c'],
   interests: 2,
   missing: []
 };
 const homeRow = (id, place, start) => `<li class="sp-li" data-i="0" data-role="${id}" data-place="${place}"><span><time datetime="${start}">s</time></span><span>t</span></li>`;
-const toolButton = (name, n) => `<button type="button" aria-pressed="false" aria-label="${name}, shows up in ${n} ${n === 1 ? 'place' : 'places'}" class="sp-ico" data-tool="${name}"><span class="sp-ico-name">${name}</span><span class="sp-badge" aria-hidden="true">${n}</span></button>`;
+const toolButton = (name) => `<button type="button" aria-pressed="false" class="sp-ico" data-tool="${name}"><span class="sp-ico-name">${name}</span></button>`;
 const proofList = (name, lines) => `<div class="sp-orn sp-proof" data-proof="${name}"><ul>${lines.map((line) => `<li class="sp-ev" data-ev><span>${line}</span></li>`).join('')}</ul></div>`;
 const ringCard = (id, front, label) => `<div class="sp-win sp-tint sp-card3d ${front ? 'front' : 'back is-right'}" data-i="0" data-project="${id}"><span class="sp-title">t</span><button type="button" class="sp-cardbtn" aria-pressed="${front}" aria-label="${label}"></button></div>`;
 const POSTS = spatial('<h1>t</h1>' + ['p4', 'p3', 'p2', 'p1', 'p0'].map((slug) => `<a href="/${slug}/" class="wr-row sp-li">${slug}</a>`).join(''));
@@ -226,7 +233,7 @@ const homePage = spatial('<h1>t</h1>' +
   '<p class="sp-label" aria-live="polite" data-place-summary>2 roles · 2 places · since 2019</p>' +
   '<ol data-place-list>' + homeRow('r2', 'se', '2026-04') + homeRow('r1', 'fl', '2019-08') + '</ol></section>' +
   '<section id="toolbox" data-toolbox><h2 id="tools-h">Tools I reach for. Pick one to see where it shows up.</h2>' +
-  toolButton('.NET', 1) + toolButton('Flutter', 1) + '<ul><li class="sp-kit" data-kit="C#">C#</li><li class="sp-kit" data-kit="AWS">AWS</li></ul>' +
+  toolButton('.NET') + toolButton('Flutter') + '<ul><li class="sp-kit" data-kit="C#">C#</li><li class="sp-kit" data-kit="AWS">AWS</li></ul>' +
   proofList('.NET', ['Service · One of my two hats']) + proofList('Flutter', ['Project · v1 · in production · Flutter']) + '</section>' +
   '<section id="built"><div class="sp-stage">' + ringCard('app', true, 'App. A thing. 1 of 2') + ringCard('lib', false, 'Bring Lib forward') + '</div>' +
   '<button class="sp-dot on" data-ring-dot="0"></button><button class="sp-dot" data-ring-dot="1"></button></section>' +
@@ -258,7 +265,6 @@ test('home\'s hats and toolbox agree with the content: windows, roles and chips;
   assert.equal(home(homePage, { ...HOME, hats: [{ ...HOME.hats[0], tools: ['.NET', 'Flutter'] }, HOME.hats[1]] }).length, 2);
   // a featured project's tag now reaches AWS: AWS should be a button, not a pill
   assert.equal(home(homePage, { ...HOME, aliases: { ...HOME.aliases, Zsh: ['Zsh', 'AWS'] } }).length, 2);
-  assert.equal(home(homePage.replace('<span class="sp-badge" aria-hidden="true">1</span></button>', '<span class="sp-badge" aria-hidden="true">2</span></button>')).length, 1);
   assert.equal(home(homePage.replace('One of my two hats', 'One of my four hats')).length, 1);
   assert.equal(home(homePage.replace('<li class="sp-ev" data-ev><span>Project', '<li class="sp-ev"><span>Project')).length, 1);
   assert.equal(home(homePage.replace('Pick one to see where it shows up.', '')).length, 1);
@@ -275,19 +281,19 @@ test('home\'s featured row holds each featured project once, the first in front;
   assert.deepEqual(homeProblems(new Map([['/about', homePage]]), HOME), []);
 });
 
-// Projects: three projects, two featured; their stacks, kind, and whether each has a public repository and a NuGet package
+// Projects: three projects, two featured; their stacks, kind, and whether each has a NuGet package
 const PROJECTS = {
   projects: [
-    { id: 'app', featured: true, kind: 'app', open: false, nuget: false, categories: ['flutter'] },
-    { id: 'lib', featured: true, kind: 'package', open: true, nuget: true, categories: ['net', 'ts'] },
-    { id: 'old', featured: false, kind: 'package', open: true, nuget: false, categories: ['php'] }
+    { id: 'app', featured: true, kind: 'app', nuget: false, categories: ['flutter'] },
+    { id: 'lib', featured: true, kind: 'package', nuget: true, categories: ['net', 'ts'] },
+    { id: 'old', featured: false, kind: 'package', nuget: false, categories: ['php'] }
   ]
 };
 const stackOption = (value, summary, label) => `<button type="button" aria-pressed="false" class="sp-tab" data-value="${value}" data-summary="${summary}">${label}</button>`;
 const PHP = stackOption('php', '1 of 3 · PHP', 'PHP · 1');
 const pjCard = (id, cats) => `<article class="sp-win sp-tint pj-card sp-li" aria-labelledby="pj-${id}" data-pj="${id}" data-cats="${cats}"><h3 id="pj-${id}" class="pj-name">${id}</h3></article>`;
 const projectsPage = spatial('<section id="intro"><p class="sp-kick">3 projects · 1 in production · 1 on NuGet</p><h1>t</h1>' +
-  '<p>Projects I built or contributed to over time, two of them open source. Feel free to check them out.</p></section>' +
+  '<p>Projects I built or contributed to over time, many of them open source. Feel free to check them out.</p></section>' +
   '<section id="featured"><div class="sp-stage">' + ringCard('app', true, 'App. A thing. 1 of 2') + ringCard('lib', false, 'Bring Lib forward') + '</div>' +
   '<button class="sp-dot on" data-ring-dot="0"></button><button class="sp-dot" data-ring-dot="1"></button></section>' +
   '<section id="all"><h2 id="all-h" class="sp-h2">All three, by stack.</h2>' +
@@ -299,10 +305,10 @@ const projectsPage = spatial('<section id="intro"><p class="sp-kick">3 projects 
   '<p class="pj-note" data-pj-note>More</p></div></section>');
 const projects = (html, content = PROJECTS) => projectsProblems(new Map([['/projects', html]]), content);
 
-test('Projects holds every project once, under its stacks; the filter, the summary, the kicker, the heading and the intro count them', () => {
+test('Projects holds every project once, under its stacks; the filter, the summary, the kicker and the heading count them', () => {
   assert.deepEqual(projects(projectsPage), []);
-  // a fourth project in the content: the grid, the kicker, the heading and the intro's open-source count each disagree
-  assert.equal(projects(projectsPage, { projects: [...PROJECTS.projects, { id: 'new', featured: false, kind: 'sample', open: true, nuget: false, categories: ['net'] }] }).length, 4);
+  // a fourth project in the content: the grid, the kicker and the heading each disagree
+  assert.equal(projects(projectsPage, { projects: [...PROJECTS.projects, { id: 'new', featured: false, kind: 'sample', nuget: false, categories: ['net'] }] }).length, 3);
   // a card twice: the grid, and that card's stacks
   assert.equal(projects(projectsPage.replace('data-pj="old"', 'data-pj="lib"')).length, 2);
   assert.equal(projects(projectsPage, { projects: PROJECTS.projects.map((project) => (project.id === 'old' ? { ...project, categories: ['php', 'ts'] } : project)) }).length, 1);
@@ -311,7 +317,6 @@ test('Projects holds every project once, under its stacks; the filter, the summa
   assert.equal(projects(projectsPage.replace(PHP, '')).length, 1);
   assert.equal(projects(projectsPage.replace('>All 3 projects</p>', '>All 2 projects</p>')).length, 1);
   assert.equal(projects(projectsPage.replace('1 on NuGet', '2 on NuGet')).length, 1);
-  assert.equal(projects(projectsPage, { projects: PROJECTS.projects.map((project) => ({ ...project, open: true })) }).length, 1);
   // All moved after the stacks; All's own summary and a stack's total each disagree with the content
   const ALL = stackOption('all', 'All 3 projects', 'All · 3');
   assert.equal(projects(projectsPage.replace(ALL, '').replace(PHP, PHP + ALL)).length, 1);

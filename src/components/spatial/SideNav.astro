@@ -8,10 +8,9 @@ const { current = null } = Astro.props;
 
 const items = [
   { key: 'home', label: 'Home', href: '/', icon: navIcons.home },
+  { key: 'about', label: 'About', href: '/about/', icon: navIcons.person },
   { key: 'projects', label: 'Projects', href: '/projects/', icon: navIcons.window },
   { key: 'posts', label: 'Posts', href: '/posts/', icon: navIcons.pen },
-  { key: 'about', label: 'About', href: '/about/', icon: navIcons.person },
-  { key: 'contact', label: 'Contact', href: '#contact', icon: navIcons.bubble }, // every page ends with the contact card
 ];
 ---
 <nav class="sp-nav" aria-label="Main">

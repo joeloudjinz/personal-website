@@ -2,7 +2,7 @@
 // /projects/ — "Projects gallery." in the Spatial design (docs/05, prototypes/static/projects.*): the intro, the
 // featured projects in the ring home shows (one component, spec 3.5), then every project once in a masonry grid that
 // a filter narrows by stack, ending level with the closing note. What the KB settled (spec 2.3): the intro sentence of
-// D15, its count worked out; the featured row's title of D14; Laravel's "Older" pill (D12); the kicker's numbers
+// D15, which no longer counts, D96; the featured row's title of D14; Laravel's "Older" pill (D12); the kicker's numbers
 // worked out; the live description on the grid's cards and shortDescription on the ring's (D5). The title is the old
 // page's (spec 2.1); the description drops "open source" as the intro does (spec 2.1, note 3).
 //
@@ -17,7 +17,7 @@ import ProjectRing from '../../components/spatial/ProjectRing.astro';
 import Segmented from '../../components/spatial/Segmented.astro';
 import { getOrderedProjects } from '../../utils/projects';
 import { numberWord } from '../../lib/spatial/home';
-import { openSource, projectsKicker, stackOptions } from '../../lib/spatial/projects';
+import { projectsKicker, stackOptions } from '../../lib/spatial/projects';
 
 const projects = await getOrderedProjects();
 const data = projects.map((project) => project.data);
@@ -30,7 +30,7 @@ const description = 'Find a humble list of projects I built or contributed to ov
   <section id="intro" aria-labelledby="pj-h" class="st-intro" style="flex-direction: column; gap: 0.9rem; max-width: 52rem;">
     <p class="sp-kick">{projectsKicker(data)}</p>
     <h1 id="pj-h" class="st-h1">Projects gallery.</h1>
-    <p style="margin: 0; font-size: 1.125rem; line-height: 1.6; color: var(--sp-ink-2);">Projects I built or contributed to over time, {numberWord(openSource(data))} of them open source. Feel free to check them out. If you have any feedback, I'm happy to hear it.</p>
+    <p style="margin: 0; font-size: 1.125rem; line-height: 1.6; color: var(--sp-ink-2);">Projects I built or contributed to over time, many of them open source. Feel free to check them out. If you have any feedback, I'm happy to hear it.</p>
   </section>
 
   {featured.length > 0 && (
@@ -57,20 +57,41 @@ const description = 'Find a humble list of projects I built or contributed to ov
 
     // Bound when this script first runs (KB decision D31): the filter answers before the page has finished loading,
     // and on every visit reached by navigation, from either layout. The masonry is per visit: it starts on
-    // astro:page-load and stops before the next swap.
+    // astro:page-load and stops before the next swap. A visit whose hash names a card scrolls to it once more when the
+    // masonry has packed (the browser's own fragment scroll came before and the card moved); a history entry done once is marked.
     const state = window as Window & { __spStacksWired?: boolean };
     if (!state.__spStacksWired) {
       state.__spStacksWired = true;
       let packer: { refresh(): void; destroy(): void } | null = null;
+      let frame = 0;
+      let gone = false; // the visit ended: a re-scroll still waiting must not fire
 
       document.addEventListener('astro:page-load', () => {
         const grid = document.querySelector<HTMLElement>('[data-pj-grid]');
         packer?.destroy();
         packer = grid ? masonry(grid) : null;
+        const card = grid && location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+        if (!card || !grid?.contains(card)) return;
+        // the entry's state survives reload and Back/Forward, so a visit to an entry already handled keeps the visitor's place
+        if (history.state?.spCard) return;
+        history.replaceState({ ...history.state, spCard: true }, '');
+        gone = false;
+        // settled: fonts loaded, then two frames (the observer's first callback comes a frame after the first measure, which schedules its own)
+        document.fonts.ready.then(() => {
+          frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() => {
+              if (gone) return;
+              const still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still');
+              card.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+            });
+          });
+        });
       });
       document.addEventListener('astro:before-swap', () => {
         packer?.destroy();
         packer = null;
+        gone = true;
+        cancelAnimationFrame(frame);
       });
 
       // A stack shows its cards and hides the rest (docs/05). The control presses its own option and moves its pill
