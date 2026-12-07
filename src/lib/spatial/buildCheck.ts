@@ -682,10 +682,10 @@ export function readHomeContent(root: URL): HomeContent {
 /** What the Projects page is checked against, read from the content by readProjectsContent. */
 export interface ProjectsContent {
   /**
-   * Each project's id field; whether it is featured; its kind; whether it has a public repository (a demoLink) and a
-   * package on nuget.org; and its categories.
+   * Each project's id field; whether it is featured; its kind; whether it has a package on nuget.org; and its
+   * categories.
    */
-  projects: { id: string; featured: boolean; kind: string; open: boolean; nuget: boolean; categories: string[] }[];
+  projects: { id: string; featured: boolean; kind: string; nuget: boolean; categories: string[] }[];
 }
 
 const PJCARD = new RegExp(`<article\\b[^>]*${withClass('pj-card')}[^>]*>`, 'g');
@@ -696,7 +696,7 @@ const PJCARD = new RegExp(`<article\\b[^>]*${withClass('pj-card')}[^>]*>`, 'g');
  * - The filter offers All, then every stack a project sits under; each option's count is the number of cards it
  *   would show, and its summary says so; the summary under the filter reads as All's.
  * - The kicker counts the projects, the apps in production and the packages on NuGet; the grid's heading counts
- *   the projects in words, and the intro the projects with a public repository (D15).
+ *   the projects in words (the intro no longer counts, D96).
  * - The closing note is there once, after the last card.
  * - The featured row, as on home (ringProblems).
  * Markup the check cannot read is a problem too, so a change to it fails the build instead of passing unchecked.
@@ -755,11 +755,9 @@ export function projectsProblems(pages: ReadonlyMap<string, string>, content: Pr
   // the counts, in digits and in words (spec 2.3, 3.2, D15)
   const live = content.projects.filter((project) => project.kind === 'app').length;
   const nuget = content.projects.filter((project) => project.nuget).length;
-  const open = content.projects.filter((project) => project.open).length;
   const kicker = `${total} projects · ${live} in production · ${nuget} on NuGet`;
   if (!html.includes(kicker)) say(`the kicker does not read "${kicker}"`);
   if (!html.includes(`All ${inWords(total)}, by stack.`)) say(`the grid's heading does not read "All ${inWords(total)}, by stack."`);
-  if (!html.includes(`, ${inWords(open)} of them open source.`)) say(`the intro does not say "${inWords(open)} of them open source", the projects with a public repository`);
 
   // the closing note: once, after the last card (docs/05)
   const notes = [...html.matchAll(/\sdata-pj-note[\s>=]/g)];
@@ -780,7 +778,6 @@ export function readProjectsContent(root: URL): ProjectsContent {
       id: fieldOf(front, 'id') ?? `(no id in ${slug})`,
       featured: fieldOf(front, 'isFeatured') === 'true',
       kind: fieldOf(front, 'kind') ?? '(no kind)',
-      open: Boolean(fieldOf(front, 'demoLink')?.trim()),
       nuget: /^https:\/\/(www\.)?nuget\.org\//.test(fieldOf(front, 'publishedPackageLink') ?? ''),
       categories: listOf(front, 'categories')
     }))

@@ -281,19 +281,19 @@ test('home\'s featured row holds each featured project once, the first in front;
   assert.deepEqual(homeProblems(new Map([['/about', homePage]]), HOME), []);
 });
 
-// Projects: three projects, two featured; their stacks, kind, and whether each has a public repository and a NuGet package
+// Projects: three projects, two featured; their stacks, kind, and whether each has a NuGet package
 const PROJECTS = {
   projects: [
-    { id: 'app', featured: true, kind: 'app', open: false, nuget: false, categories: ['flutter'] },
-    { id: 'lib', featured: true, kind: 'package', open: true, nuget: true, categories: ['net', 'ts'] },
-    { id: 'old', featured: false, kind: 'package', open: true, nuget: false, categories: ['php'] }
+    { id: 'app', featured: true, kind: 'app', nuget: false, categories: ['flutter'] },
+    { id: 'lib', featured: true, kind: 'package', nuget: true, categories: ['net', 'ts'] },
+    { id: 'old', featured: false, kind: 'package', nuget: false, categories: ['php'] }
   ]
 };
 const stackOption = (value, summary, label) => `<button type="button" aria-pressed="false" class="sp-tab" data-value="${value}" data-summary="${summary}">${label}</button>`;
 const PHP = stackOption('php', '1 of 3 · PHP', 'PHP · 1');
 const pjCard = (id, cats) => `<article class="sp-win sp-tint pj-card sp-li" aria-labelledby="pj-${id}" data-pj="${id}" data-cats="${cats}"><h3 id="pj-${id}" class="pj-name">${id}</h3></article>`;
 const projectsPage = spatial('<section id="intro"><p class="sp-kick">3 projects · 1 in production · 1 on NuGet</p><h1>t</h1>' +
-  '<p>Projects I built or contributed to over time, two of them open source. Feel free to check them out.</p></section>' +
+  '<p>Projects I built or contributed to over time, many of them open source. Feel free to check them out.</p></section>' +
   '<section id="featured"><div class="sp-stage">' + ringCard('app', true, 'App. A thing. 1 of 2') + ringCard('lib', false, 'Bring Lib forward') + '</div>' +
   '<button class="sp-dot on" data-ring-dot="0"></button><button class="sp-dot" data-ring-dot="1"></button></section>' +
   '<section id="all"><h2 id="all-h" class="sp-h2">All three, by stack.</h2>' +
@@ -305,10 +305,10 @@ const projectsPage = spatial('<section id="intro"><p class="sp-kick">3 projects 
   '<p class="pj-note" data-pj-note>More</p></div></section>');
 const projects = (html, content = PROJECTS) => projectsProblems(new Map([['/projects', html]]), content);
 
-test('Projects holds every project once, under its stacks; the filter, the summary, the kicker, the heading and the intro count them', () => {
+test('Projects holds every project once, under its stacks; the filter, the summary, the kicker and the heading count them', () => {
   assert.deepEqual(projects(projectsPage), []);
-  // a fourth project in the content: the grid, the kicker, the heading and the intro's open-source count each disagree
-  assert.equal(projects(projectsPage, { projects: [...PROJECTS.projects, { id: 'new', featured: false, kind: 'sample', open: true, nuget: false, categories: ['net'] }] }).length, 4);
+  // a fourth project in the content: the grid, the kicker and the heading each disagree
+  assert.equal(projects(projectsPage, { projects: [...PROJECTS.projects, { id: 'new', featured: false, kind: 'sample', nuget: false, categories: ['net'] }] }).length, 3);
   // a card twice: the grid, and that card's stacks
   assert.equal(projects(projectsPage.replace('data-pj="old"', 'data-pj="lib"')).length, 2);
   assert.equal(projects(projectsPage, { projects: PROJECTS.projects.map((project) => (project.id === 'old' ? { ...project, categories: ['php', 'ts'] } : project)) }).length, 1);
@@ -317,7 +317,6 @@ test('Projects holds every project once, under its stacks; the filter, the summa
   assert.equal(projects(projectsPage.replace(PHP, '')).length, 1);
   assert.equal(projects(projectsPage.replace('>All 3 projects</p>', '>All 2 projects</p>')).length, 1);
   assert.equal(projects(projectsPage.replace('1 on NuGet', '2 on NuGet')).length, 1);
-  assert.equal(projects(projectsPage, { projects: PROJECTS.projects.map((project) => ({ ...project, open: true })) }).length, 1);
   // All moved after the stacks; All's own summary and a stack's total each disagree with the content
   const ALL = stackOption('all', 'All 3 projects', 'All · 3');
   assert.equal(projects(projectsPage.replace(ALL, '').replace(PHP, PHP + ALL)).length, 1);
