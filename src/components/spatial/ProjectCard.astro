@@ -1,0 +1,57 @@
+---
+// ProjectCard.astro — one project in the Projects grid (docs/05, "Project card"; prototypes/static/projects.*):
+// a tinted window named by its title, holding the project's cover, its meta line (its version or "Sample
+// project", and its status pill: projectMeta), its name, its live description (the entry's own text, as the old
+// card showed it: spec 3.1, KB decision D5), its tags with the tools first (through the alias map of tools.json,
+// as About's role cards draw them: chipsOf) and the other tags word for word, then its links in the order Project
+// page, Repository, NuGet (spec 3.11). Each link that opens a new tab says so, and each is described by the
+// card's title, since every card has its "Repository" (docs/11). A block with nothing to show is left out.
+//
+//   <ProjectCard project={entry} />
+//
+// data-cats holds the card's stacks for the page's filter; data-pj its id field, for the build check.
+import { render, type CollectionEntry } from 'astro:content';
+import tools from '../../data/spatial/tools.json';
+import ToolMark from './ToolMark.astro';
+import { chipsOf } from '../../lib/spatial/career';
+import { projectMeta } from '../../lib/spatial/projects';
+import { linkAttrs } from '../../utils/links';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const { id, name, tags = [], categories, projectPageLink, demoLink, publishedPackageLink } = project.data;
+const covers = import.meta.glob<string>('/src/assets/spatial/illustrations/projects/*.svg', { eager: true, query: '?raw', import: 'default' });
+const cover = covers[`/src/assets/spatial/illustrations/projects/${id}.svg`];
+if (!cover) throw new Error(`[project card] the project "${id}" has no cover: src/assets/spatial/illustrations/projects/${id}.svg (spec 2.4)`);
+const { Content } = await render(project);
+const meta = projectMeta(project.data);
+const chips = chipsOf(tags, tools.aliases);
+const toolChips = [...chips.shown, ...chips.extra];
+const links = [
+  { label: 'Project page', href: projectPageLink },
+  { label: 'Repository', href: demoLink },
+  { label: 'NuGet', href: publishedPackageLink }
+].flatMap(({ label, href }) => (href ? [{ label, href, ...linkAttrs(href) }] : []));
+const titleId = `pj-${id}`;
+---
+<article id={`pj-card-${id}`} class="sp-win sp-tint pj-card sp-li" aria-labelledby={titleId} data-pj={id} data-cats={categories.join(' ')}>
+  <span class="sp-pv" set:html={cover}></span>
+  {(meta.version || meta.status) && (
+    <p class="pj-meta">{meta.version && <span class="pj-ver">{meta.version}</span>}{meta.version && meta.status && <span class="sp-vh">,&nbsp;</span>}{meta.status && <span class:list={['pj-status', meta.status.className]}>{meta.status.label}</span>}</p>
+  )}
+  <h3 id={titleId} class="pj-name">{name}</h3>
+  <div class="pj-desc"><Content /></div>
+  {(toolChips.length > 0 || chips.skills.length > 0) && (
+    <div class="pj-tags">
+      {toolChips.map((chip) => <><span class="sp-toolchip st-tool"><ToolMark name={chip.tool} size="xs" />{chip.label}</span>{' '}</>)}
+      {chips.skills.map((skill) => <><span class="sp-kit st-skill">{skill}</span>{' '}</>)}
+    </div>
+  )}
+  {links.length > 0 && (
+    <p class="pj-links">
+      {links.map((link) => <><a href={link.href} target={link.target} rel={link.rel} class="sp-chiplink" aria-describedby={titleId}>{link.label}<span aria-hidden="true">&nbsp;›</span>{link.target && <span class="sp-vh"> (opens in a new tab)</span>}</a>{' '}</>)}
+    </p>
+  )}
+</article>

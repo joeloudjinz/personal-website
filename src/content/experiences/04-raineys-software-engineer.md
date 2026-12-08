@@ -7,6 +7,8 @@ startDate: "2023-04"
 endDate: "2023-08"
 location: "Florida - USA"
 workType: "remote"
+place: florida
+summary: "Worked with the owner to turn a high-end resale marketplace into requirements, managed the backlog, built features, and ran the AWS and PlanetScale deployments. The work later moved to TeknikaCorp."
 tags: [ "Modularity", ".NET", "C#", "Entity Framework", "Angular", "Typescript", "MySQL", "AWS", "Stripe", "Algolia", "Firebase Auth", "Firebase FCM", "Avalara", "Youtrack", "Agile Scrum", "Product ownership", "Project management" ]
 ---
 

@@ -29,8 +29,8 @@ export const PROJECT_ORDER = [
  * to put in its place, which is why the last branch returns no href at all
  * rather than an empty one: `href=''` is a link back to the current page.
  *
- * Shared because two call sites draw that title — the projects gallery through
- * ProjectItem, and the home page's featured row inline — and the rule that
+ * Kept in one place because ProjectRing draws that title on home and on
+ * Projects, and the rule that
  * decides between the two hrefs is exactly the kind that drifts when it is
  * written down twice.
  *

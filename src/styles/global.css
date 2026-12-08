@@ -138,12 +138,7 @@
 	   shorter leaves the bar drawn over whatever was meant to sit under it.
 
 	   The 2px is the logos' and not this token's to fix, and fixing it is a
-	   change to the site's own chrome rather than to a clearance.
-
-	   .reading-progress has always read this name with an 82px fallback, and
-	   until now nothing declared it. 82px is the nav box without the hairline,
-	   which put the 3px progress bar entirely behind the header in dark mode and
-	   left 2 of its 3 pixels showing in light. */
+	   change to the site's own chrome rather than to a clearance. */
 	--nav-height: 85px;
 
 	/* How far an anchor target sits below the viewport top, so the sticky header
@@ -482,15 +477,6 @@
 		color: var(--text-muted);
 	}
 
-	.stack-line .stack-label {
-		font-size: 11px;
-		font-weight: 600;
-		letter-spacing: .12em;
-		text-transform: uppercase;
-		color: var(--accent);
-		margin-right: 3px;
-	}
-
 	/* The dot rides at the START of each tag after the first, so it stays glued to its
 	   tag and can never wrap onto a new line alone the way a standalone flex item would.
 	   column-gap (7px) sits before the dot, margin-right (7px) after it — matching the old
@@ -528,7 +514,6 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	.badge-pulse { animation: badge-pulse 3s var(--ease-standard) infinite; }
 
 	/* Arrow links: nudge the arrow on hover */
 	.arrow-link { color: var(--info); font-weight: 600; transition: color var(--dur-feedback) var(--ease-standard); }
@@ -538,15 +523,6 @@
 	/* A back link leads with its arrow, so the nudge follows where it points. */
 	.arrow-link .arrow-back { display: inline-block; transition: transform var(--dur-base) var(--ease-standard); }
 	.arrow-link:hover .arrow-back { transform: translateX(-2px); }
-
-	/* Toolbox marquee — duplicated tile set, infinite leftward scroll */
-	.marquee-track {
-		display: flex;
-		width: max-content;
-		animation: marquee 48s linear infinite;
-	}
-
-	.marquee:hover .marquee-track { animation-play-state: paused; }
 
 	/* Scroll-in reveals (one-shot, added by IntersectionObserver) */
 	.reveal {
@@ -572,16 +548,6 @@
 	.cascade > *:nth-child(4) { animation-delay: 240ms; }
 	.cascade > *:nth-child(5) { animation-delay: 320ms; }
 
-	/* Reading progress hairline (post detail) */
-	.reading-progress {
-		position: sticky;
-		top: var(--nav-height, 82px);
-		z-index: 40;
-		height: 3px;
-		background: var(--accent);
-		transform-origin: left;
-		transform: scaleX(0);
-	}
 }
 
 @keyframes rise-in {
@@ -589,19 +555,7 @@
 	to { opacity: 1; transform: none; }
 }
 
-@keyframes marquee {
-	from { transform: translateX(0); }
-	to { transform: translateX(-50%); }
-}
-
-@keyframes badge-pulse {
-	0%, 100% { opacity: 1; }
-	50% { opacity: .75; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-	.marquee-track { animation: none; }
-	.badge-pulse { animation: none; }
 	.cascade > * { animation: none; opacity: 1; }
 	.marker-wash::before { transform: none; transition: none; }
 	.reveal { opacity: 1; transform: none; }
@@ -619,42 +573,4 @@
 		transition-property: color, background-color, border-color, filter, box-shadow, opacity !important;
 		animation-duration: 1ms !important;
 	}
-}
-
-/* Shiki dual-theme. It emits --shiki-light and --shiki-dark on every token and
-   --shiki-light-bg / --shiki-dark-bg on the fence, and this picks which pair
-   applies.
-
-   Deliberately OUTSIDE @layer components. Shiki generates its class inside the
-   markdown pipeline at build time, so it never appears in the source Tailwind
-   scans, and a rule for it placed in a layer is purged from the bundle. The
-   dark rule would survive that purge on its own, because its selector names the
-   theme class, which leaves light mode silently unstyled.
-
-   Both modes are gated on the html class so the two rules carry equal
-   specificity. Prose.astro sets a fence background globally at (0,1,1); an
-   ungated selector here would be (0,1,0) and lose to it in light mode only.
-
-   The background is set separately below, on the fence only — Shiki's own
-   --shiki-*-bg is not used for it. */
-html:not(.theme-dark) .astro-code,
-html:not(.theme-dark) .astro-code span {
-	color: var(--shiki-light);
-}
-
-html.theme-dark .astro-code,
-html.theme-dark .astro-code span {
-	color: var(--shiki-dark);
-}
-
-/* The fence sits on the system's own code background rather than the one baked
-   into the syntax theme, which is plain white and reads as a hole punched in
-   the page. Only the fence itself, never the token spans: they carry no
-   background of their own and must not gain one. */
-html:not(.theme-dark) .astro-code {
-	background-color: var(--cream-deep);
-}
-
-html.theme-dark .astro-code {
-	background-color: var(--navy-deep);
 }

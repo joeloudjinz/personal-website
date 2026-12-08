@@ -16,13 +16,9 @@ This is a personal website built with Astro, designed to showcase portfolio, blo
 src/
 ├── assets/           # Static assets (images, fonts, etc.)
 ├── components/       # Reusable Astro components
-│   ├── widgets/      # Widget components
-│   ├── Author.astro
-│   ├── FormattedDate.astro
-│   ├── PostItem.astro
-│   ├── PostsByYear.astro
-│   ├── ProjectList.astro
-│   └── Prose.astro
+│   ├── spatial/      # The main site's Spatial v2 components
+│   ├── projectpage/  # The project showcase pages' templates
+│   └── Prose.astro   # Article typography for the showcase pages
 ├── content/          # Content collections
 │   └── blog/         # Blog posts organized by date
 ├── layouts/          # Page layouts

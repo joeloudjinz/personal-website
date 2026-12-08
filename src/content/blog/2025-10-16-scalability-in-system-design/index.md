@@ -4,6 +4,7 @@ slug: 'scalability-in-system-design'
 description: 'This article serves as a quick guide to get a quick and decently-detailed overview about scalability in system design.'
 tags: [ "System Design", "Scalability", "Distributed System", "Microservice" ]
 pubDate: 'Oct 16 2025'
+topic: 'design'
 ---
 
 ## Introduction

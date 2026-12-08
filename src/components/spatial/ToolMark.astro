@@ -1,0 +1,27 @@
+---
+// ToolMark.astro — how a tool is drawn anywhere on the site (docs/02, "Tool mark"), ported from the design
+// package's code/astro/toolbox/ and fitted to the build: a white tile with the tool's logo file,
+// src/assets/logos/<logo>-logo.svg as src/data/spatial/tools.json names it (KB decisions D4, D25), or the one
+// drawn fallback glyph (ToolGlyph) when that file is missing. A name that is no toolbox tool stops the build.
+//
+//   <ToolMark name="Flutter" />             the 36px tile of a tool button
+//   <ToolMark name="Flutter" size="md" />   28px, the proof panel's heading; sm 22px, a kit pill; xs 20px, a chip
+//
+// Decorative: the tool's name is always written beside it, so the tile is hidden from assistive technology.
+import tools from '../../data/spatial/tools.json';
+import ToolGlyph from './ToolGlyph.astro';
+
+interface Props {
+  name: string;
+  size?: 'md' | 'sm' | 'xs';
+}
+const { name, size } = Astro.props;
+const tool = tools.tools.find((known) => known.name === name);
+if (!tool) throw new Error(`[tool mark] "${name}" is not one of the toolbox's tools: see src/data/spatial/tools.json`);
+// each logo is its own file: inlined, the small ones were repeated as data: URIs at every use, 153 kB of About's HTML (KB D53)
+const files = import.meta.glob<string>('/src/assets/logos/*.svg', { eager: true, query: '?url&no-inline', import: 'default' });
+const logo = files[`/src/assets/logos/${tool.logo}-logo.svg`];
+// the logo's size inside its tile, as spatial-base.css draws it
+const px = size ? { md: 19, sm: 15, xs: 13 }[size] : 24;
+---
+<span class:list={['sp-tile', size]} aria-hidden="true">{logo ? <img src={logo} alt="" width={px} height={px} loading="lazy" decoding="async" /> : <ToolGlyph />}</span>

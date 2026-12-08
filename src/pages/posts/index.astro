@@ -1,27 +1,73 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostsByYear from '../../components/PostsByYear.astro';
-import {getSortedPosts} from '../../utils/posts';
+// /posts/ — "Writing": every post, newest first, grouped by year, with a topic control (docs/06).
+// The intro keeps the live sentence, and no post carries a series badge (KB decisions D5 and D11).
+import SpatialLayout from '../../layouts/SpatialLayout.astro';
+import '../../styles/spatial/pages/writing.css';
+import Segmented from '../../components/spatial/Segmented.astro';
+import PostList from '../../components/spatial/PostList.astro';
+import { topicOptions } from '../../lib/spatial/writing';
+import { getSortedPosts } from '../../utils/posts';
 
 const posts = await getSortedPosts();
-const title = "Abdellah Addoun's Blog Posts"
-const description = 'Find a set of articles, guides, tutorials, or posts about different fields and concepts in software engineering.'
+const topics = topicOptions(posts.map((post) => post.data.topic));
+const title = "Abdellah Addoun's Blog Posts";
+const description = 'Find a set of articles, guides, tutorials, or posts about different fields and concepts in software engineering.';
 ---
+<SpatialLayout title={title} description={description} page="posts" current="posts">
+  <section id="intro" aria-labelledby="wr-h" class="st-intro wr-intro">
+    <p class="sp-kick">Field notes · {posts.length} posts and counting</p>
+    <h1 id="wr-h" class="st-h1">Writing.</h1>
+    <p class="wr-lede">Articles, guides, tutorials, or simple posts about different fields and concepts in software engineering.</p>
+  </section>
 
-<BaseLayout title={title} description={description} gradient='warm'>
-    <!-- Header -->
-    <section class='shell pt-16 pb-6 cascade'>
-        <p class='kicker mb-5'>Field notes · {posts.length} posts and counting</p>
-        <h1 class='font-display text-4xl md:text-[56px] font-semibold text-strong tracking-[-0.015em] leading-tight mb-6'>
-            Writing.
-        </h1>
-        <p class='text-[20px] text-muted leading-relaxed max-w-[760px]'>
-            Articles, guides, tutorials, or simple posts about different fields and concepts in software engineering.
-        </p>
-    </section>
+  <section id="posts" aria-labelledby="wr-list-h" class="wr-posts">
+    <h2 id="wr-list-h" class="wr-sr">All posts</h2>
+    <div class="wr-bar">
+      {topics.length > 0 && <Segmented name="topic" label="Filter posts by topic" options={topics} class="wr-filter" />}
+      <p class="sp-label" aria-live="polite" data-wr-summary>Newest first</p>
+    </div>
+    <PostList posts={posts} />
 
-    <!-- Year groups -->
-    <section class='shell pb-[72px]'>
-        <PostsByYear posts={posts}/>
-    </section>
-</BaseLayout>
+    <script>
+      import { showsUnder } from '../../lib/spatial/writing';
+
+      // One listener on document, bound when this script first runs (D31). The control presses its own
+      // option and moves its pill (Segmented.astro). This decides which rows and years the page shows.
+      const state = window as Window & { __spTopicsWired?: boolean };
+      if (!state.__spTopicsWired) {
+        state.__spTopicsWired = true;
+
+        document.addEventListener('click', (event) => {
+          const option = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-seg="topic"] .sp-tab') : null;
+          const list = document.querySelector<HTMLElement>('[data-wr-years]');
+          if (!option || !list) return;
+          const topic = option.dataset.value ?? 'all';
+
+          let shown = 0;
+          list.querySelectorAll<HTMLElement>('.wr-year').forEach((year) => {
+            let rows = 0;
+            year.querySelectorAll<HTMLElement>('.wr-row').forEach((row) => {
+              row.hidden = !showsUnder(row.dataset.topic, topic);
+              if (row.hidden) return;
+              row.style.animationDelay = `${shown++ * 45}ms`;
+              rows++;
+            });
+            // a year with no row left disappears with its heading (spec rule 3.4)
+            year.hidden = rows === 0;
+          });
+
+          // The rows enter again. The two classes run identical keyframes, so swapping them restarts
+          // the entrance (docs/02, "Content swap pattern"). With reduced motion the stylesheet removes it.
+          list.classList.toggle('sw-a');
+          list.classList.toggle('sw-b');
+
+          const summary = document.querySelector('[data-wr-summary]');
+          if (summary) summary.textContent = option.dataset.summary ?? '';
+
+          // text has moved, so the background field measures its quiet zones again (spec rule 3.10)
+          document.dispatchEvent(new Event('sp:layout'));
+        });
+      }
+    </script>
+  </section>
+</SpatialLayout>

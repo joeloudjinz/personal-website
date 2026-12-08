@@ -44,8 +44,9 @@ export default {
      *            lg: prefixed form, so the bare rule applied to nothing.
      *   !block   A local named `block`, negated as `if (!block)` in
      *            CodeBlock.astro. Extracted as an important-flagged utility;
-     *            renamed codeBox. `!btn` in Header.astro and `!marquee` in
-     *            ToolboxMarquee.astro are the same bug, still there, 589 bytes.
+     *            renamed codeBox. `!btn` in Header.astro is the same bug, still
+     *            there. `!marquee` in ToolboxMarquee.astro was too, until the
+     *            component went with the old home page (Spatial v2, step 6).
      *   outline  The `outline: 2px solid …` shorthand in a scoped <style>.
      *            Longhands in CodeBlock.astro for that reason.
      *   ring     The ordinary word for a drawn focus indicator, in a comment
@@ -83,11 +84,29 @@ export default {
      * paragraph would put a live rule into every page. Chapters use the kit
      * components, which live under components/ and are scanned as before.
      * The .md entries under content/ stay in, as they always were.
+     *
+     * The negated entries are the Spatial v2 pages. They load their own
+     * stylesheets and no Tailwind at all, so nothing in them should be able to
+     * add a rule to the bundle the showcase pages load. A page file joins this
+     * list in the commit that moves it to SpatialLayout.
      */
     content: [
         './src/{pages,layouts,components,utils,styles}/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}',
         './src/*.{ts,astro}',
-        './src/content/**/*.md'
+        './src/content/**/*.md',
+        '!./src/components/spatial/**',
+        '!./src/layouts/SpatialLayout.astro',
+        '!./src/pages/404.astro',
+        '!./src/pages/about.astro',
+        '!./src/pages/index.astro',
+        '!./src/pages/posts/index.astro',
+        '!./src/pages/projects/index.astro',
+        // Both tag pages. A folder named [tag] reads as a character class in a glob,
+        // so the folder is excluded whole.
+        '!./src/pages/tags/**',
+        // The post page. [...slug] reads as a character class in a glob, and Tailwind turns
+        // a backslash into a path separator before it globs, so stars stand in for the brackets.
+        '!./src/pages/*...slug*.astro'
     ],
     theme: {
         container: {

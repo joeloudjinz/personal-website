@@ -1,76 +1,33 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import { getCollection } from 'astro:content';
-import BaseLayout from '@src/layouts/BaseLayout.astro';
+// /tags/ — every tag as a pill link with its post count, in alphabetical order, inside a tinted
+// window. No package document describes it: it is built from the Writing page's parts
+// (KB decisions D3 and D25). Slugs come from slugify and getTagSlugMap, as before.
+import SpatialLayout from '../../layouts/SpatialLayout.astro';
+import '../../styles/spatial/pages/writing.css';
+import { tagCounts } from '../../lib/spatial/writing';
 import { slugify } from '@src/utils';
+import { getSortedPosts, getTagSlugMap } from '@src/utils/posts';
 
-type BlogPost = CollectionEntry<'blog'>;
-interface Tag {
-	value: string;
-	label: string;
-	postCount: number;
-}
-
-function groupTagsByFirstLetter(tags: Tag[]) {
-  const grouped = tags.reduce((acc, tag) => {
-    const firstLetter = tag.label[0].toUpperCase();
-    if (!acc[firstLetter]) {
-      acc[firstLetter] = [];
-    }
-    acc[firstLetter].push(tag);
-    return acc;
-  }, {} as Record<string, Tag[]>);
-
-  return Object.entries(grouped)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([letter, tags]) => ({
-      letter,
-      tags: tags.sort((a, b) => a.label.localeCompare(b.label)),
-    }));
-}
-
-const allPosts: BlogPost[] = await getCollection('blog');
-const mappedTags: { [key: string]: Tag } = {};
-for (const post of allPosts) {
-	for (const tag of post.data?.tags || []) {
-		const tagValue = slugify(tag);
-		if (mappedTags[tagValue]) {
-			mappedTags[tagValue].postCount += 1;
-		} else {
-			const _tag: Tag = {
-				value: tagValue,
-				label: tag,
-				postCount: 1
-			};
-			mappedTags[tagValue] = _tag;
-		}
-	}
-}
-const groupedTags  = groupTagsByFirstLetter(Object.values(mappedTags))
-const title = `All Tags`;
-const description = 'Post tags: concise keywords categorizing content for easy navigation and improved searchability'
+const posts = await getSortedPosts();
+const tags = tagCounts(getTagSlugMap(posts), posts.map((post) => (post.data.tags ?? []).map((tag) => slugify(tag))));
+const title = 'All Tags';
+const description = 'Post tags: concise keywords categorizing content for easy navigation and improved searchability';
 ---
+<SpatialLayout title={title} description={description} page="posts" current="posts">
+  <section id="intro" aria-labelledby="tg-h" class="st-intro wr-intro">
+    <p class="sp-kick">Field notes · Every tag</p>
+    <h1 id="tg-h" class="st-h1">All tags.</h1>
+    <p class="wr-lede">{description}</p>
+  </section>
 
-<BaseLayout title={title} description={description} gradient='warm'>
-	<section class='shell pt-16 pb-6 cascade'>
-		<p class='kicker mb-5'>Field notes · Every tag</p>
-		<h1 class='font-display text-4xl md:text-[56px] font-semibold text-strong tracking-[-0.015em] leading-tight mb-6'>
-			All tags.
-		</h1>
-		<p class='text-[20px] text-muted leading-relaxed max-w-[760px]'>{description}</p>
-	</section>
-	<section class='shell pb-[72px]'>
-		{groupedTags.map(({ letter, tags }) => (
-			<div class='flex gap-6 border-t border-hairline py-6 reveal'>
-				<h2 class='font-display text-[25px] font-semibold text-accent w-8 shrink-0 leading-none'>{letter}</h2>
-				<div class='flex gap-2.5 flex-wrap items-center'>
-					{tags.map((tag: Tag) => (
-						<a class='chip !text-[15px] !px-3 !py-1.5 no-underline' href={`/tags/${tag.value}/`}>
-							{tag.label} <span class='text-accent'>({tag.postCount})</span>
-						</a>
-					))}
-				</div>
-			</div>
-		))}
-	</section>
-</BaseLayout>
+  <section id="tags" aria-labelledby="tg-list-h" class="wr-posts">
+    <h2 id="tg-list-h" class="wr-sr">Every tag</h2>
+    <div class="sp-win sp-tint tg-win">
+      <ul class="tg-list" role="list">
+        {tags.map((tag) => (
+          <li><a class="tg-pill" href={`/tags/${tag.slug}/`}>{tag.name}{' '}<span class="tg-n">{tag.count}<span class="sp-vh">{tag.count === 1 ? ' post' : ' posts'}</span></span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</SpatialLayout>

@@ -1,0 +1,99 @@
+---
+// Segmented.astro — the segmented control (docs/02, "Ornament: segmented control"): options in a clear-glass
+// capsule, with a pill that slides to the chosen one. Two roles:
+// - filter (the default): a group of toggle buttons with aria-pressed, for the topics, the places and the
+//   order switch. The page's own script hears the same click and reads the option's data-value and
+//   data-summary, so no extra event is needed.
+// - tabs (the hats on home): a tab list with aria-selected and a roving tabindex. The tab for option x is
+//   `${name}-tab-x` and controls the panel `${name}-panel-x`, which the page draws. The arrow keys, Home and
+//   End move to a tab and choose it; Tab leaves the list (docs/11).
+// A chosen option, or one the keyboard focuses, is scrolled into the strip, clear of the strip's edge fades (scroll-padding in the CSS).
+//
+//   <Segmented name="topic" label="Filter posts by topic" class="wr-filter"
+//              options={[{ id: 'all', label: 'All · 7', summary: 'Newest first' }, …]} />
+//
+// The first option starts chosen. An option's width is set in the stylesheet only: the pill moves to where
+// the chosen option sits, so nothing here repeats the width (step 3 review leftovers).
+interface Option {
+  id: string;
+  /** The text on the button. A count is part of it: "All · 7". */
+  label: string;
+  /** What the page's live summary says while this option is pressed. */
+  summary?: string;
+}
+interface Props {
+  /** Names the control for the page's script. It becomes data-seg, and starts the tabs' ids. */
+  name: string;
+  /** The group's or the tab list's accessible name. */
+  label: string;
+  options: Option[];
+  role?: 'filter' | 'tabs';
+  class?: string;
+}
+const { name, label, options, role = 'filter', class: className } = Astro.props;
+---
+<div class:list={['sp-orn', 'sp-seg', className]} data-seg={name}>
+  <div role={role === 'tabs' ? 'tablist' : 'group'} aria-label={label} class="sp-segs">
+    <span aria-hidden="true" class="sp-pill"></span>
+    {options.map((option, i) => role === 'tabs'
+      ? <button type="button" role="tab" id={`${name}-tab-${option.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`${name}-panel-${option.id}`} tabindex={i === 0 ? 0 : -1}
+                class:list={['sp-tab', { on: i === 0 }]} data-value={option.id}>{option.label}</button>
+      : <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}
+                class:list={['sp-tab', { on: i === 0 }]}
+                data-value={option.id} data-summary={option.summary}>{option.label}</button>)}
+  </div>
+</div>
+
+<script>
+  // Listeners on document, bound when this script first runs (D31): the control answers before the page has
+  // finished loading, and on every page reached by navigation, from either layout.
+  const state = window as Window & { __spSegWired?: boolean };
+  if (!state.__spSegWired) {
+    state.__spSegWired = true;
+
+    // Scroll the strip, never the page, until a partly hidden option is clear of the edge fades (the strip's scroll padding)
+    const bring = (option: HTMLElement): void => {
+      const strip = option.parentElement;
+      if (!strip) return;
+      const pad = parseFloat(getComputedStyle(strip).scrollPaddingLeft) || 0;
+      const to = option.offsetLeft - pad, from = Math.min(to, option.offsetLeft + option.offsetWidth + pad - strip.clientWidth);
+      if (strip.scrollLeft < from || strip.scrollLeft > to) strip.scrollTo({ left: strip.scrollLeft < from ? from : to, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still') ? 'instant' : 'smooth' });
+    };
+
+    // An option is chosen: a filter's aria-pressed, or a tab's aria-selected and its place in the tab order;
+    // the pill moves to where the option sits
+    document.addEventListener('click', (event) => {
+      const option = event.target instanceof Element ? event.target.closest<HTMLElement>('.sp-seg[data-seg] .sp-tab') : null;
+      const group = option?.parentElement;
+      if (!option || !group) return;
+      const tabs = group.getAttribute('role') === 'tablist';
+      group.querySelectorAll<HTMLElement>('.sp-tab').forEach((other) => {
+        other.classList.toggle('on', other === option);
+        other.setAttribute(tabs ? 'aria-selected' : 'aria-pressed', String(other === option));
+        if (tabs) other.tabIndex = other === option ? 0 : -1;
+      });
+      const pill = group.querySelector<HTMLElement>('.sp-pill');
+      if (pill) pill.style.transform = `translateX(${option.offsetLeft}px)`;
+      bring(option);
+    });
+
+    // Keyboard focus only: a mouse-focused option is brought by its click, and a window regaining focus re-sends focusin
+    document.addEventListener('focusin', (event) => {
+      const option = event.target instanceof Element ? event.target.closest<HTMLElement>('.sp-seg[data-seg] .sp-tab:focus-visible') : null;
+      if (option) bring(option);
+    });
+
+    // In a tab list the arrow keys, Home and End move to a tab and choose it; the arrows wrap (docs/11)
+    document.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return; // leave Alt/Cmd+Arrow to the browser (Back, Forward)
+      const tab = event.target instanceof Element ? event.target.closest<HTMLElement>('.sp-seg [role="tab"]') : null;
+      if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      const all = Array.from(tab.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]') ?? []);
+      const at = all.indexOf(tab);
+      const to = event.key === 'Home' ? 0 : event.key === 'End' ? all.length - 1 : (at + (event.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length;
+      event.preventDefault();
+      all[to].focus();
+      all[to].click();
+    });
+  }
+</script>

@@ -7,6 +7,8 @@ startDate: "2022-07"
 endDate: "2023-04"
 location: "Florida - USA"
 workType: "remote"
+place: florida
+summary: "Architected a modular .NET backend for a white-label marketplace, shaped the product with leadership and mentored the team. The company closed in April 2023."
 tags: [ "Modularity", ".NET", "C#", "Entity Framework", "Angular", "Typescript", "MySQL", "AWS", "Stripe", "Algolia", "Firebase Auth", "Firebase FCM", "Youtrack", "Agile Scrum", "Mentorship", "Leadership" ]
 ---
 

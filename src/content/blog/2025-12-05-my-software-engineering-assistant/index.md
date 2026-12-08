@@ -4,6 +4,7 @@ slug: 'software-engineering-pro-assistant'
 description: 'Transform your LLM into a Principal Software Engineer. This system prompt moves beyond simple code generation to provide architectural scrutiny, multi-layered feedback, and production-ready blueprints.'
 tags: [ "System Prompts", "AI", "Software Engineering" ]
 pubDate: 'Dec 05 2025'
+topic: 'prompts'
 ---
 
 ## Introduction

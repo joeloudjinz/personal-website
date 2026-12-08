@@ -464,21 +464,11 @@ const menuBreakpoint = hasSections ? 'xl:hidden' : 'md:hidden';
                 return dark;
             };
 
-            const notifyGiscus = (dark) => {
-                const iframe = document.querySelector('iframe.giscus-frame');
-                if (!iframe) return;
-                iframe.contentWindow.postMessage(
-                    {giscus: {setConfig: {theme: dark ? 'dark_dimmed' : 'light'}}},
-                    'https://giscus.app'
-                );
-            };
-
             document.addEventListener('click', (event) => {
                 if (!event.target.closest('.theme-toggle')) return;
                 document.documentElement.classList.toggle('theme-dark');
                 const dark = syncPressed();
                 localStorage.setItem('theme', dark ? 'dark' : 'light');
-                notifyGiscus(dark);
             });
 
             document.addEventListener('astro:page-load', syncPressed);

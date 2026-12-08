@@ -2,16 +2,36 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders'; // Not available with legacy API
 import { PROJECT_PAGES_BASE, PROJECT_PAGES_PATTERN } from './utils/projectPagesSource';
 import { WASH_BUDGET_PX, washFits, washWidthAtFloor } from './utils/washFit';
+import { TOPIC_IDS } from './lib/spatial/writing';
+import { CATEGORY_IDS } from './lib/spatial/projects';
+import career from './data/spatial/career.json';
+import tools from './data/spatial/tools.json';
+
+// The toolbox's tool names, in its order: what a hat's tools may name
+const TOOL_NAMES = tools.tools.map((tool) => tool.name) as [string, ...string[]];
+
+// A date-only value is a calendar day, not an instant: pin it to UTC midnight
+// whatever timezone the build machine is in. Without this, 'Oct 08 2025' is read
+// as local midnight, and a machine ahead of UTC shows the day before. An ISO
+// value and a YAML date are UTC already and pass through untouched.
+const calendarDate = z.preprocess((value) => {
+  if (typeof value !== 'string' || /^\d{4}-\d{2}-\d{2}/.test(value)) return value;
+  const local = new Date(value);
+  return new Date(Date.UTC(local.getFullYear(), local.getMonth(), local.getDate()));
+}, z.coerce.date());
 
 const blog = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
+  // .mdx too: a post that needs a component, such as the cards in the refactoring post, is written in MDX
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
   schema: ({ image }) => z.object({
 		title: z.string(),
     seoTitle: z.string().optional(),
+    // One of the four topics the Writing page offers. The ids and their labels are in
+    // src/lib/spatial/writing.ts. A post may go without one: it is then listed under All only.
+    topic: z.enum(TOPIC_IDS).optional(),
 		description: z.string(),
-		// Transform string to Date object
-		pubDate: z.coerce.date(),
-		updatedDate: z.coerce.date().optional(),
+		pubDate: calendarDate,
+		updatedDate: calendarDate.optional(),
     tags: z.array(z.string()).optional(),
 		coverImage: image().optional()
 	})
@@ -21,7 +41,20 @@ const majorSkills = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/majorskills" }),
   schema: z.object({
     title: z.string(),
-    order: z.number()
+    order: z.number(),
+    // A hat on the home page (KB decision D13). Its label on the hats' tab list, such as "Backend & API"
+    short: z.string(),
+    // The one-liner its panel shows: the first sentence of its story (D5)
+    line: z.string(),
+    // The roles that wore it, latest first as home lists them: the id field of experiences, such as 06-teknika-backend-lead
+    roles: z.array(z.string()).default([]),
+    // What it built: the id fields of projects, in the order the hat shows them, such as dynamic-module-loader-dotnet
+    projects: z.array(z.string()).default([]),
+    // Toolbox tools, by the names src/data/spatial/tools.json gives them
+    tools: z.array(z.enum(TOOL_NAMES)).default([]),
+    // Whose words it carries: a recommendation's file name, such as bryan-walsh.
+    // The roles, the projects and the quote are checked when the home page is built
+    quoteFrom: z.string().optional()
   })
 });
 
@@ -36,7 +69,13 @@ const experiences = defineCollection({
     endDate: z.string(),
     location: z.string(),
     workType: z.enum(['onsite', 'hybrid', 'remote']),
-    tags: z.array(z.string())
+    tags: z.array(z.string()),
+    // Where the team was: one of the places in src/data/spatial/career.json, which the
+    // career map and the place control on About draw.
+    place: z.enum(Object.keys(career.places) as [string, ...string[]]),
+    // The owner's short text for a role. No card shows it any more: a collapsed role on About
+    // shows the first paragraph of its story (KB decision D92).
+    summary: z.string().optional()
   })
 });
 
@@ -64,7 +103,16 @@ const recommendations = defineCollection({
     date: z.string(),
     relationship: z.string(),
     linkedinUrl: z.string(),
-    pullQuote: z.string().optional(), // curated card quote; falls back to the body's first sentence
+    // The quote a card or a hat shows, word for word and whole, never clamped (KB decisions D24, D83)
+    pullQuote: z.string(),
+    // The design's short caption parts for a card: "Principal Engineer", "managed Abdellah directly"
+    shortTitle: z.string(),
+    shortRelation: z.string(),
+    // On About this recommendation sits inside one role's card, not in the row: the id field
+    // of an experience, such as 06-teknika-backend-lead (KB decision D17). Checked on build.
+    pinToRole: z.string().optional(),
+    // A pinned recommendation that also stays in the "Kind words" row.
+    alsoInRow: z.boolean().optional()
   })
 });
 
@@ -112,16 +160,23 @@ const projects = defineCollection({
     description: z.string().optional(),
     postLink: z.string().optional(),
     isUnderConstruction: z.boolean().default(false),
-    publishedPackageLink: z.string().optional(),
+    publishedPackageLink: nonBlankLink.optional(),
     version: z.string().optional(),
-    // The home page's featured row is a three-column grid at desktop
-    // (md:grid-cols-3, src/pages/index.astro), so keep the featured count at
-    // three: a fourth card wraps and sits alone on a second line. The flags are
-    // spread across src/content/projects/*.md rather than listed anywhere, so
-    // promoting one means demoting another — the count is not checked here
-    // because a build that fails on a copy edit is the worse trade.
+    // The featured projects make the turning row on the home page, in PROJECT_ORDER
+    // (src/utils/projects.ts). The flags are spread across src/content/projects/*.md.
     isFeatured: z.boolean().default(false),
     id: z.string(), // New required property for sorting
+    // What the project is: an app in production, a package, or a sample. The home
+    // page's toolbox says "in production" for an app and "open source" for the others
+    kind: z.enum(['app', 'package', 'sample']),
+    // The stacks the Projects page lists this project under, one or more of the ids in
+    // src/lib/spatial/projects.ts, which also holds their labels (docs/05, KB decision D24)
+    categories: z.array(z.enum(CATEGORY_IDS)).nonempty(),
+    // An older project: its card on the Projects page carries the "Older" pill (KB decisions D12, D24)
+    isOlder: z.boolean().default(false),
+    // The design's short copy for a featured project's card on the home page (KB
+    // decision D5). A featured project needs one: see the check below
+    shortDescription: z.string().optional(),
     coverImage: image().optional()
   })
   // Every card has to lead somewhere. The title is an anchor in both places a
@@ -145,6 +200,10 @@ const projects = defineCollection({
       path: ['demoLink']
     }
   )
+  .refine((project) => !project.isFeatured || Boolean(project.shortDescription?.trim()), {
+    message: 'a featured project needs a shortDescription: its card on the home page shows that copy (KB decision D5)',
+    path: ['shortDescription']
+  })
 });
 
 // Project showcase pages — one standalone marketing page per released system,
