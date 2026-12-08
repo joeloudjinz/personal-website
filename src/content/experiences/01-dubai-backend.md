@@ -7,6 +7,8 @@ startDate: "2019-08"
 endDate: "2019-10"
 location: "Dubai - UAE"
 workType: "remote"
+place: dubai
+summary: "Joined straight after university to build a school management system, leading the backend architecture with Clean Architecture and SOLID, and writing the tests. Left for mandatory military service."
 tags: [ "PHP", "Laravel", "Javascript", "VueJS", "MySQL", "Unit Testing", "Integration Test", "Trello", "Agile Scrum" ]
 ---
 

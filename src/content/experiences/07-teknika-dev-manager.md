@@ -7,6 +7,8 @@ startDate: "2024-05"
 endDate: "2025-02"
 location: "Florida - USA"
 workType: "remote"
+place: florida
+summary: "Led the mobile and web front-end teams and still coded when needed. Hired engineers, advised leadership on estimates and new ideas, and mentored the backend team."
 tags: [ "Modularity", "Event-driven Architecture", "System design", ".NET", "C#", "Entity Framework", "Angular", "Typescript", "Flutter", "Dart", "MySQL", "SOLID Principles", "Stripe", "DataDog", "Firebase Auth", "Firebase FCM", "Youtrack", "Agile Scrum", "Leadership", "Mentorship", "Management", "Stakeholders-engagement", "Technical-interviewing" ]
 ---
 

@@ -1,249 +1,256 @@
 ---
-import {SITE_TITLE, SITE_TAGLINE, SITE_DESCRIPTION, FULL_NAME, LINKEDIN_ACCOUNT} from '../consts';
-import {getCollection} from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import {Image} from 'astro:assets';
-import MainPicture from '@src/assets/img/ava.jpg';
-import Byline from '../components/Byline.astro';
-import SkillCard from '../components/SkillCard.astro';
-import StackLine from '../components/StackLine.astro';
-import ToolboxMarquee from '../components/ToolboxMarquee.astro';
-import ContactBlock from '../components/ContactBlock.astro';
-import {getSortedPosts} from '../utils/posts';
-import {getOrderedProjects, projectLead} from '../utils/projects';
-import {getExperiences, isCurrentRole, formatExperienceDate} from '../utils/experiences';
+// / — "Make it work, then make it last." in the Spatial design (docs/03, prototypes/static/home.*): the hero,
+// the four hats, the career map over its list of roles, the toolbox, the featured row, Kind words, Field notes,
+// and "When I'm not shipping" beside the contact card. What the KB settled (spec 2.3): the hero buttons of D9;
+// the hats as paired in D13; the featured row's title of D14; Dart counted for Hanotna (D16); the PNG bubble,
+// toolbox proof from the featured projects, the hats and each tool's own `proof` in tools.json only, and the field's reveal mode off (A1); the
+// interests' live titles and descriptions, with no images. The title and the description are the old page's
+// (spec 2.1). Home is the current nav item, and the page places the contact card itself.
+//
+// Every count and label is worked out from the content (spec 3.2): the career's first year and home place, the
+// hats in words, the toolbox's proof. The page's own script binds once on document (KB decision D31): a link
+// marked data-pick fires sp:pick for the section it selects in (spec 3.10), and the hero leans toward a mouse.
+// Without scripts the page is complete (spec 3.9).
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import SpatialLayout from '../layouts/SpatialLayout.astro';
+import '../styles/spatial/pages/home.css';
+import CareerMap from '../components/spatial/CareerMap.astro';
+import ContactCard from '../components/spatial/ContactCard.astro';
+import Hats from '../components/spatial/Hats.astro';
+import ProjectRing from '../components/spatial/ProjectRing.astro';
+import Recommendation from '../components/spatial/Recommendation.astro';
+import Toolbox from '../components/spatial/Toolbox.astro';
+import bubble from '../assets/spatial/joeinz-bubble.png';
+import career from '../data/spatial/career.json';
+import tools from '../data/spatial/tools.json';
+import { LINKEDIN_RECOMMENDATIONS, SITE_DESCRIPTION, SITE_TAGLINE, SITE_TITLE } from '../consts';
+import { formatExperienceDate, getExperiences, isCurrentRole } from '../utils/experiences';
+import { linkAttrs } from '../utils/links';
+import { getSortedPosts } from '../utils/posts';
+import { getOrderedProjects } from '../utils/projects';
+import { careerSummary, yearOf, type Place } from '../lib/spatial/career';
+import { hatsOf, toolbox, type ExtraProof } from '../lib/spatial/home';
+import { postDate } from '../lib/spatial/post';
 
-// Newest first, current role on top
+const places: Record<string, Place> = career.places;
+const homeBase = Object.values(places).find((place) => place.home);
+if (!homeBase) throw new Error('[home] src/data/spatial/career.json names no home place');
+
+// the career: every role, latest first (docs/03 §3); the heading gives the year the first one started
 const experiences = (await getExperiences()).reverse();
-const skills = (await getCollection('majorSkills')).sort((a, b) => a.data.order - b.data.order);
-const featuredProjects = (await getOrderedProjects()).filter((p) => p.data.isFeatured);
-const latestPosts = (await getSortedPosts()).slice(0, 4);
+const roles = experiences.map((entry) => ({
+  id: entry.data.id, place: entry.data.place, start: entry.data.startDate, end: entry.data.endDate, workType: entry.data.workType, entry
+}));
+const since = Math.min(...roles.map((role) => yearOf(role.start) ?? Infinity));
+
+// the hats (D13): their roles, projects and quote looked up by name; a name the content lacks stops the build
+const projects = await getOrderedProjects();
 const recommendations = (await getCollection('recommendations')).sort((a, b) => a.data.id - b.data.id);
-const interests = await getCollection('interests');
+const hats = hatsOf(
+  (await getCollection('majorSkills')).sort((a, b) => a.data.order - b.data.order).map((hat) => ({ slug: hat.id, ...hat.data })),
+  experiences.map((entry) => entry.data),
+  projects.map((project) => project.data),
+  recommendations.map((rec) => ({ slug: rec.id, ...rec.data }))
+);
 
-// First sentence of the recommendation body, used as the pull quote.
-// Bodies contain raw HTML markup, so strip tags before extracting.
-const pullQuote = (body: string | undefined) => {
-    const text = (body ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-    return text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
-};
+// the featured row, in PROJECT_ORDER (spec 3.5); the toolbox's proof comes from it, the hats and each tool's own `proof` in tools.json, its extra projects and roles (spec 3.3, A1)
+const featured = projects.filter((project) => project.data.isFeatured);
+const proofs = toolbox(
+  tools.tools.map((tool) => tool.name),
+  featured.map((project) => ({ ...project.data, tags: project.data.tags ?? [] })),
+  hats,
+  tools.aliases,
+  {
+    proof: Object.fromEntries(tools.tools.flatMap((tool) => ('proof' in tool ? [[tool.name, tool.proof] as const] : []))) as Record<string, ExtraProof>,
+    projects: projects.map((project) => ({ ...project.data, tags: project.data.tags ?? [] })),
+    roles: experiences.map((entry) => entry.data)
+  }
+);
 
-const RECOMMENDATIONS_URL = `${LINKEDIN_ACCOUNT}/details/recommendations/`;
+// Kind words: every recommendation in id order, the first half on the left (spec 3.7)
+const half = Math.ceil(recommendations.length / 2);
+// Field notes: the four newest posts
+const notes = (await getSortedPosts()).slice(0, 4);
+// "When I'm not shipping": the interests in the order of their file names (KB decision D39)
+const interests = (await getCollection('interests')).sort((a, b) => a.id.localeCompare(b.id));
 ---
-
-<BaseLayout title={SITE_TITLE + ' - ' + SITE_TAGLINE} description={SITE_DESCRIPTION} gradient='glow'>
-    <!-- 1 · Hero -->
-    <section class='shell'>
-        <div class='grid lg:grid-cols-[1.15fr_.85fr] gap-12 lg:gap-20 pt-16 lg:pt-[88px] pb-20 items-center'>
-            <div class='cascade'>
-                <p class='kicker flex items-center gap-3 mb-6'>
-                    <span class='w-[3px] h-4 bg-accent inline-block'></span>
-                    Senior software engineer · Ain Salah, Algeria
-                </p>
-                <h1 class='font-display text-5xl md:text-7xl font-semibold text-strong tracking-[-0.015em] leading-[1.1] mb-7'>
-                    Make it <span class='marker-wash'>work</span>, then <span class='marker-wash whitespace-nowrap'>make it last</span>.
-                </h1>
-                <p class='text-[20px] text-muted leading-relaxed max-w-[560px] mb-9'>
-                    At my core, I'm a problem-solver. I untangle complex challenges by leading teams and building
-                    software with the resources at hand. I write about what I learn along the way.
-                </p>
-                <div class='flex flex-wrap gap-4'>
-                    <a href='/about/' class='btn btn-primary btn-lg'>About me</a>
-                    <a href='/posts/' class='btn btn-secondary btn-lg'>Read the writing</a>
-                </div>
-            </div>
-            <div class='flex flex-col items-center gap-6'
-                 style='animation: rise-in var(--dur-slow) var(--ease-standard) 400ms backwards;'>
-                <Image src={MainPicture} alt={FULL_NAME} width={760}
-                       class='w-[380px] max-w-full aspect-[4/5] object-cover rounded-tile shadow-card' loading='eager'/>
-                <Byline/>
-            </div>
+<SpatialLayout title={`${SITE_TITLE} - ${SITE_TAGLINE}`} description={SITE_DESCRIPTION} page="home" current="home" contact="none">
+  <section id="hello" aria-label="Hello" class="in-a" style="position: relative; margin-top: -3rem; display: flex; flex-wrap: wrap; align-items: center; gap: 2rem;">
+    <div aria-hidden="true" class="sp-par" data-tilt="light" style="position: absolute; width: 34rem; height: 34rem; right: -4rem; top: -12rem; border-radius: 50%; background: radial-gradient(circle, rgba(198, 138, 69, 0.28), rgba(198, 138, 69, 0) 62%); pointer-events: none;"></div>
+    <div style="position: relative; flex: 999 1 34rem; min-width: 0;">
+      <div class="sp-par" data-tilt="window">
+        <div class="sp-win sp-mat" style="padding: 2.6rem 2.8rem; display: flex; flex-direction: column; gap: 1.25rem; animation-delay: 0.1s;">
+          <p class="sp-label">Senior software engineer · {homeBase.name}</p>
+          <h1 style="margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(2.6rem, 4.8vw, 4.2rem); line-height: 1.05; letter-spacing: var(--ls-display); color: var(--sp-ink); text-wrap: balance;">Make it work, then make it last.</h1>
+          <p style="margin: 0; max-width: 36rem; font-size: 1.125rem; line-height: 1.6; color: var(--sp-ink-2);">At my core, I'm a problem-solver. I untangle complex challenges by leading teams and building software with the resources at hand.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; padding-top: 0.4rem;">
+            <a href="#career" class="sp-btn sp-pri">I’m hiring for a lead role</a>
+            <a href="#hats" class="sp-btn sp-sec">I have a project</a>
+          </div>
         </div>
-    </section>
-
-    <!-- 2 · Experience teaser -->
-    <section class='border-t border-hairline'>
-        <div class='shell py-[72px] grid lg:grid-cols-[420px_1fr] gap-12 lg:gap-20 reveal'>
-            {/* Pinned at the shared header clearance rather than at a Tailwind
-                step that happened to equal it — see --anchor-offset in
-                global.css. Same 112px as before. */}
-            <div class='lg:sticky lg:top-[var(--anchor-offset)] self-start'>
-                <p class='kicker mb-4'>2019 → Today</p>
-                <h2 class='font-display text-4xl md:text-[44px] font-semibold text-strong leading-tight mb-5'>
-                    The story behind my experience.
-                </h2>
-                <p class='text-base text-muted leading-relaxed mb-7'>
-                    From a first backend job in Dubai to leading teams and managing development for US startups, to
-                    consulting for Swedish clients today. The full story, with the lessons attached, lives on the About page.
-                </p>
-                <a href='/about/' class='btn btn-secondary arrow-link !text-strong'>Read the full story <span class='arrow'>→</span></a>
-            </div>
-            <div>
-                {experiences.map((exp) => (
-                        <div class='flex items-center gap-4 py-3.5 border-b border-hairline'>
-                            <span class='text-[13px] text-muted tabular-nums w-[150px] shrink-0 hidden sm:block'>
-                                {formatExperienceDate(exp.data.startDate)} → {formatExperienceDate(exp.data.endDate)}
-                            </span>
-                            <span class:list={[
-                                'w-2 h-2 rounded-full shrink-0',
-                                isCurrentRole(exp) ? 'bg-accent' : 'border border-accent'
-                            ]}></span>
-                            <span class='text-base font-semibold text-strong grow'>{exp.data.roleName}</span>
-                            <span class='text-[15px] text-muted text-right hidden md:block'>
-                                {[exp.data.companyName, exp.data.location].filter(Boolean).join(' · ')}
-                            </span>
-                        </div>
-                ))}
-            </div>
-        </div>
-    </section>
-
-    <!-- 3 · Major skills -->
-    <section class='border-t border-hairline'>
-        <div class='shell py-[72px] reveal'>
-            <p class='kicker mb-4'>What I do</p>
-            <h2 class='font-display text-4xl md:text-[44px] font-semibold text-strong leading-tight mb-10'>
-                Four hats, one job: make it work.
-            </h2>
-            <div class='sm:columns-2 gap-6'>
-                {skills.map((skill) => <SkillCard skill={skill}/>)}
-            </div>
-        </div>
-    </section>
-
-    <!-- 4 · Featured projects -->
-    <section class='border-t border-hairline'>
-        <div class='shell py-[72px] reveal'>
-            <div class='flex items-end justify-between gap-4 mb-10'>
-                <div>
-                    <p class='kicker mb-4'>Featured</p>
-                    <h2 class='font-display text-4xl md:text-[44px] font-semibold text-strong leading-tight'>
-                        Built in the open.
-                    </h2>
-                </div>
-                <a href='/projects/' class='arrow-link text-[15px] shrink-0'>All projects <span class='arrow'>→</span></a>
-            </div>
-            <div class='grid md:grid-cols-3 gap-6'>
-                {featuredProjects.map((project) => (
-                        <div class='cardx cardx-hover p-8'>
-                            <div class='flex items-center gap-3 flex-wrap mb-4'>
-                                <h3 class='font-display text-[25px] font-semibold text-strong'>
-                                    {/* Showcase page when the project has one,
-                                        repository otherwise — the same decision
-                                        the gallery card makes, made in one
-                                        place. The target is in the bag too:
-                                        links.ts decides it from the href, so a
-                                        site-relative showcase link stays in the
-                                        tab. See projectLead. */}
-                                    <a {...projectLead(project)}>
-                                        {project.data.name}
-                                    </a>
-                                </h3>
-                                {project.data.isUnderConstruction && <span class='badge-accent badge-pulse'>In progress</span>}
-                                {project.data.version && <span class='badge-outline'>v{project.data.version}</span>}
-                            </div>
-                            <p class='text-[15px] text-muted leading-relaxed mb-5'>
-                                {project.data.description ?? project.body}
-                            </p>
-                            <StackLine tags={project.data.tags ?? []}/>
-                        </div>
-                ))}
-            </div>
-        </div>
-    </section>
-
-    <!-- 5 · Writing -->
-    <section class='border-t border-hairline'>
-        <div class='shell py-[72px] grid lg:grid-cols-[420px_1fr] gap-12 lg:gap-20 reveal'>
-            <div>
-                <p class='kicker mb-4'>Field notes</p>
-                <h2 class='font-display text-4xl md:text-[44px] font-semibold text-strong leading-tight mb-5'>
-                    I write now and then.
-                </h2>
-                <p class='text-base text-muted leading-relaxed mb-7'>
-                    Not often. Only when there's something worth saying. Lessons from the trenches, system design
-                    notes, and the occasional prompt that earns its keep.
-                </p>
-                <a href='/posts/' class='arrow-link text-[15px]'>All posts <span class='arrow'>→</span></a>
-            </div>
-            <div>
-                {latestPosts.map((post) => (
-                        <a href={`/${post.id}/`}
-                           class='flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-6 py-5 border-b border-hairline group'>
-                            <span class='text-[13px] text-muted tabular-nums w-[100px] shrink-0'>
-                                {post.data.pubDate.toLocaleDateString('en-us', {month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC'})}
-                            </span>
-                            <span class='font-display text-[20px] font-semibold text-strong leading-snug group-hover:text-accent transition-colors duration-200'>
-                                {post.data.title}
-                            </span>
-                        </a>
-                ))}
-            </div>
-        </div>
-    </section>
-
-    <!-- 6 · Recommendations -->
-    <section class='border-t border-hairline'>
-        <div class='shell py-[72px] reveal'>
-            <div class='flex flex-col items-start gap-4 mb-10 md:flex-row md:items-end md:justify-between'>
-                <div>
-                    <p class='kicker mb-4'>Kind words · LinkedIn recommendations</p>
-                    <h2 class='font-display text-4xl md:text-[44px] font-semibold text-strong leading-tight'>
-                        From the people I've worked with.
-                    </h2>
-                </div>
-                <a href={RECOMMENDATIONS_URL} target='_blank' class='arrow-link text-[15px] shrink-0'>
-                    All recommendations on LinkedIn <span class='arrow'>→</span>
-                </a>
-            </div>
-            <div class='grid md:grid-cols-2 gap-6'>
-                {recommendations.map((rec) => (
-                        <div class='cardx p-8'>
-                            <blockquote class='font-display text-[20px] italic text-body leading-relaxed mb-5'>
-                                “{rec.data.pullQuote ?? pullQuote(rec.body)}”
-                            </blockquote>
-                            <p class='text-[13px] text-muted'>
-                                {rec.data.name} · {rec.data.title} · {rec.data.relationship}
-                            </p>
-                        </div>
-                ))}
-            </div>
-        </div>
-    </section>
-
-    <!-- 7 · Toolbox marquee -->
-    <section class='border-t border-hairline'>
-        <div class='shell pt-[72px] pb-10 reveal'>
-            <p class='kicker mb-4'>The toolbox · Always moving</p>
-            <h2 class='font-display text-4xl md:text-[44px] font-semibold text-strong leading-tight'>
-                Tools I reach for.
-            </h2>
-        </div>
-        <div class='pb-[72px]'>
-            <ToolboxMarquee/>
-        </div>
-    </section>
-
-    <!-- 8 · Interests -->
-    <section class='border-t border-hairline'>
-        <div class='shell py-[72px] reveal'>
-            <p class='kicker mb-4'>Off the clock</p>
-            <h2 class='font-display text-4xl md:text-[44px] font-semibold text-strong leading-tight mb-10'>
-                When I'm not shipping.
-            </h2>
-            <div class='grid sm:grid-cols-3 gap-6'>
-                {interests.map((interest) => (
-                        <div class='cardx cardx-hover p-8'>
-                            <h3 class='font-display text-[20px] font-semibold text-strong mb-3'>{interest.data.title}</h3>
-                            <p class='text-[15px] text-muted leading-relaxed'>{interest.data.description}</p>
-                        </div>
-                ))}
-            </div>
-        </div>
-    </section>
-
-    <!-- 9 · Contact -->
-    <div class='border-t border-hairline'>
-        <ContactBlock variant='centered'/>
+      </div>
+      <div class="sp-grab sp-mat" aria-hidden="true" style="animation-delay: 0.6s;"></div>
     </div>
-</BaseLayout>
+    <div class="sp-bubble" style="position: relative; flex: 1 1 22rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
+      <div class="sp-par" data-tilt="bubble" style="position: relative; width: 100%; max-width: 22rem; aspect-ratio: 1 / 1;">
+        <div class="sp-mat" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation-delay: 0.35s;">
+          <div aria-hidden="true" style="position: absolute; inset: -8%; border-radius: 50%; background: radial-gradient(circle, rgba(198, 138, 69, 0.34), rgba(198, 138, 69, 0.08) 45%, rgba(198, 138, 69, 0) 70%);"></div>
+          <div aria-hidden="true" style="position: absolute; left: 20%; right: 20%; bottom: -2%; height: 8%; border-radius: 50%; background: radial-gradient(ellipse, var(--sp-drop), transparent 70%);"></div>
+          <Image src={bubble} alt="" loading="eager" fetchpriority="high" class="sp-float" style="position: relative; width: 82%; height: auto; filter: drop-shadow(0 40px 36px var(--sp-drop)) drop-shadow(0 0 30px rgba(198, 138, 69, 0.25));" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Hats hats={hats} />
+
+  {roles.length > 0 && (
+    <section id="career" aria-labelledby="career-h" class="sp-reveal" style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <div class="sp-sectitle"><p class="sp-kick">If you’re hiring</p><h2 id="career-h" class="sp-h2">Where my teams have been since {since}. I work from {homeBase.name}.</h2></div>
+      <CareerMap roles={roles} places={places} />
+      <div class="sp-win sp-tint cm-list" style="margin: 0 2.5rem; padding: 1.4rem 2rem 1.2rem; display: flex; flex-direction: column; gap: 0.5rem;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem;">
+          <p class="sp-label" aria-live="polite" data-place-summary>{careerSummary(roles)}</p>
+          <button type="button" class="sp-replay" data-place-all hidden>Show all places</button>
+        </div>
+        <ol role="list" class:list={['sw-a', { 'one-col': roles.length <= 3 }]} data-place-list data-stagger="45" style="margin: 0; padding: 0; list-style: none; columns: 2 22rem; column-gap: 3rem;">
+          {roles.map((role, i) => (
+            <li class="sp-li" data-i={i} data-role={role.id} data-place={role.place} style={`break-inside: avoid; padding: 0.6rem 0; border-top: 1px solid rgba(var(--sp-rgb), 0.12); display: flex; flex-direction: column; gap: 0.2rem; animation-delay: ${i * 45}ms;`}>
+              <span style="display: flex; justify-content: space-between; gap: 1rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--sp-ink-2);"><span><time datetime={role.start}>{formatExperienceDate(role.start)}</time> <span aria-hidden="true">→</span><span class="sp-vh">to&nbsp;</span> {isCurrentRole(role.entry) ? formatExperienceDate(role.end) : <time datetime={role.end}>{formatExperienceDate(role.end)}</time>}</span><span>{places[role.place].name}</span></span>
+              <span style="font-weight: 600; color: var(--sp-ink);">{role.entry.data.roleName} · {role.entry.data.companyName}</span>
+            </li>
+          ))}
+        </ol>
+        <a href="/about/" class="sp-chiplink" style="align-self: flex-start;">Read the full story<span aria-hidden="true">&nbsp;›</span></a>
+      </div>
+    </section>
+  )}
+
+  <Toolbox tools={proofs} />
+
+  {featured.length > 0 && (
+    <section id="built" aria-labelledby="built-h" class="sp-reveal" style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <div class="sp-sechead">
+        <div class="sp-sectitle"><p class="sp-kick">Projects</p><h2 id="built-h" class="sp-h2">Open source, and one in daily use.</h2></div>
+        <a href="/projects/" class="sp-textlink">All projects</a>
+      </div>
+      <ProjectRing projects={featured} />
+    </section>
+  )}
+
+  {recommendations.length > 0 && (
+    <section id="kind" aria-labelledby="kind-h" class="sp-reveal" style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <div class="sp-sechead">
+        <div class="sp-sectitle"><p class="sp-kick">LinkedIn recommendations</p><h2 id="kind-h" class="sp-h2">Kind words.</h2></div>
+        <a href={LINKEDIN_RECOMMENDATIONS} {...linkAttrs(LINKEDIN_RECOMMENDATIONS)} class="sp-textlink">All recommendations on LinkedIn<span class="sp-vh"> (opens in a new tab)</span></a>
+      </div>
+      <div class="sp-kindrow" style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem;">
+        <div style="flex: 1 1 24rem; min-width: 0; display: flex; flex-direction: column; gap: 1.5rem;">
+          {recommendations.slice(0, half).map((rec) => <Recommendation rec={rec} />)}
+        </div>
+        {recommendations.length > half && (
+          <div class="sp-kindcol2" style="flex: 1 1 24rem; min-width: 0; margin-top: 3.5rem; display: flex; flex-direction: column; gap: 1.5rem;">
+            {recommendations.slice(half).map((rec) => <Recommendation rec={rec} />)}
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {notes.length > 0 && (
+    <section id="notes" aria-labelledby="notes-h" class="sp-reveal" style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <div class="sp-sechead">
+        <div class="sp-sectitle"><p class="sp-kick">Field notes</p><h2 id="notes-h" class="sp-h2">I write about what I learn along the way.</h2></div>
+        <a href="/posts/" class="sp-textlink">All posts</a>
+      </div>
+      <div>
+        <div class="sp-win" style="padding: 0.8rem 2rem; display: flex; flex-direction: column;">
+          {notes.map((post, i) => (
+            <a href={`/${post.id}/`} class="hm-note" data-note style={`display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; padding: 1.05rem 0; text-decoration: none;${i > 0 ? ' border-top: 1px solid rgba(var(--sp-rgb), 0.12);' : ''}`}><time datetime={post.data.pubDate.toISOString().slice(0, 10)} style="flex: 0 0 7.5rem; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--sp-ink-2);">{postDate(post.data.pubDate)}</time>{' '}<span class="hm-note-t" style="flex: 1 1 20rem; font-family: var(--font-display); font-size: 1.2rem; font-weight: 600;">{post.data.title}</span></a>
+          ))}
+        </div>
+        <div class="sp-grab" aria-hidden="true"></div>
+      </div>
+    </section>
+  )}
+
+  <div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 1.5rem;">
+    {interests.length > 0 && (
+      <section id="off" aria-labelledby="off-h" class="sp-win sp-tint sp-reveal" style="flex: 1 1 20rem; min-width: 0; padding: 1.9rem 2rem; display: flex; flex-direction: column; gap: 1rem;">
+        <h2 id="off-h" style="margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.45rem; color: var(--sp-ink);">When I’m not shipping</h2>
+        <dl style="margin: 0; display: flex; flex-direction: column; gap: 0.9rem;">
+          {interests.map(({ data }) => <div style="display: flex; flex-direction: column; gap: 0.15rem;"><dt class="sp-label">{data.title}</dt><dd style="margin: 0; line-height: 1.5; color: var(--sp-ink);">{data.description}</dd></div>)}
+        </dl>
+      </section>
+    )}
+    <ContactCard layout="side" />
+  </div>
+</SpatialLayout>
+
+<script>
+  // Listeners on document, bound when this script first runs (KB decision D31).
+  const state = window as Window & { __spHomeWired?: boolean };
+  if (!state.__spHomeWired) {
+    state.__spHomeWired = true;
+
+    // A link that selects something in another section says so (spec 3.10): a hat's tool chip, and the
+    // toolbox's "Open the project" and "See this hat". data-pick is "<component>:<id>", the component tool, ring
+    // or hat. The link's href still scrolls to the section, with or without scripts; focus goes to the control the link
+    // picked, once the jump has brought it into view (Chrome otherwise leaves it on <body>), nudged down if it is still below
+    // the screen, and to the link if none is found. A modified click opens the link as the browser would and picks nothing.
+    document.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // a new tab or window: the browser's alone, nothing is picked here
+      const link = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-pick]') : null;
+      const pick = link?.dataset.pick;
+      if (!link || !pick) return;
+      const at = pick.indexOf(':');
+      const component = pick.slice(0, at), id = CSS.escape(pick.slice(at + 1));
+      document.dispatchEvent(new CustomEvent('sp:pick', { detail: { component, id: pick.slice(at + 1) } }));
+      requestAnimationFrame(() => {
+        const card = component === 'ring' ? document.querySelector(`[data-ring] [data-project="${id}"]`) : null;
+        const picked = component === 'tool' ? document.querySelector<HTMLElement>(`[data-toolbox] [data-tool="${id}"]`)
+          : component === 'hat' ? document.querySelector<HTMLElement>(`[data-seg="hat"] [role="tab"][data-value="${id}"]`)
+          // the front card's own control: its button where the ring turns, its link where the cards stack (phones)
+          : [card?.querySelector<HTMLElement>('.sp-cardbtn'), card?.querySelector<HTMLElement>('.sp-cardopen')].find((el) => el?.getClientRects().length);
+        (picked ?? link).focus({ preventScroll: true });
+        // a control low in its section (a tool in a lower row on a phone) is brought just into view, above the bottom bar (a chosen tool is about to grow by a tenth)
+        const below = picked ? picked.getBoundingClientRect().bottom + picked.offsetHeight / 20 - (innerHeight - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0)) : 0;
+        if (below > 0) scrollBy(0, below);
+      });
+    });
+
+    // The hero leans toward a mouse (docs/03 §1): the window, the bubble and the warm light each by their own
+    // amount, at most once a frame. They return to rest when the mouse leaves the hero, while paused, under
+    // reduced motion, and on a new page. Touch and keyboard never lean it (docs/11).
+    const LEAN: Record<string, (x: number, y: number) => string> = {
+      window: (x, y) => `perspective(1400px) translate3d(${x * -10}px, ${y * -8}px, 0) rotateX(${y * 2}deg) rotateY(${x * -3}deg)`,
+      bubble: (x, y) => `translate3d(${x * 22}px, ${y * 16}px, 0) rotate(${x * 5}deg)`,
+      light: (x, y) => `translate3d(${x * -46}px, ${y * -34}px, 0)`
+    };
+    let tilt = [0, 0];
+    let frame = 0;
+    const lean = (x: number, y: number): void => {
+      if (x === tilt[0] && y === tilt[1]) return;
+      tilt = [x, y];
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => document.querySelectorAll<HTMLElement>('#hello [data-tilt]').forEach((layer) => {
+        layer.style.transform = LEAN[layer.dataset.tilt ?? '']?.(x, y) ?? '';
+      }));
+    };
+    const round = (v: number): number => Math.round(Math.max(-1, Math.min(1, v)) * 20) / 20;
+    document.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      const hello = event.target instanceof Element ? event.target.closest<HTMLElement>('#hello') : null;
+      if (!hello || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still')) {
+        lean(0, 0);
+        return;
+      }
+      const box = hello.getBoundingClientRect();
+      lean(round(((event.clientX - box.left) / box.width) * 2 - 1), round(((event.clientY - box.top) / box.height) * 2 - 1));
+    }, { passive: true });
+    document.addEventListener('sp:pause', () => lean(0, 0));
+    document.addEventListener('pointerleave', (event) => { if (event.target instanceof Element && event.target.id === 'hello') lean(0, 0); }, true); // leaving the hero, the window included, rests it (pointerleave does not bubble)
+    document.addEventListener('astro:page-load', () => { tilt = [0, 0]; });
+  }
+</script>

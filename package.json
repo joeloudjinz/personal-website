@@ -1,13 +1,16 @@
 {
   "name": "joe-inz-personal-website",
   "type": "module",
-  "version": "1.9.0",
+  "version": "2.0.0",
+  "engines": {
+    "node": ">=22.18"
+  },
   "description": "A personal website built with Astro and Tailwind CSS.",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
-    "check:build": "astro check && astro build",
+    "check:build": "node --test \"src/lib/spatial/*.test.mjs\" && astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "subdomain": "node scripts/subdomain/cli.mjs",

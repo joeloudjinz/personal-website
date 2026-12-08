@@ -1,0 +1,166 @@
+---
+// CareerMap.astro — the career map and its place control (docs/03 "Career", docs/04 §3, spec 3.6).
+// About draws it above the timeline, and home above its list of roles.
+//
+//   <CareerMap roles={roles} places={places} />
+//
+// The map draws every place that has a role, and home, from src/data/spatial/career.json: an arc from
+// home to each other place, and a marker per place with its name, its line of years worked out from
+// the roles (spec 3.2), and a short name for phones. The markers are a pointer convenience and are not
+// focusable: the place control under the map is the accessible way to filter, and the SVG is one image
+// with a text alternative (docs/11).
+//
+// The control is the Segmented filter, data-seg="place"; each option carries the summary its section shows
+// while it is pressed. This component keeps the markers in step with the control, and turns a click on a
+// marker into a press of its option (a click on the pressed place returns to all places). It also filters
+// the list of roles in the same section, on About and on home alike: the section marks the list
+// data-place-list (its rows' stagger in data-stagger), the summary data-place-summary and the "Show all
+// places" button data-place-all; About adds an order switch, data-seg="order" (spec 3.6). One map per page.
+// The listeners are bound once on document when the script first runs (KB decision D31); filtering moves
+// text, so it fires sp:layout (spec 3.10).
+import Segmented from './Segmented.astro';
+import { LAND_DOTS } from './career-dots';
+import { arcPath, gridPath, labelsAt, mapLabel, mapSub, placeOptions, project, type Place, type RoleFacts } from '../../lib/spatial/career';
+
+interface Props {
+  roles: RoleFacts[];
+  places: Record<string, Place>;
+}
+const { roles, places } = Astro.props;
+
+const shown = Object.entries(places).filter(([id, place]) => place.home || roles.some((role) => role.place === id));
+const home = shown.find(([, place]) => place.home)?.[1];
+if (!home) throw new Error('[career map] src/data/spatial/career.json names no home place, so the arcs have nowhere to start');
+const origin = project(home.lat, home.lon);
+const arcs = shown.filter(([, place]) => !place.home).map(([, place], i) => ({
+  d: arcPath(origin, project(place.lat, place.lon)),
+  delay: Number((0.2 + i * 0.35).toFixed(2)),
+  trip: place.trip ?? 3
+}));
+const pins = shown.map(([id, place]) => {
+  const at = project(place.lat, place.lon);
+  return { id, place, x: at.x.toFixed(1), y: at.y.toFixed(1), labels: labelsAt(at, place.label), sub: mapSub(roles.filter((role) => role.place === id), !!place.home) };
+});
+const options = placeOptions(roles, places);
+---
+<div data-career style="position: relative; padding-bottom: 27px;">
+  <div class="sp-win cmap-win" style="padding: 2rem 2.2rem 3.4rem;">
+    <svg viewBox="0 0 1000 420" width="100%" role="img" aria-label={mapLabel(shown.map(([, place]) => place))} class="cmap" style="display: block; overflow: visible;">
+      <path aria-hidden="true" d={LAND_DOTS} class="cmap-dots"></path>
+      <path aria-hidden="true" d={gridPath()} style="fill: none; stroke: var(--hairline); stroke-width: 1; opacity: 0.45;"></path>
+      {arcs.map((arc) => <path aria-hidden="true" d={arc.d} pathLength="1" class="cmap-arc" style={`animation-delay: ${arc.delay}s;`}></path>)}
+      <path aria-hidden="true" d={arcs.map((arc) => arc.d).join(' ')} class="cmap-dash"></path>
+      {arcs.map((arc) => (
+        <circle aria-hidden="true" r="5" class="cmap-pk"><animateMotion dur={`${arc.trip}s`} repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear" path={arc.d}></animateMotion></circle>
+      ))}
+      {pins.map(({ id, place, x, y, labels, sub }) => (
+        <g aria-hidden="true" class="cm-pin" data-place={id} data-home={place.home ? '' : undefined}>
+          <circle cx={x} cy={y} r="10" class="pulse"></circle>
+          {place.home && <circle cx={x} cy={y} r="18" style="fill: none; stroke: var(--accent); stroke-width: 2;"></circle>}
+          <circle class="cm-dot" cx={x} cy={y} r="7" style={`fill: ${place.home ? 'var(--accent)' : 'var(--text-strong)'}; stroke: var(--surface); stroke-width: 3;`}></circle>
+          <text class="cm-lg cm-n" x={labels.name[0]} y={labels.name[1]} text-anchor={labels.anchor} style={`fill: var(--text-strong); font-family: var(--font-sans); font-size: 16px; font-weight: ${place.home ? 700 : 600};`}>{place.name}</text>
+          {/* the 8px halo lifts the date line to 4.5:1 against the background within 2px of its glyphs, at the widest and the narrowest (721px) map (filled vs transparent renders tell glyph from background); no halo can clear the box-wide worst pixel, which sits in the blank band above and below the lower-case letters */}
+          <text class="cm-lg cm-sub" x={labels.sub[0]} y={labels.sub[1]} text-anchor={labels.anchor} style="fill: var(--text-muted); font-family: var(--font-mono); font-size: 13px; paint-order: stroke; stroke: var(--surface); stroke-width: 8px; stroke-linejoin: round;">{sub}</text>
+          <text class="cm-sm" x={labels.short[0]} y={labels.short[1]} text-anchor={labels.anchor} style="fill: var(--text-strong); font-family: var(--font-sans); font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 10px; stroke-linejoin: round;">{place.short}</text>
+        </g>
+      ))}
+    </svg>
+  </div>
+  {options.length > 0 && <Segmented name="place" label="Filter by place" options={options} class="places cm-places" />}
+</div>
+
+<script>
+  // Two listeners on document, bound when this script first runs (KB decision D31).
+  const state = window as Window & { __spMapWired?: boolean };
+  if (!state.__spMapWired) {
+    state.__spMapWired = true;
+
+    // A marker presses its place's option, or All places when its place is the pressed one, and brings
+    // the option into view in its strip on phones (docs/02).
+    document.addEventListener('click', (event) => {
+      const pin = event.target instanceof Element ? event.target.closest<SVGGElement>('.cmap .cm-pin') : null;
+      const control = pin?.closest('[data-career]')?.querySelector('[data-seg="place"]');
+      if (!pin || !control) return;
+      const pressed = control.querySelector<HTMLElement>('.sp-tab[aria-pressed="true"]')?.dataset.value;
+      const option = control.querySelector<HTMLElement>(`.sp-tab[data-value="${pressed === pin.dataset.place ? 'all' : pin.dataset.place}"]`);
+      if (!option) return;
+      option.click();
+      option.scrollIntoView({ inline: 'center', block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still') ? 'auto' : 'smooth' });
+    });
+
+    // The markers follow the control: the pressed place is larger, in the accent, with its pulse, and
+    // its names in bold. Home keeps its accent and its bold name.
+    document.addEventListener('click', (event) => {
+      const option = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-seg="place"] .sp-tab') : null;
+      const map = option?.closest('[data-career]');
+      if (!option || !map) return;
+      map.querySelectorAll<SVGGElement>('.cm-pin').forEach((pin) => {
+        const on = pin.dataset.place === option.dataset.value;
+        const home = pin.hasAttribute('data-home');
+        const dot = pin.querySelector<SVGCircleElement>('.cm-dot');
+        if (dot) {
+          dot.setAttribute('r', on ? '10' : '7');
+          dot.style.fill = on || home ? 'var(--accent)' : 'var(--text-strong)';
+        }
+        pin.querySelector('.pulse')?.classList.toggle('on', on);
+        const name = pin.querySelector<SVGTextElement>('.cm-n');
+        if (name) name.style.fontWeight = on || home ? '700' : '600';
+        const short = pin.querySelector<SVGTextElement>('.cm-sm');
+        if (short) short.style.fontWeight = on ? '700' : '600';
+      });
+    });
+
+    // A place, an order or "Show all places" filters the list in the same section. The place and the order
+    // come from the clicked option, or else from the pressed one, so it does not matter which listener runs first.
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const section = target?.closest('section');
+      const list = section?.querySelector<HTMLElement>('[data-place-list]');
+      if (!target || !section || !list) return;
+      const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still') ? 'auto' : 'smooth';
+
+      // "Show all places" presses All places, which hides the button, so focus goes to that option
+      if (target.closest('[data-place-all]')) {
+        const all = section.querySelector<HTMLElement>('[data-seg="place"] .sp-tab[data-value="all"]');
+        if (!all) return;
+        all.click();
+        all.focus({ preventScroll: true });
+        all.scrollIntoView({ inline: 'center', block: 'nearest', behavior: smooth });
+        return;
+      }
+
+      const place = target.closest<HTMLElement>('[data-seg="place"] .sp-tab');
+      const order = target.closest<HTMLElement>('[data-seg="order"] .sp-tab');
+      if (!place && !order) return;
+      const pressed = (name: string) => section.querySelector<HTMLElement>(`[data-seg="${name}"] .sp-tab[aria-pressed="true"]`);
+      const where = (place ?? pressed('place'))?.dataset.value ?? 'all';
+      const story = (order ?? pressed('order'))?.dataset.value === 'story';
+      const stagger = Number(list.dataset.stagger) || 40;
+
+      // rows in the chosen order (data-i counts from the latest); the other places' rows, and About's gap, hidden
+      const rows = Array.from(list.querySelectorAll<HTMLElement>(':scope > [data-i]'));
+      rows.sort((a, b) => (Number(a.dataset.i) - Number(b.dataset.i)) * (story ? -1 : 1)).forEach((row) => list.append(row));
+      let shown = 0;
+      rows.forEach((row) => {
+        row.hidden = where !== 'all' && row.dataset.place !== where;
+        if (!row.hidden) row.style.animationDelay = `${shown++ * stagger}ms`;
+      });
+      // three rows or fewer read as one column (docs/03); About's timeline has no columns, so nothing changes there
+      list.classList.toggle('one-col', shown <= 3);
+
+      // the rows enter again: the two classes run the same keyframes (docs/02, "Content swap pattern")
+      list.classList.toggle('sw-a');
+      list.classList.toggle('sw-b');
+
+      if (place) {
+        const summary = section.querySelector('[data-place-summary]');
+        if (summary) summary.textContent = place.dataset.summary ?? '';
+        const all = section.querySelector<HTMLElement>('[data-place-all]');
+        if (all) all.hidden = where === 'all';
+      }
+
+      // text has moved, so the background field measures its quiet zones again (spec 3.10)
+      document.dispatchEvent(new Event('sp:layout'));
+    });
+  }
+</script>

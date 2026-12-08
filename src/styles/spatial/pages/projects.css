@@ -1,0 +1,38 @@
+/* projects page — on top of spatial-base.css */
+.st-intro{position:relative;margin-top:-3rem;display:flex;flex-wrap:wrap;align-items:stretch;gap:1.5rem}
+.st-h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(2.6rem,4.8vw,4.2rem);line-height:1.05;letter-spacing:var(--ls-display);color:var(--sp-ink);text-wrap:balance}
+.st-tool{min-height:30px;padding:0 .6rem 0 .3rem;gap:.4rem;font-size:.75rem}
+.st-tool:hover{transform:none;background:rgba(var(--sp-rgb),.1)}
+.st-skill{min-height:30px;padding:0 .7rem;font-size:.75rem}
+.pj-bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem}
+.pj-filter .sp-tab,.pj-filter .sp-pill{width:10rem}
+.pj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:1.5rem;align-items:start}
+.pj-grid.pj-masonry{grid-auto-rows:4px;row-gap:0;grid-auto-flow:row dense}
+.pj-card{scroll-margin-top:2rem;padding:1rem 1rem 1.1rem;border-radius:28px;display:flex;flex-direction:column;gap:.7rem}
+.pj-card>:not(.sp-pv){margin-left:.5rem;margin-right:.5rem}
+.pj-meta{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.pj-ver{font-family:var(--font-mono);font-size:.8125rem;color:var(--sp-acc)}
+.pj-status{display:inline-flex;align-items:center;padding:.1rem .6rem;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.04em;background:rgba(143,174,139,.2);color:#B9D3B5}
+.sp-day .pj-status{color:#3F5A3C}
+.pj-old,.sp-day .pj-old{background:rgba(var(--sp-rgb),.1);color:var(--sp-ink-2)}
+.pj-live{gap:.4rem}
+.pj-live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sage-bright);box-shadow:0 0 0 3px rgba(143,174,139,.25)}
+.sp-day .pj-live::before{background:var(--sage)}
+.pj-name{margin:0;font-family:var(--font-display);font-weight:600;font-size:1.3rem;line-height:1.25;color:var(--sp-ink)}
+.pj-desc{margin:0;line-height:1.55;color:var(--sp-ink-2)}
+.pj-tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.pj-links{margin:0;display:flex;flex-wrap:wrap;gap:0 1.2rem}
+.pj-note{margin:0;align-self:stretch;box-sizing:border-box;min-height:7rem;display:flex;align-items:center;justify-content:center;padding:1.6rem;border-radius:28px;border:1.5px dashed rgba(var(--sp-rgb),.22);text-align:center;font-family:var(--font-display);font-style:italic;font-size:1.1rem;line-height:1.45;color:var(--sp-ink-2);text-wrap:balance}
+@media (max-width:720px){.pj-filter{max-width:100%}}
+/* Fitted to the build (step 7). The live description is the entry's own Markdown (spec 3.1, KB decision D5): its
+   paragraphs and its links, drawn as About's role stories draw theirs. Under forced colours a pill keeps an edge. */
+.pj-desc p{margin:0}
+.pj-desc p+p{margin-top:.75em}
+.pj-desc a{color:var(--sp-acc);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.pj-desc a:hover{color:var(--sp-ink)}
+.pj-desc a:focus-visible{outline:2px solid var(--sp-focus);outline-offset:2px;border-radius:3px}
+@media (forced-colors:active){.pj-status{border:1px solid CanvasText}.pj-live::before,.sp-day .pj-live::before{forced-color-adjust:none;background:CanvasText;box-shadow:none}}
+/* A column never wider than the grid, so a card fits a 320px screen, where the frame leaves 272px (coordinator's call) */
+.pj-grid{grid-template-columns:repeat(auto-fill,minmax(min(19rem,100%),1fr))}
+/* print: the screen masonry's spans were measured for the screen, so the grid prints in its normal flow, and the filter is left off */
+@media print{.pj-grid.pj-masonry{grid-auto-rows:auto;row-gap:1.5rem;grid-auto-flow:row}.pj-grid.pj-masonry>*{grid-row-end:auto!important;grid-column:auto!important}.pj-card{break-inside:avoid}.pj-filter{display:none!important}}

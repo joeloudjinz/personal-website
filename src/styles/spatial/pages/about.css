@@ -1,0 +1,76 @@
+/* about page — on top of spatial-base.css */
+.st-intro{position:relative;margin-top:-3rem;display:flex;flex-wrap:wrap;align-items:stretch;gap:1.5rem}
+.st-h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(2.6rem,4.8vw,4.2rem);line-height:1.05;letter-spacing:var(--ls-display);color:var(--sp-ink);text-wrap:balance}
+.st-tool{min-height:30px;padding:0 .6rem 0 .3rem;gap:.4rem;font-size:.75rem}
+.st-tool:hover{transform:none;background:rgba(var(--sp-rgb),.1)}
+.st-skill{min-height:30px;padding:0 .7rem;font-size:.75rem}
+.ab-h1{font-size:clamp(2.6rem,4.4vw,3.8rem)}
+.ab-glance{flex:1 1 24rem;min-width:0;padding:2.2rem 2.4rem;display:flex;flex-direction:column;justify-content:center;gap:1.25rem;container-type:inline-size}
+.ab-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:1rem}
+.ab-stat{padding:1.2rem 1.3rem 1.3rem;border-radius:22px;background:rgba(var(--sp-rgb),.06);box-shadow:inset 0 1px 0 rgba(255,253,246,.08);display:flex;flex-direction:column;gap:.45rem}
+.sp-day .ab-stat{background:rgba(58,40,30,.04);box-shadow:inset 3px 3px 8px rgba(58,40,30,.1),inset -3px -3px 8px rgba(255,255,255,.8)}
+.ab-num{margin:0 0 .2rem;font-family:var(--font-display);font-weight:600;font-size:2.2rem;line-height:1;color:var(--sp-acc)}
+.ab-what{margin:0;font-size:.9375rem;font-weight:600;line-height:1.35;color:var(--sp-ink)}
+.ab-detail{margin:0;font-size:.8125rem;line-height:1.5;color:var(--sp-ink-2)}
+@container (max-width:28rem){.ab-stats{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:.75rem}.ab-stat{display:grid;grid-template-columns:4.4rem minmax(0,1fr);align-items:center;column-gap:1rem;row-gap:.15rem;padding:1rem 1.2rem}.ab-num{grid-row:span 2;margin:0;align-self:center}}
+.ab-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem}
+.ab-order{margin-left:auto}
+.ab-order .sp-tab,.ab-order .sp-pill{width:9rem}
+.ab-tl{list-style:none;margin:0;padding:0 0 0 2.4rem;position:relative;display:flex;flex-direction:column;gap:1rem}
+.ab-tl::before{content:"";position:absolute;left:.7rem;top:1rem;bottom:1rem;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(var(--sp-rgb),.32),rgba(var(--sp-rgb),.06))}
+.ab-role{scroll-margin-top:2rem;position:relative;padding:1.3rem 1.6rem 1.1rem;border-radius:26px;display:flex;flex-direction:column;gap:.65rem}
+.ab-role::before,.ab-gap::before{content:"";position:absolute;left:-2.15rem;top:1.6rem;width:12px;height:12px;border-radius:50%;background:var(--sp-acc);box-shadow:0 0 0 4px rgba(198,138,69,.18)}
+.ab-gap::before{left:-2.05rem;width:8px;height:8px;background:transparent;border:2px dashed rgba(var(--sp-rgb),.45);box-shadow:none}
+.ab-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.3rem 1.5rem}
+.ab-title{margin:0;font-family:var(--font-display);font-weight:600;font-size:1.3rem;line-height:1.25;color:var(--sp-ink)}
+.ab-org{margin:.15rem 0 0;font-weight:600;color:var(--sp-acc)}
+.ab-when{margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:.1rem;font-family:var(--font-mono);font-size:.78rem;line-height:1.5;color:var(--sp-ink-2);text-align:right}
+.ab-sum{margin:0;line-height:1.6;color:var(--sp-ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ab-sum.open{display:block;overflow:visible}
+.ab-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem}
+.ab-tags{display:flex;flex-wrap:wrap;gap:.4rem;min-width:0;flex:1 1 20rem}
+.ab-toggle{border:0;background:none;cursor:pointer;font:inherit;font-size:var(--fs-caption);font-weight:600}
+.ab-toggle:focus-visible{outline:2px solid var(--sp-focus);outline-offset:3px;border-radius:8px}
+.ab-quote{margin:.2rem 0 0;padding:.9rem 1.1rem;border-radius:18px;background:rgba(198,138,69,.1);border:1px solid rgba(198,138,69,.28);display:flex;flex-direction:column;gap:.4rem}
+.ab-quote blockquote{margin:0;font-family:var(--font-display);font-size:1.05rem;line-height:1.5;color:var(--sp-ink)}
+.ab-quote figcaption{font-size:var(--fs-caption);color:var(--sp-ink-2)}
+.ab-gap{position:relative;padding:.9rem 1.4rem;border-radius:22px;border:1.5px dashed rgba(var(--sp-rgb),.28);display:flex;flex-direction:column;gap:.2rem}
+.ab-gap .ab-when,.ab-edu .ab-when{align-items:flex-start;text-align:left}
+.ab-gap-t{margin:0;font-weight:600;color:var(--sp-ink)}
+.ab-gap-n{margin:0;font-size:var(--fs-caption);color:var(--sp-ink-2)}
+/* F3 (KB D72): the same for About's small text set straight on the room: a gap row's dates and the place summary read 4.1 to 4.5:1 in the light theme's muted ink */
+.sp-day .ab-gap .ab-when,.sp-day .ab-bar>.sp-label{color:var(--sp-ink)}
+.ab-edu{flex:1 1 24rem;min-width:0;padding:1.6rem 1.8rem;border-radius:26px;display:flex;flex-direction:column;gap:.6rem}
+.ab-thesis{margin:0;display:flex;flex-direction:column;gap:.2rem;line-height:1.55;color:var(--sp-ink)}
+@media (max-width:720px){.ab-tl{padding-left:1.6rem}.ab-tl::before{left:.35rem}.ab-role::before{left:-1.55rem}.ab-gap::before{left:-1.45rem}.ab-when{align-items:flex-start;text-align:left}.ab-order{margin-left:0}}
+/* added for the build. Everything above is the package's file as shipped */
+/* Kind words: three cards across, then two, then one, as space allows (docs/04). The card keeps the board's inline style; the row gives it its basis */
+.ab-kind{display:flex;flex-wrap:wrap;align-items:flex-start;gap:1.5rem}
+.ab-kind>figure{flex:1 1 18rem;min-width:0}
+/* a role: collapsed, the story's first paragraph cut to three lines, five tool chips and "+N more"; opened, the whole story and every chip (spec 2.3, D92).
+   Without scripts nothing can open or close, so every role shows its story and every chip, and no toggle (spec 3.9) */
+.ab-plus{display:none}
+html.js .ab-role:not(.open) .ab-plus{display:inline-flex}
+html.js .ab-role:not(.open) .ab-extra{display:none}
+/* keyboard focus on a link inside a closed story opens the role (RoleCard.astro); clip, not hidden, for the cut paragraph: a clipped box cannot be scrolled, so focus never moves the cut text (hidden stays as the fallback) */
+html.js .ab-role:not(.open) .ab-story>:not(:first-child){display:none}
+html.js .ab-role:not(.open) .ab-story>:first-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow:clip;margin-bottom:0}
+html:not(.js) .ab-toggle{display:none}
+.ab-role:not(.open) .ab-less,.ab-role.open .ab-more{display:none}
+/* a closing story scrolls its toggle back into view (RoleCard.astro): leave room above it for its focus ring (2px at a 3px offset) and a little air */
+.ab-toggle{scroll-margin-top:.75rem}
+/* the story is the role's live body: paragraphs, a list, links. Spatial pages load no reset */
+.ab-story p{margin:0 0 .8rem}
+.ab-story ul{margin:0 0 .8rem;padding-left:1.2rem;list-style:disc}
+.ab-story li{margin:.35rem 0}
+.ab-story>:last-child{margin-bottom:0}
+.ab-story a{color:var(--sp-acc);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.ab-story a:hover{color:var(--sp-ink)}
+/* a company or a university named on the accent line keeps the line's colour, with a faint underline at rest so it reads as a link without hover (WCAG 1.4.1), drawn in full on hover and focus */
+.ab-org a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px}
+.ab-org a:hover,.ab-org a:focus-visible{text-decoration-color:currentColor}
+.ab-story a:focus-visible,.ab-org a:focus-visible{outline:2px solid var(--sp-focus);outline-offset:2px;border-radius:3px}
+/* forced colours take fills away: the glance tiles get an edge, and the timeline's line and dots are drawn in the text colour */
+@media (forced-colors:active){.ab-stat{border:1px solid CanvasText}.ab-tl::before,.ab-role::before{background:CanvasText}}
+/* print: every role is printed as it stands without scripts, its story open and whole with every chip, and no "Read the story" toggle; the "+N more" pill is for the folded card only (KB D72, F6) */
+@media print{.ab-toggle,.ab-role .ab-plus{display:none!important}.ab-role .ab-story>*{display:block!important;overflow:visible!important}.ab-role .ab-story>:first-child{margin-bottom:.8rem!important}.ab-role .ab-story>:last-child{margin-bottom:0!important}.ab-role .ab-extra{display:inline-flex!important}}

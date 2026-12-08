@@ -7,6 +7,8 @@ startDate: "2021-04"
 endDate: "2022-07"
 location: "Florida - USA"
 workType: "remote"
+place: florida
+summary: "Worked across NestJS, Flutter and Angular on a neighbourhood odd-jobs app and shipped the Android and iOS builds. Promoted to backend team lead when the product became a marketplace."
 tags: [ "NestJS", "NodeJS", "Typescript", "Dart", "Flutter", "Angular", "MySQL", "Firebase Auth", "Firebase FCM", "Agile Scrum" ]
 ---
 

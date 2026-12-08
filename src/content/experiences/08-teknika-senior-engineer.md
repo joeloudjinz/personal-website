@@ -7,6 +7,8 @@ startDate: "2025-02"
 endDate: "2025-09"
 location: "Florida - USA"
 workType: "remote"
+place: florida
+summary: "Maintained and improved client applications on .NET Core, MySQL and Angular, deployed to AWS, and managed the backlogs. Left for personal and professional reasons."
 tags: [ "NET Core", "C#", "Angular", "Typescript", "AWS", "Troubleshooting", "Debugging", "Stripe", "DataDog", "Firebase Auth", "Firebase FCM", "AWS SES", "Agile Scrum", "Jira", "Confluence", "Collaboration", "Communication" ]
 ---
 

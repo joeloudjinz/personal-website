@@ -4,9 +4,10 @@ slug: 'rest-api-interview-prep-cheatsheet'
 description: 'Master your backend interview with this RESTful API cheatsheet. It covers the 6 constraints, Idempotency, HTTP status codes, and critical differences like PUT vs PATCH.'
 tags: [ "REST API", "Backend Development", "Interview Prep", "HTTP", "Cheatsheet" ]
 pubDate: 'Oct 20 2025'
+topic: 'backend'
 ---
 
-# RESTful API Interview Revision Cheatsheet
+## RESTful API Interview Revision Cheatsheet
 
 Going into a system design or backend interview? You likely know what an API is, but can you articulate the difference
 between `PUT` and `PATCH` without stumbling? Can you explain Idempotency like a Senior Engineer?

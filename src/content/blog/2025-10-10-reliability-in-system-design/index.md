@@ -4,6 +4,7 @@ slug: 'reliability-in-system-design'
 description: 'This article serves as a quick guide to get a quick and decently-detailed overview about reliability in system design.'
 tags: [ "System Design", "Reliability", "Distributed System", "Microservice" ]
 pubDate: 'Oct 10 2025'
+topic: 'design'
 ---
 
 ## Introduction

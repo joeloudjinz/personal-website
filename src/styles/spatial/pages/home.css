@@ -1,0 +1,20 @@
+/* home page — on top of spatial-base.css (docs/03). The design package ships no stylesheet for home: the board's styles are in spatial-base.css and in its inline styles. These are the build's own rules */
+/* the hats: the tab list overlaps the window's top edge (the board's inline style, as a class) */
+.hm-tabs{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:2}
+/* the hat strip's tabs are wider than the other segmented controls' so its longest label, Project Management, has the side room Backend & API had at 10rem */
+.sp-seg.hm-tabs .sp-tab,.sp-seg.hm-tabs .sp-pill{width:12.5rem}
+/* with scripts one window shows, the chosen hat's; without them all four stack, each under its name, and the tab list's room goes (spec 3.9) */
+.hm-hats{display:flex;flex-direction:column;gap:1.5rem}
+html.js .hm-hat:not(.on){display:none!important}
+html:not(.js) .hm-hatwrap{padding-top:0!important}
+/* the toolbox: the tools with proof sit in rows of at most six. Written as six buttons and five gaps, so it holds at any text size (fix 20) */
+.tb-proven{max-width:calc(6 * 88px + 5 * .9rem)}
+/* the proof panel overlaps the window's bottom edge. With scripts it shows the chosen tool's list; without them every list shows, stacked (spec 3.9) */
+.tb-proofs{position:relative;z-index:2;margin-top:-2rem;width:min(100%,42rem);display:flex;flex-direction:column;gap:1rem}
+html.js .tb-proofs > :not(.on){display:none!important}
+/* Field notes: a row's title takes the accent on hover and on focus (docs/02 "Post row") */
+.hm-note-t{color:var(--sp-ink)}
+.hm-note:hover .hm-note-t,.hm-note:focus-visible .hm-note-t{color:var(--sp-acc)}
+.hm-note:focus-visible{outline:2px solid var(--sp-focus);outline-offset:2px;border-radius:6px}
+/* forced colours take fills away: the quote's well gets an edge, and the chosen tool is marked by more than its fill */
+@media (forced-colors:active){.sp-well{border:1px solid CanvasText}.sp-ico[aria-pressed="true"] .sp-ico-name{font-weight:800;text-decoration:underline}}
